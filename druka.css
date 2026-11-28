@@ -2,7 +2,7 @@
    Katra lapa = viena A4 loksne (.dr-lapa, 210 × 297 mm). Uz ekrāna loksnes stāv viena zem otras uz papīra fona,
    drukājot katra ir savā lappusē. Lai lapās nepaliek tukši caurumi, katras loksnes pēdējais bloks izplešas
    (.dr-aug: līniju laukums, kartītes, rakstīšanas rāmis) un aizpilda atlikušo vietu.
-   Tēmas: body.dr--ziema (spāņu Ziemassvētki), .dr--anglu, .dr--muertos, .dr--norvegu, .dr--zviedru, .dr--kafija */
+   Tēmas: body.dr--ziema (spāņu Ziemassvētki), .dr--anglu, .dr--muertos, .dr--norvegu, .dr--zviedru, .dr--kafija, .dr--celojums */
 
 :root {
     --c-bg: #F6F1E8; --c-surface: #FFFDF8; --c-sunk: #EDE5D8; --c-line: #D9CFC0; --c-line-strong: #8C8273;
@@ -30,6 +30,7 @@
 .dr--norvegu { --t-1: #4A3550; --t-2: #5FA37A; --t-soft: #ECE4F0; --t-soft-2: #E0F0E6; --t-ink: #4A3550; }
 .dr--zviedru { --t-1: #9E2B25; --t-2: #2F5878; --t-soft: #F5E0DD; --t-soft-2: #E2EBF2; --t-ink: #6B1D1D; }
 .dr--kafija { --t-1: #8B4A22; --t-2: #2F7A8C; --t-soft: #F3E4D6; --t-soft-2: #DCEBEE; --t-ink: #4A2C1D; }
+.dr--celojums { --t-1: #2F6B7A; --t-2: #B4502A; --t-soft: #DCEBEE; --t-soft-2: #F6E1D5; --t-ink: #1F4A5C; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -172,6 +173,8 @@ svg { display: block; }
 .dr--muertos .dr-vaks::after { background: linear-gradient(90deg, rgb(64 26 54 / .86) 0%, rgb(64 26 54 / .6) 46%, rgb(64 26 54 / 0) 74%); }
 .dr--kafija .dr-vaks { color: #fff; }
 .dr--kafija .dr-vaks::after { background: linear-gradient(90deg, rgb(58 34 22 / .86) 0%, rgb(58 34 22 / .6) 46%, rgb(58 34 22 / 0) 74%); }
+.dr--celojums .dr-vaks { color: #fff; }
+.dr--celojums .dr-vaks::after { background: linear-gradient(90deg, rgb(20 52 64 / .88) 0%, rgb(20 52 64 / .6) 46%, rgb(20 52 64 / 0) 72%); }
 .dr-vaks:has(.dr-vaks-attels--pilns) .dr-vaks-zime { display: none; }   /* ilustrētajos vākos zīmogs aizsegtu zīmējumu */
 
 /* vārds / datums / pašvērtējums */
@@ -587,3 +590,55 @@ svg { display: block; }
     .dr-lapa { box-shadow: none; break-after: page; page-break-after: always; margin: 0; }
     .dr-lapa:last-child { break-after: auto; page-break-after: auto; }
 }
+
+/* CEĻOJUMA KOMPLEKTS (materiali-celojums-druka.html): 5 kolonnu vārdnīcas tabulas, kartes spēle, valstu padomi, kabatas kartītes */
+.dr-tab4 { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 7.8pt; line-height: 1.25; margin-top: 2mm; table-layout: fixed; }
+.dr-tab4 th, .dr-tab4 td { padding: 1.3mm 1.6mm; text-align: left; vertical-align: top; border-bottom: .25mm solid var(--c-line); }
+.dr-tab4 thead th { background: var(--t-ink); color: #fff; font: 600 7.4pt/1.1 var(--ff-body); border: 0; }
+.dr-tab4 thead th:first-child { border-radius: 2mm 0 0 0; }
+.dr-tab4 thead th:last-child { border-radius: 0 2mm 0 0; }
+.dr-tab4 thead b { display: inline-block; margin-right: 1mm; padding: .3mm 1mm; border-radius: 1mm; background: rgb(255 255 255 / .2); font-size: 6.6pt; letter-spacing: .05em; }
+.dr-tab4 tbody th { font-weight: 600; color: var(--c-muted); background: var(--t-soft); }
+.dr-tab4 tbody tr:nth-child(even) td { background: #FBF8F2; }
+.dr-tab4 td { font-family: var(--ff-display); font-size: 8.2pt; }
+.dr-tab4--vardi th i { font-style: normal; margin-right: 1.2mm; }
+.dr-tab4--vardi td, .dr-tab4--vardi th { padding-top: 1mm; padding-bottom: 1mm; }
+
+.dr-ck-uzd { display: flex; flex-direction: column; gap: 3mm; }
+.dr-ck-rezgis { flex: 1; min-height: 0; display: grid; grid-template-columns: 104mm 1fr; gap: 6mm; align-items: center; }
+.dr-ck-karte { width: 104mm; height: auto; }
+.dr-ck-karte .ck-k-fons { fill: #EAE4D3; }
+.dr-ck-karte .ck-k-parki circle { fill: #CFDCC6; }
+.dr-ck-karte .ck-k-ielas { fill: none; stroke: #FFFDF8; stroke-width: 22; stroke-linecap: round; }
+.dr-ck-karte .ck-k-ielas circle { fill: #FFFDF8; stroke: none; }
+.dr-ck-karte .ck-k-ielas-v { fill: none; stroke: #D9CFC0; stroke-width: 1.5; stroke-dasharray: 6 6; }
+.dr-ck-karte .ck-cels { display: none; }
+.dr-ck-karte .ck-vieta circle { fill: #FFFDF8; stroke: #8C8273; stroke-width: 2; }
+.dr-ck-karte .ck-k-ikona { font-size: 16px; text-anchor: middle; }
+.dr-ck-karte .ck-k-nos { font: 700 10px/1 var(--ff-body); text-anchor: middle; fill: var(--c-ink); paint-order: stroke; stroke: #EAE4D3; stroke-width: 3px; }
+.dr-ck-karte .ck-tu circle { fill: var(--c-brand); stroke: #fff; stroke-width: 3; }
+.dr-ck-karte .ck-tu text { font: 700 11px/1 var(--ff-body); fill: var(--c-brand); }
+.dr-ck-noradas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8mm; counter-reset: n; }
+.dr-ck-noradas li { display: grid; grid-template-columns: 9mm 1fr; gap: 1mm 3mm; align-items: start; }
+.dr-ck-val { grid-row: span 2; display: grid; place-items: center; width: 9mm; height: 9mm; border-radius: 50%; background: var(--t-1); color: #fff; font: 700 7.5pt/1 var(--ff-body); }
+.dr-ck-noradas span { font: italic 500 10pt/1.3 var(--ff-display); }
+.dr-ck-noradas .dr-l { width: 100%; height: 6mm; }
+
+.dr-ck-numuri > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.dr-ck-numuri > div > div { display: flex; gap: 2.4mm; align-items: flex-start; padding: 2.6mm 3mm; border-radius: 2.4mm; background: #FAEED3; font-size: 7.8pt; line-height: 1.3; }
+.dr-ck-numuri b { font: 700 15pt/1 var(--ff-display); color: var(--c-brand); }
+.dr-ck-valstis { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3.4mm; margin-top: 2mm; }
+.dr-ck-valstis > div { border-radius: 2.6mm; padding: 3mm 3.6mm; background: var(--t-soft); }
+.dr-ck-valstis > div:nth-child(2), .dr-ck-valstis > div:nth-child(3) { background: var(--t-soft-2); }
+.dr-ck-valstis h3 { margin: 0 0 1.6mm; font: 600 11pt/1.2 var(--ff-display); color: var(--t-ink); }
+.dr-ck-valstis h3 b { display: inline-block; margin-right: 1.4mm; padding: .4mm 1.4mm; border-radius: 1mm; background: var(--t-ink); color: #fff; font: 700 7pt/1.3 var(--ff-body); vertical-align: 1.5pt; }
+.dr-ck-valstis ul { margin: 0; padding-left: 4mm; display: flex; flex-direction: column; gap: 1.4mm; font-size: 8pt; line-height: 1.35; }
+
+.dr-kabatas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0; }
+.dr-kabata { border: .35mm dashed var(--c-line-strong); margin: -.175mm; padding: 4mm 4.6mm; display: flex; flex-direction: column; gap: 2.4mm; }
+.dr-kabata-galva { display: flex; align-items: center; gap: 2.4mm; padding-bottom: 2mm; border-bottom: .3mm solid var(--c-line); }
+.dr-kabata-galva b { display: grid; place-items: center; width: 9mm; height: 9mm; border-radius: 50%; background: var(--t-1); color: #fff; font: 700 8pt/1 var(--ff-body); }
+.dr-kabata-galva span { font: 600 10pt/1.2 var(--ff-display); color: var(--t-ink); }
+.dr-kabata ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: space-between; flex: 1; gap: 1.6mm; }
+.dr-kabata ol li b { display: block; font: 600 9pt/1.25 var(--ff-display); }
+.dr-kabata ol li span { display: block; font-size: 7.4pt; color: var(--c-muted); }

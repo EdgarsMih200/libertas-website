@@ -3,8 +3,8 @@
     var runaIr = 'speechSynthesis' in window;
     var balss = null;
 
-    // IZRUNA (pārlūka runas sintēze): data-es → es-ES, data-en → en-GB, data-sv → sv-SE
-    var VALODAS = { es: 'es-ES', en: 'en-GB', sv: 'sv-SE' };
+    // IZRUNA (pārlūka runas sintēze): data-es → es-ES, data-en → en-GB, data-sv → sv-SE, data-nb → nb-NO
+    var VALODAS = { es: 'es-ES', en: 'en-GB', sv: 'sv-SE', nb: 'nb-NO' };
     var balsis = {};
 
     function izveletiesBalsis() {
@@ -15,10 +15,11 @@
         });
     }
 
-    // Atgriež { teksts, valoda } no elementa ar data-es, data-en vai data-sv
+    // Atgriež { teksts, valoda } no elementa ar data-es, data-en, data-sv vai data-nb
     function runasDati(el) {
         if (el.hasAttribute('data-en')) return { teksts: el.getAttribute('data-en'), valoda: 'en' };
         if (el.hasAttribute('data-sv')) return { teksts: el.getAttribute('data-sv'), valoda: 'sv' };
+        if (el.hasAttribute('data-nb')) return { teksts: el.getAttribute('data-nb'), valoda: 'nb' };
         return { teksts: el.getAttribute('data-es'), valoda: 'es' };
     }
 
@@ -30,7 +31,7 @@
         return u;
     }
 
-    // IERAKSTĪTĀ BALSS: body[data-balss="assets/…/"] + balss.json { "teksts": "NN.mp3" }. Ja teksts ir kartē, atskaņo ierakstu,
+    // IERAKSTĪTĀ BALSS: body[data-balss="assets/…/"] + balss.json { "teksts": "NN.mp3" } (vai "sv:teksts", ja lapā ir vairākas valodas). Ja teksts ir kartē, atskaņo ierakstu,
     // citādi pārlūka sintēzi. (Daudzos datoros nav, piem., zviedru balss — tad pārlūks lasītu angliski)
     var balssMape = document.body.getAttribute('data-balss');
     var IERAKSTI = {};
@@ -46,7 +47,7 @@
         skanPoga = poga;
         poga.classList.add('skan');
         poga.setAttribute('aria-pressed', 'true');
-        if (poga === dialogaPoga) dialogaTeksts('Apturēt dialogu');
+        if (poga.ckDialogs) dialogaTeksts(poga, 'Apturēt dialogu');
         return ++skanasId;
     }
 
@@ -54,29 +55,29 @@
         if (skanPoga) {
             skanPoga.classList.remove('skan');
             skanPoga.setAttribute('aria-pressed', 'false');
-            if (skanPoga === dialogaPoga) dialogaTeksts('Klausīties visu dialogu');
+            if (skanPoga.ckDialogs) dialogaTeksts(skanPoga, 'Klausīties visu dialogu');
         }
         skanPoga = null;
         skanasId++;
     }
 
-    function dialogaTeksts(t) {
-        var n = dialogaPoga && dialogaPoga.lastChild;
+    function dialogaTeksts(poga, t) {
+        var n = poga && poga.lastChild;
         if (n && n.nodeType === 3) n.nodeValue = t;
     }
 
     function apturet() {
         if (atskanotajs) { atskanotajs.onended = null; atskanotajs.onerror = null; atskanotajs.pause(); atskanotajs = null; }
         if (runaIr) speechSynthesis.cancel();
-        if (dialogaPoga) dialogaPoga.dataset.karta = ''; // aptur arī dialoga virkni
-        if (cats) [].forEach.call(cats.querySelectorAll('.replika.runa'), function (x) { x.classList.remove('runa'); });
+        dialogaPogas.forEach(function (p) { p.dataset.karta = ''; }); // aptur arī dialoga virkni
+        [].forEach.call(document.querySelectorAll('.cats .replika.runa'), function (x) { x.classList.remove('runa'); });
         atbrivot();
     }
 
     // Izrunā d = { teksts, valoda }; o.sakums / o.beigas — notikumi (dialogam), o.pitch — sintēzei
     function izrunat(d, o) {
         o = o || {};
-        var fails = IERAKSTI[d.teksts];
+        var fails = IERAKSTI[d.valoda + ':' + d.teksts] || IERAKSTI[d.teksts];
         function sintezet() {
             if (!runaIr) { if (o.beigas) o.beigas(); return; }
             var u = izteikums(d);
@@ -109,7 +110,7 @@
     }
 
     if (runaIr || balssMape) {
-        document.querySelectorAll('[data-es], [data-en], [data-sv]').forEach(function (el) {
+        document.querySelectorAll('[data-es], [data-en], [data-sv], [data-nb]').forEach(function (el) {
             var d = runasDati(el);
             var poga = document.createElement('button');
             poga.type = 'button';
@@ -140,16 +141,22 @@
         });
     });
 
-    // DIALOGS: tulkojums un visa dialoga atskaņošana (replikas pēc kārtas; ieraksti vai sintēze)
-    var cats = document.querySelector('.cats');
-    var tulk = document.getElementById('radit-tulkojumu');
-    if (cats && tulk) {
-        tulk.addEventListener('change', function () {
-            cats.classList.toggle('rada-tulkojumu', tulk.checked);
-        });
-    }
-    var dialogaPoga = document.getElementById('klausities-dialogu');
-    if (cats && dialogaPoga && (runaIr || balssMape)) {
+    // DIALOGI: tulkojums un visa dialoga atskaņošana (replikas pēc kārtas; ieraksti vai sintēze).
+    // Lapā var būt vairāki dialogi: katram .cats pogas meklē tuvākajā .dialogs blokā (vai vecākelementā);
+    // vecās lapas izmanto #klausities-dialogu / #radit-tulkojumu
+    var dialogaPogas = [];
+    document.querySelectorAll('.cats').forEach(function (cats) {
+        var vieta = cats.closest('.dialogs') || cats.parentElement;
+        var tulk = vieta.querySelector('#radit-tulkojumu, .radit-tulkojumu');
+        if (tulk) {
+            tulk.addEventListener('change', function () {
+                cats.classList.toggle('rada-tulkojumu', tulk.checked);
+            });
+        }
+        var dialogaPoga = vieta.querySelector('#klausities-dialogu, .klausities-dialogu');
+        if (!dialogaPoga || !(runaIr || balssMape)) return;
+        dialogaPoga.ckDialogs = true;
+        dialogaPogas.push(dialogaPoga);
         dialogaPoga.hidden = false;
         dialogaPoga.setAttribute('aria-pressed', 'false');
         dialogaPoga.addEventListener('click', function () {
@@ -174,7 +181,7 @@
             }
             nakama(0);
         });
-    }
+    });
 
     // UZDEVUMI: atbilžu pārbaude (bez garumzīmēm, pieturzīmēm un lielajiem burtiem)
     function normalizet(s) {
@@ -183,8 +190,8 @@
             .replace(/[¡!¿?.,;:—–-]/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
-    // Uzslava, kad viss pareizi (body data-uzslava, citādi spāniski)
-    var uzslava = document.body.getAttribute('data-uzslava') || '¡Muy bien!';
+    // Uzslava, kad viss pareizi (tuvākais [data-uzslava] — bloks vai body, citādi spāniski)
+    function uzslava(el) { var u = el.closest('[data-uzslava]'); return (u && u.getAttribute('data-uzslava')) || '¡Muy bien!'; }
 
     document.querySelectorAll('.uzdevums-bloks').forEach(function (bloks) {
         var poga = bloks.querySelector('.uzd-parbaudit');
@@ -202,7 +209,7 @@
                 if (ok) pareizi++;
             });
             var visi = pareizi === lauki.length;
-            rez.textContent = pareizi + ' / ' + lauki.length + ' pareizi' + (visi ? ' — ' + uzslava + ' 🎉' : '');
+            rez.textContent = pareizi + ' / ' + lauki.length + ' pareizi' + (visi ? ' — ' + uzslava(bloks) + ' 🎉' : '');
             rez.classList.toggle('visi-pareizi', visi);
         }
 
@@ -240,9 +247,14 @@
     if (skaits) skaits.innerHTML = skaitsTeksts(kartes.length);
     if (filtri && kartes.length) {
         var valodas = {}, skaiti = {};
+        // kartīte var būt vairākās valodās: data-valoda="spanu anglu zviedru norvegu" (nosaukumus dod citas kartītes)
+        function kartesValodas(k) { return k.dataset.valoda.split(/\s+/); }
         kartes.forEach(function (k) {
-            valodas[k.dataset.valoda] = k.dataset.valodaNosaukums || k.dataset.valoda;
-            skaiti[k.dataset.valoda] = (skaiti[k.dataset.valoda] || 0) + 1;
+            var v = kartesValodas(k);
+            v.forEach(function (a) {
+                if (v.length === 1 || !valodas[a]) valodas[a] = v.length === 1 ? (k.dataset.valodaNosaukums || a) : (valodas[a] || a);
+                skaiti[a] = (skaiti[a] || 0) + 1;
+            });
         });
         var atslegas = Object.keys(valodas);
         if (atslegas.length > 1) {
@@ -268,7 +280,7 @@
                     novietot(b);
                     var redzamas = 0;
                     kartes.forEach(function (k) {
-                        var slept = atsl !== '' && k.dataset.valoda !== atsl;
+                        var slept = atsl !== '' && kartesValodas(k).indexOf(atsl) === -1;
                         k.hidden = slept;
                         k.classList.remove('paradas');
                         if (!slept) {
@@ -326,7 +338,9 @@
         });
         var atgriezts = /[?&]slegts=([a-z]+)/.exec(location.search);
         if (atgriezts) {
-            var karte = document.querySelector('.mat-karte[data-slegts][data-valoda="' + atgriezts[1] + '"]');
+            // vispirms kartīte ar savu atslēgu (data-slegts="celojums"), citādi pēc valodas
+            var karte = document.querySelector('.mat-karte[data-slegts="' + atgriezts[1] + '"]') ||
+                document.querySelector('.mat-karte[data-slegts][data-valoda="' + atgriezts[1] + '"]');
             try { history.replaceState(null, '', location.pathname + location.hash); } catch (x) {}
             window.addEventListener('load', function () {
                 if (karte) karte.scrollIntoView({ block: 'center', behavior: 'smooth' });

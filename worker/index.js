@@ -466,6 +466,7 @@ const SLEGTIE_MATERIALI = [
   ['/materiali-zviedru', 'zviedru'],
   ['/materiali-norvegu-nyttarsmat', 'norvegu'],
   ['/materiali-spanu-en-la-cafeteria', 'spanu'],
+  ['/materiali-celojums', 'celojums'],
 ];
 
 async function tikaiRegistretiem(request, env, url, valoda) {

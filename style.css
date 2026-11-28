@@ -4995,6 +4995,136 @@ body.mat-norvegu .empanadillo { bottom: 84px; }
     .kaf-barraquito > svg { width: 140px; height: 140px; }
 }
 
+/* CEĻOJUMA KOMPLEKTS (materiali-celojums.html + materiali-celojums.js; ck-* prefikss)
+   Saturs 4 valodās: .ck-v[data-v=es|en|sv|nb]; redzama tikai body[data-ck] valoda. Valodas pārslēgs .ck-valodas
+   (hero + sānu saturā --mazas); kartes spēle .ck-karte-bloks (SVG karte .ck-karte + panelis); ārkārtas numuri .ck-numuri */
+.mat-celojums[data-ck="es"] .ck-v:not([data-v="es"]),
+.mat-celojums[data-ck="en"] .ck-v:not([data-v="en"]),
+.mat-celojums[data-ck="sv"] .ck-v:not([data-v="sv"]),
+.mat-celojums[data-ck="nb"] .ck-v:not([data-v="nb"]) { display: none; }
+
+.mat-celojums .mat-sadala > h3,
+.mat-celojums .dialogs > h3 { margin: var(--sp-6) 0 var(--sp-3); }
+.mat-celojums .mat-sadala > h3:first-of-type { margin-top: var(--sp-2); }
+.mat-celojums .dialogs { margin-top: var(--sp-6); }
+
+.ck-valodas {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: var(--sp-4) 0 var(--sp-2);
+    padding: 5px;
+    border-radius: var(--r-pill);
+    background: rgb(255 253 248 / .82);
+    border: 1px solid var(--c-line);
+    backdrop-filter: blur(4px);
+}
+
+.ck-valodas button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 16px 6px 8px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    font: 600 var(--fs-sm)/1 var(--ff-body);
+    color: var(--c-ink);
+    cursor: pointer;
+}
+
+.ck-valodas button b {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--c-sunk);
+    font-size: var(--fs-xs);
+    letter-spacing: .04em;
+}
+
+.ck-valodas button:hover { background: var(--c-sunk); }
+.ck-valodas button[aria-pressed="true"] { background: var(--c-brand); color: #fff; }
+.ck-valodas button[aria-pressed="true"] b { background: rgb(255 255 255 / .18); color: #fff; }
+
+.ck-valodas--mazas { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-sm); margin: 4px 0 0; background: var(--c-bg); }
+.ck-valodas--mazas button { padding: 4px 8px 4px 4px; min-height: 40px; border-radius: var(--r-xs); font-size: var(--fs-xs); }
+.ck-valodas--mazas button b { width: 26px; height: 26px; }
+.ck-saturs-valoda { margin-top: var(--sp-4); }
+
+/* kartes spēle */
+.ck-karte-bloks {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--sp-5);
+    align-items: start;
+    padding: 20px;
+    border-radius: var(--r-md);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+}
+
+.ck-karte { display: block; width: 100%; height: auto; }
+.ck-k-fons { fill: #EAE4D3; }
+.ck-k-parki circle { fill: #CFDCC6; }
+.ck-k-ielas { fill: none; stroke: #FFFDF8; stroke-width: 22; stroke-linecap: round; }
+.ck-k-ielas circle { fill: #FFFDF8; stroke: none; }
+.ck-k-ielas-v { fill: none; stroke: #D9CFC0; stroke-width: 1.5; stroke-dasharray: 6 6; }
+.ck-cels {
+    fill: none; stroke: var(--c-accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 600; stroke-dashoffset: 600; opacity: 0;
+}
+.ck-cels.redzams { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s ease; }
+.ck-vieta { cursor: pointer; }
+.ck-vieta circle { fill: #FFFDF8; stroke: var(--c-line-strong, #8C8273); stroke-width: 2; transition: fill .2s; }
+.ck-vieta:hover circle { fill: var(--c-accent-soft); }
+.ck-vieta.pareizi circle { fill: var(--c-sage); stroke: var(--c-sage-ink); stroke-width: 3; }
+.ck-vieta.nepareizi circle { fill: #F6D9D2; stroke: var(--c-brand); }
+.ck-k-ikona { font-size: 16px; text-anchor: middle; }
+.ck-k-nos { font: 700 10px/1 var(--ff-body); text-anchor: middle; fill: var(--c-ink); paint-order: stroke; stroke: #EAE4D3; stroke-width: 3px; }
+.ck-tu circle { fill: var(--c-brand); stroke: #fff; stroke-width: 3; }
+.ck-tu text { font: 700 11px/1 var(--ff-body); fill: var(--c-brand); paint-order: stroke; stroke: #EAE4D3; stroke-width: 3px; }
+
+.ck-karte-nr { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; color: var(--c-sage-ink); }
+.ck-norade-kaste { display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; }
+.ck-norade-kaste .runat-poga { flex: none; }
+.ck-norade { font: 500 1.25rem/1.35 var(--ff-display); }
+.ck-norade-lv { margin-top: 6px; color: var(--c-muted); font-size: var(--fs-sm); }
+.ck-vietu-pogas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: var(--sp-4); }
+.ck-vieta-poga {
+    display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px;
+    border: 1px solid var(--c-line); border-radius: var(--r-sm); background: var(--c-bg);
+    font: 600 var(--fs-sm)/1.2 var(--ff-body); color: var(--c-ink); text-align: left; cursor: pointer;
+}
+.ck-vieta-poga i { font-style: normal; }
+.ck-vieta-poga:hover:not(:disabled) { border-color: var(--c-accent); }
+.ck-vieta-poga.pareizi { background: var(--c-sage); border-color: var(--c-sage-ink); color: var(--c-sage-ink); }
+.ck-vieta-poga.nepareizi { background: #F6D9D2; border-color: var(--c-brand); color: var(--c-brand); }
+.ck-vieta-poga:disabled { cursor: default; }
+.ck-karte-rez { min-height: 1.5em; margin-top: var(--sp-3); font-weight: 600; }
+.ck-karte-talak { margin-top: var(--sp-2); }
+.ck-karte-talak[hidden] { display: none; }
+
+/* ārkārtas numuri */
+.ck-numuri { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); margin-top: var(--sp-5); }
+.ck-numuri div { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-sm); background: var(--c-warn-bg); }
+.ck-numuri b { font: 700 1.75rem/1 var(--ff-display); color: var(--c-brand); }
+.ck-numuri span { font-size: var(--fs-sm); }
+
+@media (max-width: 900px) {
+    .ck-karte-bloks { grid-template-columns: 1fr; }
+    .ck-numuri { grid-template-columns: 1fr; }
+    .ck-saturs-valoda, .ck-valodas--mazas { display: none; }   /* telefonā sānu saturs ir čipu josla */
+}
+@media (max-width: 560px) {
+    .ck-valodas { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-sm); width: 100%; }
+    .ck-valodas button { border-radius: var(--r-xs); }
+    .ck-karte-bloks { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .ck-cels.redzams { transition: none; } }
+
 /* 404 LAPA (404.html, layout.md §7): apjucis Empanadillo ×4 (×3 telefonā), divvalodīgs teksts, trīs izejas */
 .kluda {
     display: grid;
