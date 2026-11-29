@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="lv"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;1,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1640px;height:624px;overflow:hidden;background:#13201C}
+svg{display:block}
+.k{position:absolute;left:0;top:0;width:1640px;height:624px}
+.txt{position:absolute;left:820px;top:150px;width:560px;color:#E9E4D8;text-align:left}
+.eyebrow{font:600 22px/1 'Source Sans 3',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#B5CCAE;margin:0 0 22px}
+h1{font:500 74px/1.04 'Lora',Georgia,serif;margin:0;letter-spacing:-.01em;text-shadow:0 2px 24px rgba(10,18,15,.6)}
+h1 em{font-style:italic;color:#F0B999}
+.sub{font:400 27px/1.35 'Source Sans 3',sans-serif;color:#C9D2C6;margin:24px 0 0}
+.sub b{font-weight:600;color:#E9E4D8}
+.rule{width:64px;height:3px;background:#B4502A;border-radius:2px;margin:26px 0 0}
+</style></head><body>
+<svg class="k" viewBox="0 0 1640 624" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#0F1A17"/><stop offset=".45" stop-color="#1A2925"/>
+  <stop offset=".72" stop-color="#2B4038"/><stop offset=".9" stop-color="#4A5A47"/>
+ </linearGradient>
+ <radialGradient id="glow" cx="430" cy="380" r="520" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#F2C46A" stop-opacity=".55"/><stop offset=".25" stop-color="#E3A27A" stop-opacity=".22"/>
+  <stop offset="1" stop-color="#E3A27A" stop-opacity="0"/>
+ </radialGradient>
+ <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#B5CCAE" stop-opacity="0"/><stop offset="1" stop-color="#B5CCAE" stop-opacity=".18"/>
+ </linearGradient>
+ <linearGradient id="path" x1="0" y1="1" x2="0" y2="0">
+  <stop offset="0" stop-color="#E9D9C2" stop-opacity=".55"/><stop offset="1" stop-color="#E9D9C2" stop-opacity=".08"/>
+ </linearGradient>
+ <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+  <stop offset=".35" stop-color="#0F1A17" stop-opacity="0"/><stop offset=".85" stop-color="#0F1A17" stop-opacity=".35"/>
+ </linearGradient>
+ <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>
+</defs>
+<rect width="1640" height="624" fill="url(#sky)"/>
+<rect width="1640" height="624" fill="url(#glow)"/>
+<g id="stars"></g>
+<circle cx="430" cy="300" r="34" fill="#F7DDB8" opacity=".9"/>
+<circle cx="430" cy="300" r="70" fill="#F7C9A3" opacity=".12"/>
+<g id="layers"></g>
+<rect width="1640" height="624" fill="url(#shade)"/><g id="birds" fill="none" stroke="#E9E4D8" stroke-width="3" stroke-linecap="round" opacity=".85">
+ <path d="M1180 128q10-10 20 0q10-10 20 0"/>
+ <path d="M1240 104q7-7 14 0q7-7 14 0" stroke-width="2.5"/>
+ <path d="M1150 92q6-6 12 0q6-6 12 0" stroke-width="2.2" opacity=".7"/>
+</g>
+</svg>
+<div class="txt">
+ <p class="eyebrow">Valodu skola Libertas</p>
+ <h1>Runā, saproti,<br>ceļo, <em>audz!</em></h1>
+ <div class="rule"></div>
+ <p class="sub">Spāņu un angļu valodas kursi · A1–B1<br><b>libertas.study</b></p>
+</div>
+<script>
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+// stars
+const st=document.getElementById('stars');
+for(let i=0;i<140;i++){const x=r()*1640,y=r()*300;el('circle',{cx:x,cy:y,r:(r()*1.3+.3).toFixed(2),fill:'#E9E4D8',opacity:(r()*.5+.1).toFixed(2)},st)}
+// ridge generator: midpoint displacement between control peaks
+function ridge(peaks,rough,depth){let pts=peaks.slice();
+ for(let d=0;d<depth;d++){const n=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];
+  const dx=b[0]-a[0];n.push(a,[(a[0]+b[0])/2+(r()-.5)*dx*.15,(a[1]+b[1])/2+(r()-.5)*dx*rough])}n.push(pts[pts.length-1]);pts=n}
+ return pts}
+function poly(pts){return 'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'L1640 624L0 624Z'}
+const L=document.getElementById('layers');
+// far snowy range (echoes the logo peaks), peaks left/centre, lower on right where text sits
+const far=ridge([[0,360],[140,250],[260,300],[380,215],[520,290],[640,240],[760,330],[900,360],[1100,380],[1300,360],[1500,385],[1640,370]],.35,5);
+el('path',{d:poly(far),fill:'#3E5449'},L);
+// snow caps: clip far range above y line
+const cp=el('clipPath',{id:'snow'},L);el('path',{d:poly(far)},cp);
+const g=el('g',{'clip-path':'url(#snow)'},L);
+function snow(line,op){const sl=[];for(let x=0;x<=1640;x+=14)sl.push([x,line+(r()-.5)*22+Math.sin(x/37)*6]);
+ el('path',{d:'M0 0L'+sl.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'L1640 0Z',fill:'#D6DDD2',opacity:op},g)}
+snow(292,.14);snow(268,.55);
+el('rect',{x:0,y:300,width:1640,height:324,fill:'url(#mist)'},L);
+const mid=ridge([[0,400],[200,330],[420,385],[600,345],[820,410],[1040,395],[1260,420],[1460,400],[1640,430]],.3,5);
+el('path',{d:poly(mid),fill:'#2E4339'},L);
+el('rect',{x:0,y:380,width:1640,height:244,fill:'url(#mist)',opacity:.7},L);
+const near=ridge([[0,470],[260,430],[520,465],[760,450],[1000,480],[1250,470],[1460,490],[1640,470]],.22,5);
+el('path',{d:poly(near),fill:'#22352E'},L);
+// winding path up toward the glow
+{const c=[[740,640],[690,600],[700,568],[640,545],[560,525],[540,505],[580,490],[540,478],[490,470]];
+ const sm=[];for(let i=0;i<c.length-1;i++)for(let t=0;t<1;t+=.1){const a=c[Math.max(i-1,0)],b=c[i],d=c[i+1],e=c[Math.min(i+2,c.length-1)];
+  const t2=t*t,t3=t2*t,f=(p0,p1,p2,p3)=>.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3);
+  sm.push([f(a[0],b[0],d[0],e[0]),f(a[1],b[1],d[1],e[1])])}
+ const n=sm.length,Lft=[],Rgt=[];sm.forEach((p,i)=>{const w=120*Math.pow(1-i/n,2.2)+3;Lft.push([p[0]-w/2,p[1]]);Rgt.push([p[0]+w/2,p[1]])});
+ el('path',{d:'M'+Lft.concat(Rgt.reverse()).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z',fill:'url(#path)'},L)}
+const front=ridge([[0,540],[300,520],[560,560],[900,545],[1200,560],[1640,535]],.18,4);
+el('path',{d:poly(front),fill:'#17251F'},L);
+// pines
+function pine(x,y,h,c){const w=h*.32,tiers=7;let d='';
+ for(let i=0;i<tiers;i++){const t=y-h+i*h/tiers,ww=w*(i+1.4)/tiers;d+=`M${x} ${t}L${x-ww} ${t+h/tiers*1.6}L${x+ww} ${t+h/tiers*1.6}Z`}
+ el('path',{d,fill:c},L);el('rect',{x:x-3,y:y,width:6,height:14,fill:c},L)}
+[[40,600,250],[110,615,190],[175,625,140],[1590,600,260],[1520,615,190],[1460,628,130],[1400,630,90]].forEach(p=>pine(...p,'#0F1A17'));
+[[300,560,80],[340,566,60],[1080,568,70],[1120,572,52],[1300,566,66]].forEach(p=>pine(...p,'#1B2B25'));
+</script>
+</body></html>
