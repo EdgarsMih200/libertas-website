@@ -314,12 +314,12 @@
         var t = tableWrap(['Nr.', 'Datums', 'Maksātājs', 'Kurss', 'Summa', 'Apmaksāts', 'Statuss', 'Nākamais termiņš', 'Nosūtīts', '']);
         var q = state.q.toLowerCase();
         R.rekini.filter(function(r) {
-            return !q || ((r.m_vards || '') + ' ' + (r.m_epasts || '') + ' ' + r.nr).toLowerCase().indexOf(q) >= 0;
+            return !q || ((r.m_vards || '') + ' ' + (r.m_firma && r.m_firma.nosaukums || '') + ' ' + (r.m_epasts || '') + ' ' + r.nr).toLowerCase().indexOf(q) >= 0;
         }).forEach(function(r) {
             var tr = el('tr');
             var a = el('a', '', r.nr); a.href = 'rekins.html?id=' + r.id; var s = el('strong'); s.appendChild(a); td(tr, s);
             td(tr, lvD(r.datums));
-            var who = el('div'); who.appendChild(el('strong', '', r.m_vards || '—')); who.appendChild(el('div', 'muted', r.m_epasts || '')); td(tr, who);
+            var who = el('div'), fn = r.m_firma && r.m_firma.nosaukums; who.appendChild(el('strong', '', fn || r.m_vards || '—')); if (fn && r.m_vards) who.appendChild(el('div', 'muted', r.m_vards)); who.appendChild(el('div', 'muted', r.m_epasts || '')); td(tr, who);
             td(tr, r.kurss);
             td(tr, eurS(r.summa));
             td(tr, eurS(r.apmaksats));

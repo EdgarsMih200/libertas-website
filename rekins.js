@@ -71,6 +71,18 @@
         }
         return e;
     }
+    // Uzņēmuma rekvizītu lauks (S.r.m_firma[key]); klienta skatā tukšos nerāda
+    function firmasRinda(dl, k, key, vieta) {
+        var v = S.r.m_firma[key] || '';
+        if (!S.labot && !v) return;
+        dl.appendChild(el('dt', '', k));
+        var d = el('dd', '', v);
+        if (S.labot) {
+            d.contentEditable = 'true'; d.spellcheck = false; d.dataset.vieta = vieta;
+            d.addEventListener('input', function() { S.r.m_firma[key] = d.textContent.replace(/\s+/g, ' ').trim(); mainits(); });
+        }
+        dl.appendChild(d);
+    }
     function dd(dl, k, v, id) { dl.appendChild(el('dt', '', k)); var d = el('dd', '', v); if (id) d.id = id; dl.appendChild(d); return d; }
 
     function zimetLapu() {
@@ -90,9 +102,31 @@
         var puses = el('section', 'rk-puses');
         var m = el('div');
         m.appendChild(el('div', 'rk-birka', 'Maksātājs'));
-        m.appendChild(lauks('div', 'rk-maks-vards', 'm_vards', 'Vārds Uzvārds'));
-        m.appendChild(lauks('div', '', 'm_talrunis', 'Tālrunis'));
-        m.appendChild(lauks('div', '', 'm_epasts', 'E-pasts'));
+        if (S.r.m_firma) {
+            var f = el('div', 'rk-maks-vards', S.r.m_firma.nosaukums || '');
+            if (S.labot) {
+                f.contentEditable = 'true'; f.spellcheck = false; f.dataset.vieta = 'Uzņēmuma nosaukums (SIA “…”)';
+                f.addEventListener('input', function() { S.r.m_firma.nosaukums = f.textContent.replace(/\s+/g, ' ').trim(); mainits(); });
+            }
+            m.appendChild(f);
+            var fd = el('dl', 'rk-dati rk-firma');
+            firmasRinda(fd, 'Reģ. Nr.', 'regnr', '4000…');
+            firmasRinda(fd, 'PVN Nr.', 'pvn', 'LV… (ja ir)');
+            firmasRinda(fd, 'Jur. adrese', 'adrese', 'Iela 1, Rīga, LV-1001');
+            firmasRinda(fd, 'Banka', 'banka', 'Banka (neobligāti)');
+            firmasRinda(fd, 'Konts', 'konts', 'LV..HABA… (neobligāti)');
+            m.appendChild(fd);
+            var kp = el('div', 'rk-kontaktpers');
+            if (S.labot || S.r.m_vards) kp.appendChild(el('span', 'rk-kp-birka', 'Kontaktpersona: '));
+            kp.appendChild(lauks('span', '', 'm_vards', 'Vārds Uzvārds'));
+            m.appendChild(kp);
+            m.appendChild(lauks('div', 'rk-kontaktpers', 'm_talrunis', 'Tālrunis'));
+            m.appendChild(lauks('div', 'rk-kontaktpers', 'm_epasts', 'E-pasts'));
+        } else {
+            m.appendChild(lauks('div', 'rk-maks-vards', 'm_vards', 'Vārds Uzvārds'));
+            m.appendChild(lauks('div', '', 'm_talrunis', 'Tālrunis'));
+            m.appendChild(lauks('div', '', 'm_epasts', 'E-pasts'));
+        }
         puses.appendChild(m);
         var d = el('div');
         d.appendChild(el('div', 'rk-birka', 'Rēķina dati'));
@@ -267,6 +301,27 @@
         atjPogu();
         panelis.appendChild(sgPoga);
 
+        // Maksātāja veids
+        var f0 = fs('Maksātājs');
+        var mv = el('div', 'rk-radio');
+        [['privata', 'Privātpersona'], ['firma', 'Uzņēmums (ar rekvizītiem)']].forEach(function(v) {
+            var l = el('label'), r = el('input'); r.type = 'radio'; r.name = 'rk-maksatajs'; r.value = v[0];
+            r.checked = (v[0] === 'firma') === !!S.r.m_firma;
+            r.addEventListener('change', function() {
+                if (v[0] === 'firma') S.r.m_firma = S.r.m_firma || { nosaukums: '', regnr: '', pvn: '', adrese: '', banka: '', konts: '' };
+                else if (S.r.m_firma && Object.keys(S.r.m_firma).some(function(k) { return S.r.m_firma[k]; }) &&
+                    !confirm('Noņemt uzņēmuma rekvizītus no rēķina?')) { zimetPaneli(); return; }
+                else S.r.m_firma = null;
+                mainits(); parzimetLapu(); zimetPaneli();
+            });
+            l.appendChild(r); l.appendChild(document.createTextNode(v[1])); mv.appendChild(l);
+        });
+        f0.appendChild(mv);
+        f0.appendChild(el('p', 'rk-piez', S.r.m_firma
+            ? 'Uzņēmuma nosaukumu, reģ. Nr., PVN Nr. un adresi ieraksti uz rēķina. Vārds, tālrunis un e-pasts = kontaktpersona.'
+            : 'Rēķinu var izrakstīt arī uzņēmumam — izvēlies «Uzņēmums», lai pievienotu rekvizītus.'));
+        panelis.appendChild(f0);
+
         // Nosūtīšana
         var f1 = fs('Nosūtīt klientam');
         var ep = ievade(f1, 'Maksātāja e-pasts', 'email', S.r.m_epasts || '', { autocomplete: 'off' });
@@ -362,6 +417,7 @@
     function dati() {
         return {
             nr: S.r.nr, datums: S.r.datums, m_vards: S.r.m_vards || '', m_talrunis: S.r.m_talrunis || '', m_epasts: S.r.m_epasts || '',
+            m_firma: S.r.m_firma || null,
             kurss: S.r.kurss || '', kurss_info: S.r.kurss_info || '', piezime: S.r.piezime || '',
             rindas: S.r.rindas.map(function(x) { return { a: x.a, d: x.d, s: x.s, p: x.p }; })
         };
@@ -397,6 +453,12 @@
         if (!confirm('Dzēst rēķinu Nr. ' + S.r.nr + '? To nevarēs atjaunot, un klienta saite pārstās darboties.')) return;
         api('DELETE', '/api/admin/rekini/' + S.id).then(function() { S.mainits = false; location.href = 'admin.html#rekini'; })
             .catch(function(e) { toast(e.message, true); });
+    }
+
+    function parzimetLapu() {
+        var vecais = lapa;
+        vecais.replaceWith(zimetLapu());
+        zimetRindas(); atjaunot(); merogs();
     }
 
     // ---------- starts ----------
@@ -452,6 +514,7 @@
             }]
         };
         S.mainits = true;
+        if (Q.has('uznemums')) S.r.m_firma = { nosaukums: '', regnr: '', pvn: '', adrese: '', banka: '', konts: '' };
         if (!S.rk.konts) toast('Rekvizīti nav aizpildīti: administrācijā «Rēķini → Rekvizīti».', true);
         paradit();
     }).catch(kluda);

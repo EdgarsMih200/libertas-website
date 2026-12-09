@@ -44,11 +44,14 @@ function tiritRindas(rindas) {
   return out;
 }
 
+// Uzņēmuma rekvizīti (m_firma JSON); null = privātpersona
+export const FIRMAS_LAUKI = ['nosaukums', 'regnr', 'pvn', 'adrese', 'banka', 'konts'];
 function izvert(row) {
   if (!row) return null;
-  let rindas = [];
+  let rindas = [], m_firma = null;
   try { rindas = JSON.parse(row.rindas || '[]'); } catch {}
-  return { ...row, rindas };
+  try { m_firma = row.m_firma ? JSON.parse(row.m_firma) : null; } catch {}
+  return { ...row, rindas, m_firma };
 }
 
 // Statuss sarakstiem: melnraksts / nosutits / daleji / apmaksats (+ kavets, ja kāds termiņš pagājis neapmaksāts)
@@ -121,6 +124,10 @@ function lauki(body, cur = {}) {
     if (!/^[0-9A-Za-z\-\/]{1,20}$/.test(nr)) return { kluda: 'Nederīgs rēķina numurs' };
     out.nr = nr;
   }
+  if (body.m_firma !== undefined) {
+    const f = body.m_firma;
+    out.m_firma = f && typeof f === 'object' ? JSON.stringify(Object.fromEntries(FIRMAS_LAUKI.map((k) => [k, str(f[k], 200)]))) : null;
+  }
   if (body.rindas !== undefined) {
     const r = tiritRindas(body.rindas);
     if (!r) return { kluda: 'Nederīgas rēķina rindas' };
@@ -180,6 +187,8 @@ const lv = (iso) => (iso ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0
 function rekinaVestule(r, rk, saite) {
   const vards = (r.m_vards || '').split(' ')[0];
   const merkis = `Rēķins Nr. ${r.nr}`;
+  const f = r.m_firma && r.m_firma.nosaukums ? r.m_firma : null;
+  const firma = f ? [f.nosaukums, f.regnr && `reģ. Nr. ${f.regnr}`, f.pvn && `PVN Nr. ${f.pvn}`].filter(Boolean).join(', ') : '';
   const neapm = r.rindas.filter((x) => !x.p);
   const pirmais = neapm.find((x) => x.d);
   const rindasHtml = r.rindas.map((x, i) => `<tr>
@@ -201,7 +210,7 @@ function rekinaVestule(r, rk, saite) {
     <span style="display:inline-block;background:${K.paper};color:${K.forest};font-family:${SANS};font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px;">Rēķins Nr. ${esc(r.nr)}</span>
     <h1 style="margin:16px 0 8px;font-family:${SERIF};font-size:26px;line-height:1.25;color:${K.paper};font-weight:700;">${vards ? `Labdien, ${esc(vards)}!` : 'Labdien!'}</h1>
     <p style="margin:0 0 20px;font-family:${SANS};font-size:16px;line-height:1.6;color:${K.onForest};">
-      Nosūtām rēķinu${r.kurss ? ` — <strong style="color:${K.paper};">${esc(r.kurss)}</strong>` : ''}.${r.kurss_info ? `<br><span style="color:${K.muted};">${esc(r.kurss_info)}</span>` : ''}
+      Nosūtām rēķinu${r.kurss ? ` — <strong style="color:${K.paper};">${esc(r.kurss)}</strong>` : ''}.${r.kurss_info ? `<br><span style="color:${K.muted};">${esc(r.kurss_info)}</span>` : ''}${firma ? `<br><span style="color:${K.muted};">Maksātājs: ${esc(firma)}</span>` : ''}
     </p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin-bottom:8px;">${rindasHtml}</table>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:2px solid ${K.paper};margin-bottom:24px;"><tr>
@@ -222,7 +231,7 @@ function rekinaVestule(r, rk, saite) {
 </table></td></tr></table></body></html>`;
   const text = [
     vards ? `Labdien, ${vards}!` : 'Labdien!', '',
-    `Nosūtām rēķinu Nr. ${r.nr}${r.kurss ? ` — ${r.kurss}` : ''}.`, '',
+    `Nosūtām rēķinu Nr. ${r.nr}${r.kurss ? ` — ${r.kurss}` : ''}.`, ...(firma ? [`Maksātājs: ${firma}`] : []), '',
     ...r.rindas.map((x) => `${x.a}${x.d ? ` (līdz ${lv(x.d)})` : ''}: ${eur(x.s)}${x.p ? ' — apmaksāts' : ''}`),
     `Kopā apmaksai: ${eur(r.summa)}`, '',
     ...rek.map(([k, v]) => `${k}: ${v}`), '',
@@ -253,7 +262,7 @@ async function nosutit(request, env, id, origin) {
 export async function rekiniMarsruts(request, env, { path, method, user, url, pecApmaksas, pecDavanas }) {
   let m = path.match(/^\/api\/rekins\/([0-9a-f]{48})$/);
   if (m && method === 'GET') {
-    const r = izvert(await env.DB.prepare('SELECT nr, m_vards, m_talrunis, m_epasts, kurss, kurss_info, datums, rindas, piezime, summa, apmaksats FROM rekini WHERE token = ?').bind(m[1]).first());
+    const r = izvert(await env.DB.prepare('SELECT nr, m_vards, m_talrunis, m_epasts, m_firma, kurss, kurss_info, datums, rindas, piezime, summa, apmaksats FROM rekini WHERE token = ?').bind(m[1]).first());
     if (!r) return fail('Rēķins nav atrasts', 404);
     const rk = await rekviziti(env);
     return json({ rekins: r, rekviziti: Object.fromEntries(REKV_LAUKI.map((k) => [k, rk[k] || ''])) });
