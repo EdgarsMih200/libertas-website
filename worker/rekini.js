@@ -16,7 +16,7 @@ async function readBody(request) {
 }
 
 // ---------- Rekvizīti ----------
-const REKV_LAUKI = ['vards', 'talrunis', 'epasts', 'adrese', 'banka', 'konts', 'piezime'];
+const REKV_LAUKI = ['vards', 'pers_kods', 'talrunis', 'epasts', 'adrese', 'banka', 'konts', 'piezime'];
 export async function rekviziti(env) {
   const r = await env.DB.prepare("SELECT v FROM iestatijumi WHERE k = 'rekviziti'").first();
   try { return r ? JSON.parse(r.v) : {}; } catch { return {}; }
@@ -195,7 +195,7 @@ function rekinaVestule(r, rk, saite) {
     <td style="padding:8px 0;${i ? `border-top:1px solid ${K.line};` : ''}font-family:${SANS};font-size:14px;color:${K.onForest};">${esc(x.a)}${x.d ? `<br><span style="color:${K.muted};font-size:13px;">līdz ${lv(x.d)}</span>` : ''}</td>
     <td align="right" style="padding:8px 0;${i ? `border-top:1px solid ${K.line};` : ''}font-family:${SANS};font-size:15px;color:${K.paper};font-weight:600;white-space:nowrap;">${eur(x.s)}${x.p ? `<br><span style="color:${K.glow};font-size:12px;font-weight:400;">apmaksāts</span>` : ''}</td>
   </tr>`).join('');
-  const rek = [['Saņēmējs', rk.vards], ['Banka', rk.banka], ['Konta Nr.', rk.konts], ['Maksājuma mērķis', merkis]].filter((x) => x[1]);
+  const rek = [['Saņēmējs', rk.vards], ['Personas kods', rk.pers_kods], ['Banka', rk.banka], ['Konta Nr.', rk.konts], ['Maksājuma mērķis', merkis]].filter((x) => x[1]);
   const html = `<!doctype html><html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark"><title>${esc(merkis)}</title></head>
 <body style="margin:0;padding:0;background:${K.forest};">

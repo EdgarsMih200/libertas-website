@@ -296,7 +296,7 @@
         if (!rk.konts) det.open = true;
         det.appendChild(el('summary', '', 'Rekvizīti rēķinam' + (rk.konts ? '' : ' — jāaizpilda!'))).style.cssText = 'font-weight:700;cursor:pointer';
         var f = el('form', 'ek-forma'), lauki = {};
-        [['vards', 'Vārds, uzvārds (saņēmējs)'], ['talrunis', 'Tālrunis'], ['epasts', 'E-pasts (klientu atbildes nonāk šeit)'], ['adrese', 'Adrese'],
+        [['vards', 'Vārds, uzvārds (saņēmējs)'], ['pers_kods', 'Personas kods'], ['talrunis', 'Tālrunis'], ['epasts', 'E-pasts (klientu atbildes nonāk šeit)'], ['adrese', 'Adrese'],
          ['banka', 'Banka'], ['konts', 'Konta Nr. (IBAN)'], ['piezime', 'Piezīme rēķina apakšā'], ['pirmais_nr', 'Mazākais nākamā rēķina Nr.']].forEach(function(x) {
             var l = el('label', '', x[1]); var i = el('input', 'lauks'); i.type = x[0] === 'pirmais_nr' ? 'number' : 'text';
             i.value = rk[x[0]] == null ? '' : rk[x[0]]; lauki[x[0]] = i; l.appendChild(i); f.appendChild(l);

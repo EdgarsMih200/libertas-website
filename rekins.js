@@ -163,7 +163,7 @@
         var mk = el('div', 'rk-maksajums');
         var b = el('div', 'rk-birka', 'Maksājuma informācija'); b.style.border = '0'; b.style.marginBottom = '6px'; mk.appendChild(b);
         var dl2 = el('dl', 'rk-dati');
-        dd(dl2, 'Saņēmējs', S.rk.vards || '—'); dd(dl2, 'Banka', S.rk.banka || '—'); dd(dl2, 'Konta Nr.', S.rk.konts || '—');
+        dd(dl2, 'Saņēmējs', S.rk.vards || '—'); if (S.rk.pers_kods) dd(dl2, 'Personas kods', S.rk.pers_kods); dd(dl2, 'Banka', S.rk.banka || '—'); dd(dl2, 'Konta Nr.', S.rk.konts || '—');
         mk.appendChild(dl2);
         var mr = el('div', 'rk-merkis', 'Maksājuma mērķī lūdzu norādīt:'); mr.appendChild(el('br')); mr.appendChild(el('b')).id = 'rk-t-merkis';
         mk.appendChild(mr); ap.appendChild(mk);
