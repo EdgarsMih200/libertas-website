@@ -11,7 +11,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const LIMITS = 10;
 const SERIF = "Lora, Georgia, 'Times New Roman', serif";
 const SANS = "'Source Sans 3', 'Segoe UI', Roboto, Arial, sans-serif";
-const ROKRAKSTS = "Caveat, 'Segoe Print', 'Bradley Hand', cursive";
+const ROKRAKSTS = "Kalam, 'Segoe Print', 'Bradley Hand', cursive";
 const SKRIPTS = "'Great Vibes', 'Lora', Georgia, serif";
 
 // Tās pašas krāsas kā style.css .adv-kartite--<tema>
@@ -90,7 +90,7 @@ function vestule(origin, k, sutitajs, kopija) {
     ? `Šī ir kopija kartītei, ko nosūtīji uz ${esc(kopija)}.`
     : `<strong>${esc(sutitajs)}</strong> tev sūta svētku kartīti no Libertas adventes kalendāra.`;
   const html = `<!doctype html><html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Great+Vibes&family=Lora:ital,wght@0,400..700;1,400..600&display=swap" rel="stylesheet"><title>Svētku kartīte</title></head>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Great+Vibes&family=Lora:ital,wght@0,400..700;1,400..600&display=swap" rel="stylesheet"><title>Svētku kartīte</title></head>
 <body style="margin:0;padding:0;background:#EDE5D8;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(kam)} ${esc(teksts.slice(0, 90))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EDE5D8;"><tr><td align="center" style="padding:28px 12px;">
@@ -100,9 +100,9 @@ function vestule(origin, k, sutitajs, kopija) {
     <a href="${esc(url)}" style="display:block;text-decoration:none;"><img src="${origin}/assets/advente/kartite/${k.tema}.jpg" width="560" alt="" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:16px 16px 0 0;"></a>
     <div style="height:4px;background:${T.josla};line-height:4px;font-size:0;">&nbsp;</div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:26px 34px 10px;text-align:center;">${sveiciens}</td></tr>
-    <tr><td style="padding:10px 34px 0;font-family:${ROKRAKSTS};font-size:28px;font-weight:600;line-height:1.15;color:${T.vards};">${esc(kam)}</td></tr>
-    <tr><td style="padding:8px 34px 0;font-family:${ROKRAKSTS};font-size:23px;font-weight:500;line-height:1.35;color:${T.ink};white-space:pre-line;">${esc(teksts)}</td></tr>
-    ${k.no ? `<tr><td style="padding:10px 34px 0;text-align:right;font-family:${ROKRAKSTS};font-size:26px;font-weight:600;color:${T.vards};">— ${esc(k.no)}</td></tr>` : ''}
+    <tr><td style="padding:10px 34px 0;font-family:${ROKRAKSTS};font-size:23px;font-weight:700;line-height:1.2;color:${T.vards};">${esc(kam)}</td></tr>
+    <tr><td style="padding:8px 34px 0;font-family:${ROKRAKSTS};font-size:18px;font-weight:400;line-height:1.5;color:${T.ink};white-space:pre-line;">${esc(teksts)}</td></tr>
+    ${k.no ? `<tr><td style="padding:10px 34px 0;text-align:right;font-family:${ROKRAKSTS};font-size:21px;font-weight:700;color:${T.vards};">— ${esc(k.no)}</td></tr>` : ''}
     <tr><td align="center" style="padding:26px 34px 30px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-radius:999px;background:${T.accent};"><a href="${esc(url)}" style="display:inline-block;padding:12px 26px;font-family:${SANS};font-size:15px;font-weight:700;color:${['klasika', 'ziemelblazma'].includes(k.tema) ? T.bg : '#FFFFFF'};text-decoration:none;border-radius:999px;">Atvērt kartīti ar animāciju</a></td></tr></table>
       <p style="margin:18px 0 0;font-family:${SANS};font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:${T.muted};">Libertas · Adventes kalendārs 2026</p>

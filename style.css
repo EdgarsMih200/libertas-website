@@ -7422,9 +7422,9 @@ html.advente .adv-egles-saite:hover::after { background: radial-gradient(closest
 .adv-kt-sveiciens li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 calc(2 * var(--kt-u)); }
 .adv-kt-sveiciens li b { font: italic 600 calc(4.2 * var(--kt-u))/1.3 var(--ff-display); color: var(--kt-ink); }
 .adv-kt-sveiciens li span { font-size: calc(2.3 * var(--kt-u)); letter-spacing: .14em; text-transform: uppercase; color: var(--kt-muted); }
-.adv-kt-kam { margin: calc(1 * var(--kt-u)) 0 0; font: 600 calc(6.6 * var(--kt-u))/1.1 "Caveat", var(--ff-display); color: var(--kt-accent); text-align: left; overflow-wrap: anywhere; }
-.adv-kt-teksts { margin: 0; font: 500 calc(5.4 * var(--kt-u))/1.3 "Caveat", var(--ff-display); color: var(--kt-ink); text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
-.adv-kt-no { margin: 0; align-self: flex-end; font: 600 calc(6.2 * var(--kt-u))/1.1 "Caveat", var(--ff-display); color: var(--kt-accent); overflow-wrap: anywhere; }
+.adv-kt-kam { margin: calc(1 * var(--kt-u)) 0 0; font: 700 calc(5.2 * var(--kt-u))/1.15 "Kalam", var(--ff-display); color: var(--kt-accent); text-align: left; overflow-wrap: anywhere; }
+.adv-kt-teksts { margin: 0; font: 400 calc(4.6 * var(--kt-u))/1.4 "Kalam", var(--ff-display); color: var(--kt-ink); text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.adv-kt-no { margin: 0; align-self: flex-end; font: 700 calc(4.9 * var(--kt-u))/1.15 "Kalam", var(--ff-display); color: var(--kt-accent); overflow-wrap: anywhere; }
 .adv-kt-zime { position: absolute; z-index: 2; inset: auto 0 4cqi; margin: 0; font-size: 2.1cqi; letter-spacing: .2em; text-transform: uppercase; text-align: center; color: var(--kt-muted); }
 .adv-kartite--horizontala .adv-kt-zime { inset: auto 0 2.8cqi 54%; font-size: 1.3cqi; }
 .adv-kt-sniegs { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
