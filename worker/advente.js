@@ -37,14 +37,15 @@ function filtret(rows, simulets) {
   };
 }
 
+// Administrators var atvērt jebkuras durvis jebkurā dienā (izlozē nepiedalās) — viņa ieraksti netiek filtrēti pēc datuma.
 async function atvertasPilni(env, userId, simulets = false) {
   const { results } = await env.DB.prepare('SELECT diena, at FROM advente_atverts WHERE user_id = ? AND gads = ? ORDER BY diena').bind(userId, GADS).all();
   return filtret(results, simulets);
 }
-const atvertas = async (env, userId) => (await atvertasPilni(env, userId)).atverts;
+const atvertas = async (env, userId, admins = false) => (await atvertasPilni(env, userId, admins)).atverts;
 
 async function dati(env, user, st) {
-  const { atverts, laika } = user ? await atvertasPilni(env, user.id, st.simulets) : { atverts: [], laika: 0 };
+  const { atverts, laika } = user ? await atvertasPilni(env, user.id, st.simulets || !!user.is_admin) : { atverts: [], laika: 0 };
   const durvis = {};
   for (const n of atverts) durvis[n] = DURVIS[n - 1];
   // Viesis var izlasīt šodienas durvis, bet kodu saņem tikai pēc ienākšanas
@@ -55,8 +56,8 @@ async function dati(env, user, st) {
   const cempions = atverts.length === 24;
   const iz = await env.DB.prepare('SELECT user_id, at FROM advente_izloze WHERE gads = ?').bind(GADS).first();
   return {
-    gads: GADS, sodien: st.sodien, diena: st.diena, simulets: st.simulets, lietotajs: !!user,
-    atverts, durvis, cempions, izlozei: laika === 24 && !user.is_admin, laika, cempionaKods: cempions ? 'ADV-CEMPIONS25' : null,
+    gads: GADS, sodien: st.sodien, diena: st.diena, simulets: st.simulets, lietotajs: !!user, admins: !!(user && user.is_admin),
+    atverts, durvis, cempions, izlozei: !!user && !user.is_admin && laika === 24, laika, cempionaKods: cempions ? 'ADV-CEMPIONS25' : null,
     ragi: atverts.includes(12),
     izloze: iz ? { notikusi: true, es: !!(user && iz.user_id === user.id) } : { notikusi: false },
   };
@@ -76,7 +77,7 @@ export async function parbauditKodu(env, user, course, ievade) {
     const r = await env.DB.prepare('SELECT 1 FROM advente_atverts WHERE user_id = ? AND gads = ? AND diena = ?').bind(user.id, GADS, K.diena).first();
     if (!r) return { kluda: 'Lai izmantotu šo kodu, atver adventes kalendāra ' + K.diena + '. durvis' };
   }
-  if (K.cempions && (await atvertas(env, user.id)).length < 24) return { kluda: 'Šis kods pieejams tikai tiem, kas atvēruši visas 24 durvis' };
+  if (K.cempions && (await atvertas(env, user.id, !!user.is_admin)).length < 24) return { kluda: 'Šis kods pieejams tikai tiem, kas atvēruši visas 24 durvis' };
   const lietots = await env.DB.prepare("SELECT 1 FROM enrollments WHERE user_id = ? AND atlaides_kods = ? AND status != 'atteicies' AND course_id != ?")
     .bind(user.id, kods, course.id).first();
   if (lietots) return { kluda: 'Kodu ' + kods + ' tu jau esi izmantojis citam kursam' };
@@ -132,9 +133,12 @@ export async function adventeMarsruts(request, env, { path, method, user, url })
     if (!user) return fail('Lai saglabātu progresu, ienāc ar Google', 401);
     const n = +m[1];
     if (n < 1 || n > 24) return fail('Tādu durvju nav', 404);
-    if (st.diena < 1) return fail('Kalendārs atvērsies 1. decembrī', 403);
-    if (st.diena > 24) return fail('Kalendārs ir noslēdzies — durvis vairs nevar atvērt', 403);
-    if (n > st.diena) return fail('Šīs durvis atvērsies ' + n + '. decembrī', 403);
+    // Administrators var atvērt jebkuras durvis jebkurā dienā (izlozē nepiedalās)
+    if (!user.is_admin) {
+      if (st.diena < 1) return fail('Kalendārs atvērsies 1. decembrī', 403);
+      if (st.diena > 24) return fail('Kalendārs ir noslēdzies — durvis vairs nevar atvērt', 403);
+      if (n > st.diena) return fail('Šīs durvis atvērsies ' + n + '. decembrī', 403);
+    }
     await env.DB.prepare('INSERT OR IGNORE INTO advente_atverts (user_id, gads, diena, at) VALUES (?, ?, ?, ?)')
       .bind(user.id, GADS, n, new Date().toISOString()).run();
     return json(await dati(env, user, st));

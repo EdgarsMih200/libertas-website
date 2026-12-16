@@ -10,7 +10,7 @@
     <meta name="robots" content="noindex">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..600&family=Source+Sans+3:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..600&family=Source+Sans+3:wght@400;600;700&family=Great+Vibes&family=Caveat:wght@500;600&display=swap">
     <link rel="stylesheet" href="style.css">
     <script src="sezona.js"></script>
 </head>
@@ -38,61 +38,66 @@
         </div>
     </header>
 
-    <!-- Adventes kalendāra 19. durvju dāvana: e-kartīte. Vārdi tikai saites parametros (?kam=&no=), serverī nekas netiek saglabāts -->
+    <!-- Adventes kalendāra 19. durvju dāvana: e-kartīte (advente-kartite.js). Viss tikai saites parametros (?tema=&valoda=&kam=&teksts=&no=&sniegs=0), serverī nekas netiek saglabāts -->
     <main class="adv-dav-lapa">
         <div class="container adv-dav-riki">
             <nav class="lapas-cels" aria-label="Atrašanās vieta"><a href="index.html">Sākums</a><span aria-hidden="true">/</span><a href="advente.html#19">Adventes kalendārs</a><span aria-hidden="true">/</span><span aria-current="page">Svētku kartīte</span></nav>
         </div>
         <div class="container adv-kartite-izk">
-            <article class="adv-kartite" aria-labelledby="kartite-kam">
-                <svg class="adv-kartite-zvaigzne" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.3 6.2 19.8l1.6-6.6L2.6 8.8l6.8-.5z"/></svg>
-                <p class="adv-kartite-kam" id="kartite-kam">Mīļais draugs,</p>
-                <ul class="adv-kartite-sveicieni">
-                    <li lang="es"><b>¡Feliz Navidad y próspero Año Nuevo!</b><span>spāniski</span></li>
-                    <li lang="en"><b>Merry Christmas and a Happy New Year!</b><span>angliski</span></li>
-                    <li lang="nb"><b>God jul og godt nytt år!</b><span>norvēģiski</span></li>
-                    <li lang="sv"><b>God jul och gott nytt år!</b><span>zviedriski</span></li>
-                </ul>
-                <p class="adv-kartite-lv">Priecīgus Ziemassvētkus un laimīgu Jauno gadu!</p>
-                <p class="adv-kartite-no" data-kartite-no></p>
-            </article>
+            <div class="adv-kt-vieta">
+                <article class="adv-kartite adv-kartite--klasika" data-kt aria-labelledby="kartite-kam">
+                    <div class="adv-kt-aina" data-kt-aina></div>
+                    <div class="adv-kt-josla" aria-hidden="true"></div>
+                    <div class="adv-kt-saturs">
+                        <div class="adv-kt-sveiciens" data-kt-sveiciens></div>
+                        <p class="adv-kt-kam" id="kartite-kam" data-kt-kam>Mīļais draugs,</p>
+                        <p class="adv-kt-teksts" data-kt-teksts></p>
+                        <p class="adv-kt-no" data-kt-no hidden></p>
+                    </div>
+                    <p class="adv-kt-zime">Libertas · Adventes kalendārs 2026</p>
+                    <div class="adv-kt-sniegs" data-kt-sniegs aria-hidden="true"></div>
+                </article>
+                <p class="adv-kt-veidot" hidden><button class="btn-cta" type="button" data-kt-veidot>Veidot savu kartīti</button></p>
+            </div>
             <form class="register-card adv-kartite-forma" data-kartite-forma>
                 <h1 class="adv-kartite-virsraksts">Svētku e-kartīte</h1>
-                <p>Ieraksti vārdus, nokopē saiti un nosūti draugam. Vārdi glabājas tikai saitē.</p>
+                <p>Izvēlies stilu, ieraksti savus vārdus un apsveikumu, tad nokopē saiti un nosūti draugam. Viss glabājas tikai saitē.</p>
+                <fieldset class="adv-kt-stili">
+                    <legend>Stils</legend>
+                    <label class="adv-kt-stils adv-kt-stils--klasika"><input type="radio" name="tema" value="klasika"><span class="adv-kt-stils-paraugs" aria-hidden="true"></span><span>Klasiskā</span></label>
+                    <label class="adv-kt-stils adv-kt-stils--spanu"><input type="radio" name="tema" value="spanu"><span class="adv-kt-stils-paraugs" aria-hidden="true"></span><span>Spāņu</span></label>
+                    <label class="adv-kt-stils adv-kt-stils--anglu"><input type="radio" name="tema" value="anglu"><span class="adv-kt-stils-paraugs" aria-hidden="true"></span><span>Angļu</span></label>
+                    <label class="adv-kt-stils adv-kt-stils--ziemelblazma"><input type="radio" name="tema" value="ziemelblazma"><span class="adv-kt-stils-paraugs" aria-hidden="true"></span><span>Ziemeļblāzma</span></label>
+                    <label class="adv-kt-stils adv-kt-stils--skandi"><input type="radio" name="tema" value="skandi"><span class="adv-kt-stils-paraugs" aria-hidden="true"></span><span>Skandināvu</span></label>
+                    <label class="adv-kt-stils adv-kt-stils--latvju"><input type="radio" name="tema" value="latvju"><span class="adv-kt-stils-paraugs" aria-hidden="true"></span><span>Latviešu ziema</span></label>
+                </fieldset>
+                <label for="kartite-valoda">Sveiciena valoda</label>
+                <select class="lauks" id="kartite-valoda" name="valoda">
+                    <option value="lv">Latviski</option>
+                    <option value="es">Spāniski</option>
+                    <option value="en">Angliski</option>
+                    <option value="nb">Norvēģiski</option>
+                    <option value="sv">Zviedriski</option>
+                    <option value="visas">Četrās valodās</option>
+                </select>
                 <label for="kartite-kam-lauks">Kam</label>
-                <input class="lauks" id="kartite-kam-lauks" name="kam" maxlength="40" autocomplete="off" placeholder="Piem., Anna">
+                <input class="lauks" id="kartite-kam-lauks" name="kam" maxlength="40" autocomplete="off" placeholder="Piem., Mīļā Anna">
+                <label for="kartite-teksts">Apsveikums <span class="adv-kt-skaits" data-kt-skaits>0 / 280</span></label>
+                <textarea class="lauks adv-kt-teksta-lauks" id="kartite-teksts" name="teksts" maxlength="280" rows="4"></textarea>
+                <p class="adv-kt-padoms">Atstāj tukšu, lai paliktu stila apsveikums.</p>
                 <label for="kartite-no-lauks">No kā</label>
                 <input class="lauks" id="kartite-no-lauks" name="no" maxlength="40" autocomplete="off" placeholder="Tavs vārds">
-                <button class="btn-cta" type="submit">Kopēt kartītes saiti</button>
+                <label class="adv-kt-sledzis"><input type="checkbox" name="sniegs" checked> Krītošs sniegs</label>
+                <div class="adv-kt-pogas">
+                    <button class="btn-cta" type="submit">Kopēt kartītes saiti</button>
+                    <button class="btn-secondary" type="button" data-kt-dalities hidden>Dalīties</button>
+                    <button class="btn-secondary" type="button" data-kt-skatit>Skatīt kā saņēmējs</button>
+                </div>
                 <p class="adv-kartite-saite" data-kartite-saite aria-live="polite"></p>
             </form>
         </div>
     </main>
-    <script>
-    (function () {
-        var p = new URLSearchParams(location.search);
-        var f = document.querySelector('[data-kartite-forma]');
-        var kam = document.getElementById('kartite-kam'), no = document.querySelector('[data-kartite-no]');
-        function tirs(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 40); }
-        function radit(k, n) {
-            kam.textContent = k ? k + ',' : 'Mīļais draugs,';
-            no.textContent = n ? '— ' + n : '';
-        }
-        f.kam.value = tirs(p.get('kam')); f.no.value = tirs(p.get('no'));
-        radit(f.kam.value, f.no.value);
-        f.addEventListener('input', function () { radit(tirs(f.kam.value), tirs(f.no.value)); });
-        f.addEventListener('submit', function (e) {
-            e.preventDefault();
-            var q = new URLSearchParams();
-            if (tirs(f.kam.value)) q.set('kam', tirs(f.kam.value));
-            if (tirs(f.no.value)) q.set('no', tirs(f.no.value));
-            var url = location.origin + location.pathname + (q.toString() ? '?' + q : '');
-            var out = document.querySelector('[data-kartite-saite]');
-            out.textContent = url;
-            if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { out.textContent = 'Nokopēts: ' + url; }, function () {});
-        });
-    })();
-    </script>
+    <script src="advente-kartite.js"></script>
 
     <footer class="site-footer">
         <img class="kajene-ainava" src="assets/ilustracijas/kajene-mezs.svg" alt="" width="1440" height="240" loading="lazy" decoding="async">

@@ -23,7 +23,7 @@ export const DURVIS = [
   { d: 16, t: 'atlaide', ti: 'Nāc ar draugu: −25 %', b: 'Piesakieties divatā vienam grupas kursam — atlaide katram. Draugam arī jāatver šīs durvis un jāievada kods.', kods: 'DIVATA25', derigs: 'Derīgs līdz 15.01.2027' },
   { d: 17, t: 'vards', l: 'EN', ti: 'a stocking', tr: 'Ziemassvētku zeķe', ex: 'Santa filled the stockings with sweets.', exl: 'Salavecis piepildīja zeķes ar saldumiem.' },
   { d: 18, t: 'vards', l: 'ES', ti: 'Tres tristes tigres', tr: 'mēles mežģis', ex: 'Tres tristes tigres tragaban trigo en un trigal.', exl: 'Trīs bēdīgi tīģeri kviešu laukā rija kviešus.' },
-  { d: 19, t: 'davana', ti: 'Svētku e-kartīte', b: 'Kartīte ar apsveikumu četrās valodās: ieraksti vārdus un nosūti saiti draugam.', saite: 'advente-kartite.html', saiteTeksts: 'Veidot kartīti' },
+  { d: 19, t: 'davana', ti: 'Svētku e-kartīte', b: 'Sešos stilos — klasiskā, spāņu, angļu, ziemeļblāzma, skandināvu un latviešu ziema — ar tavu apsveikumu. Nosūti saiti draugam.', saite: 'advente-kartite.html', saiteTeksts: 'Veidot kartīti' },
   { d: 20, t: 'vards', l: 'SV', ti: 'ett julbord', tr: 'svētku galds, zviedru bufete', ex: 'Julbordet har sill, köttbullar och skinka.', exl: 'Uz svētku galda ir siļķe, kotletes un šķiņķis.' },
   { d: 21, t: 'quiz', ti: 'Ziemas saulgrieži', q: 'Kā spāniski ir “ziemas saulgrieži”?', o: ['el solsticio de invierno', 'la noche de invierno', 'el sol del invierno'], ok: 0, why: 'Angliski winter solstice, norvēģiski vintersolverv, zviedriski vintersolstånd.' },
   { d: 22, t: 'atlaide', ti: '−10 % Angļu A1', b: 'Angļu valodas pamati A1 — un pirmā vieta rindā, tiklīdz būs zināms grafiks.', kods: 'ADV-EN10', derigs: 'Derīgs līdz 15.01.2027' },

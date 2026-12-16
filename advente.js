@@ -116,6 +116,7 @@
         else if (!D.lietotajs) t = 'Šodien ir ' + D.diena + '. decembris. Šodienas durvis vari atvērt arī bez konta — lai saglabātu progresu un saņemtu atlaižu kodus, ienāc ar Google.';
         else if (D.cempions) t = 'Visas 24 durvis atvērtas — zvaigzne deg!' + (D.izlozei ? ' Tu piedalies balvas izlozē.' : '');
         else t = 'Šodien ir ' + D.diena + '. decembris. ' + (D.atverts.indexOf(D.diena) >= 0 ? 'Šodienas durvis jau atvērtas — atgriezies rīt!' : 'Atver šodienas durvis — tās mirdz uz eglītes.');
+        if (D.admins) t += ' Administratora režīms: vari atvērt jebkuras durvis, bet izlozē nepiedalies.';
         statuss.appendChild(document.createTextNode(t + ' '));
         if (!D.lietotajs && D.diena <= 24) {
             var a = el('a', 'adv-statuss-saite', 'Ienākt ar Google');
@@ -137,7 +138,8 @@
         if (D.cempions) {
             t.appendChild(document.createTextNode('Tavs kods 2027. gadam: '));
             t.appendChild(el('kbd', 'adv-kods adv-kods--maz', D.cempionaKods));
-            if (!D.izlozei) t.appendChild(document.createTextNode(' Izlozē piedalās tikai tie, kas katras durvis atvēra tieši savā dienā.'));
+            if (D.admins) t.appendChild(document.createTextNode(' Administrators izlozē nepiedalās.'));
+            else if (!D.izlozei) t.appendChild(document.createTextNode(' Izlozē piedalās tikai tie, kas katras durvis atvēra tieši savā dienā.'));
             else t.appendChild(document.createTextNode(D.izloze.notikusi ? (D.izloze.es ? ' Tu uzvarēji galveno balvu — drīz sazināsimies!' : ' Izloze ir notikusi — paldies, ka piedalījies!') : ' Izloze 27. decembrī.'));
         } else if (D.diena >= 1 && D.diena <= 24) {
             var palikusas = 24 - sk;
@@ -309,6 +311,8 @@
         if (!D) return;
         var s = stavoklis(n);
         if (s === 'atverts') { izvelies(n); radit(n); paraditKarti(); return; }
+        // Administrators var atvērt jebkuras durvis (izlozē nepiedalās)
+        if ((s === 'slegts' || s === 'beidzies') && D.admins) s = 'nokavets';
         if (s === 'slegts') {
             kratit(b);
             if (D.diena < 1) tuksaKarte('¡Paciencia!', 'Kalendārs atvērsies 1. decembrī. Šīs durvis — ' + n + '. decembrī.');
