@@ -38,7 +38,7 @@
         </div>
     </header>
 
-    <!-- Adventes kalendāra 19. durvju dāvana: e-kartīte (advente-kartite.js). Viss tikai saites parametros (?tema=&valoda=&kam=&teksts=&no=&sniegs=0), serverī nekas netiek saglabāts -->
+    <!-- Adventes kalendāra 19. durvju dāvana: e-kartīte (advente-kartite.js). Viss saites parametros (?tema=&valoda=&forma=h&kam=&teksts=&no=&sniegs=0); e-pasta sūtīšana caur POST /api/advente/kartite -->
     <main class="adv-dav-lapa">
         <div class="container adv-dav-riki">
             <nav class="lapas-cels" aria-label="Atrašanās vieta"><a href="index.html">Sākums</a><span aria-hidden="true">/</span><a href="advente.html#19">Adventes kalendārs</a><span aria-hidden="true">/</span><span aria-current="page">Svētku kartīte</span></nav>
@@ -71,6 +71,11 @@
                     <label class="adv-kt-stils adv-kt-stils--skandi"><input type="radio" name="tema" value="skandi"><span class="adv-kt-stils-paraugs" aria-hidden="true"></span><span>Skandināvu</span></label>
                     <label class="adv-kt-stils adv-kt-stils--latvju"><input type="radio" name="tema" value="latvju"><span class="adv-kt-stils-paraugs" aria-hidden="true"></span><span>Latviešu ziema</span></label>
                 </fieldset>
+                <fieldset class="adv-kt-formati">
+                    <legend>Formāts</legend>
+                    <label class="adv-kt-formats"><input type="radio" name="forma" value="v"><span class="adv-kt-formats-ikona adv-kt-formats-ikona--v" aria-hidden="true"></span><span>Vertikāla<small>10 × 15 cm</small></span></label>
+                    <label class="adv-kt-formats"><input type="radio" name="forma" value="h"><span class="adv-kt-formats-ikona adv-kt-formats-ikona--h" aria-hidden="true"></span><span>Horizontāla<small>15 × 10 cm</small></span></label>
+                </fieldset>
                 <label for="kartite-valoda">Sveiciena valoda</label>
                 <select class="lauks" id="kartite-valoda" name="valoda">
                     <option value="lv">Latviski</option>
@@ -94,6 +99,20 @@
                     <button class="btn-secondary" type="button" data-kt-skatit>Skatīt kā saņēmējs</button>
                 </div>
                 <p class="adv-kartite-saite" data-kartite-saite aria-live="polite"></p>
+                <div class="adv-kt-epasts" data-kt-epasts>
+                    <h2 class="adv-kt-ep-virsraksts">Nosūtīt pa e-pastu</h2>
+                    <p class="adv-kt-ep-ienakt" data-kt-ep-ienakt>Lai nosūtītu kartīti pa e-pastu, <a href="/auth/google">ienāc ar Google</a>. Tavs kartītes saturs saglabāsies.</p>
+                    <div class="adv-kt-ep-lauki" data-kt-ep-lauki hidden>
+                        <label for="kartite-epasts">Saņēmēja e-pasts</label>
+                        <div class="adv-kt-ep-rinda">
+                            <input class="lauks" id="kartite-epasts" name="epasts" type="email" maxlength="120" autocomplete="off" placeholder="draugs@piemers.lv">
+                            <button class="btn-cta" type="button" data-kt-sutit>Nosūtīt</button>
+                        </div>
+                        <label class="adv-kt-sledzis"><input type="checkbox" name="kopija"> Nosūtīt kopiju arī man</label>
+                        <p class="adv-kt-padoms">Saņēmējs redzēs tavu vārdu un varēs atbildēt uz tavu e-pastu. Līdz 10 kartītēm dienā.</p>
+                        <p class="adv-kt-ep-zina" data-kt-epasts-zina aria-live="polite"></p>
+                    </div>
+                </div>
             </form>
         </div>
     </main>

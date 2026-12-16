@@ -69,6 +69,7 @@
         return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + (s || 1) + ')"><path d="M0 0C8-9 22-11 34-6 30-2 32 3 28 6 31 9 26 13 22 12 14 15 6 10 0 0z" fill="' + krasa + '"/><path d="M2 1C12 2 22 2 30 1" stroke="rgb(255 255 255 / .25)" stroke-width="1" fill="none"/></g>';
     }
     function ogas(x, y, s) {
+        x = +x; y = +y;
         return '<g fill="#C1121F"><circle cx="' + x + '" cy="' + y + '" r="' + 4.5 * s + '"/><circle cx="' + (x + 7 * s) + '" cy="' + (y + 3 * s) + '" r="' + 4.5 * s + '"/><circle cx="' + (x + 2 * s) + '" cy="' + (y + 8 * s) + '" r="' + 4.5 * s + '"/></g>' +
             '<g fill="#fff" opacity=".6"><circle cx="' + (x - 1.4 * s) + '" cy="' + (y - 1.4 * s) + '" r="' + 1.2 * s + '"/><circle cx="' + (x + 5.6 * s) + '" cy="' + (y + 1.6 * s) + '" r="' + 1.2 * s + '"/></g>';
     }
@@ -82,13 +83,13 @@
                 radGrad('k-zelts', '#FFF3C9', '#E2B04A', '#7E5110') + radGrad('k-zals', '#6FAE88', '#245740', '#0B2419') + radGrad('k-krem', '#FFFFFF', '#F1E4CC', '#A98C62') + '</defs>';
             o += '<rect width="500" height="300" fill="url(#k-fons)"/>';
             o += dzirkstele(42, 48, .9, '#F2D18B', .2) + dzirkstele(205, 40, .6, '#F2D18B', 1.4) + dzirkstele(300, 92, .7, '#F2D18B', 2.1) + dzirkstele(462, 58, 1, '#F2D18B', .8) + dzirkstele(450, 200, .6, '#F2D18B', 2.8) + dzirkstele(60, 170, .7, '#F2D18B', 3.1) + dzirkstele(320, 250, .5, '#F2D18B', 1);
-            o += lode(118, 142, 40, 'k-zelts', '#E2B04A') + spidums(118, 142, 40);
-            o += '<path d="M118 112l4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3-9.3-4.9-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5z" fill="#8A1C2C" opacity=".85"/>';
+            o += lode(180, 136, 33, 'k-zelts', '#E2B04A') + spidums(180, 136, 33);
+            o += '<polygon points="' + zvaigzne(180, 136, 14, 5.6, 5) + '" fill="#8A1C2C" opacity=".85"/>';
             o += lode(252, 186, 52, 'k-zals', '#E2B04A');
             o += '<ellipse cx="252" cy="186" rx="51" ry="11" fill="none" stroke="#E2B04A" stroke-width="4"/><ellipse cx="252" cy="166" rx="46" ry="9" fill="none" stroke="#E2B04A" stroke-width="1.5" opacity=".8"/><ellipse cx="252" cy="206" rx="46" ry="9" fill="none" stroke="#E2B04A" stroke-width="1.5" opacity=".8"/>';
             for (var i = 0; i < 7; i++) o += '<circle cx="' + (214 + i * 12.7) + '" cy="' + (186 + Math.sin(i / 6 * Math.PI) * 10).toFixed(1) + '" r="2.4" fill="#FFF3C9"/>';
             o += spidums(252, 186, 52);
-            o += lode(384, 126, 36, 'k-krem', '#E2B04A') + '<polygon points="' + zvaigzne(384, 126, 17, 7, 5) + '" fill="#C9962E"/>' + spidums(384, 126, 36);
+            o += lode(324, 122, 30, 'k-krem', '#E2B04A') + '<polygon points="' + zvaigzne(324, 122, 14, 5.6, 5) + '" fill="#C9962E"/>' + spidums(324, 122, 30);
             // Āmuļa/plūškoka zari stūros
             o += lapina(-8, 18, 20, '#1F5136', 1.5) + lapina(4, -4, 50, '#2D6B47', 1.4) + lapina(-4, 40, -8, '#173D29', 1.3) + ogas(40, 24, 1.2);
             o += lapina(508, 16, 160, '#1F5136', 1.5) + lapina(496, -6, 130, '#2D6B47', 1.4) + lapina(504, 40, 188, '#173D29', 1.3) + ogas(452, 22, 1.2);
@@ -99,8 +100,8 @@
                 '<radialGradient id="s-mirdz"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".95"/><stop offset=".35" stop-color="#FFE29A" stop-opacity=".35"/><stop offset="1" stop-color="#FFE29A" stop-opacity="0"/></radialGradient>' +
                 '<linearGradient id="s-stars" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></linearGradient></defs>';
             o += '<rect width="500" height="300" fill="url(#s-debess)"/>' + zvaigznes(40, 150, '#FFF6D8', 11);
-            o += '<circle cx="366" cy="64" r="58" fill="url(#s-mirdz)" class="kt-pulse"/><path d="M364.6 70L366 210 367.4 70z" fill="url(#s-stars)"/>';
-            o += '<polygon points="' + zvaigzne(366, 64, 20, 4.5, 4) + '" fill="#FFF6D8"/><polygon points="' + zvaigzne(366, 64, 11, 3, 4) + '" transform="rotate(45 366 64)" fill="#FFE29A"/>';
+            o += '<circle cx="326" cy="64" r="58" fill="url(#s-mirdz)" class="kt-pulse"/><path d="M324.6 70L326 210 327.4 70z" fill="url(#s-stars)"/>';
+            o += '<polygon points="' + zvaigzne(326, 64, 20, 4.5, 4) + '" fill="#FFF6D8"/><polygon points="' + zvaigzne(326, 64, 11, 3, 4) + '" transform="rotate(45 326 64)" fill="#FFE29A"/>';
             o += '<path d="M0 214Q90 170 190 196T380 184 500 200V300H0z" fill="#6E3157" opacity=".75"/>';
             o += '<path d="M0 236Q120 196 250 208T500 220V300H0z" fill="#3B1E3B"/>';
             // Balts ciemats
@@ -175,12 +176,12 @@
             o += '<path d="M0 214L54 176 96 198 160 146 226 196 282 166 338 192 410 150 466 184 500 172V300H0z" fill="#0B2334"/>';
             o += '<path d="M160 146l14 12-8-2-6 6-5-5-9 4zM410 150l13 11-7-1-6 5-6-4-8 3z" fill="#B7CCDA" opacity=".7"/>';
             o += '<path d="M0 246Q140 214 300 236T500 230V300H0z" fill="#2B4F68"/><path d="M0 246Q140 214 300 236T500 230" stroke="#8FB3CC" stroke-width="1.5" fill="none" opacity=".6"/><path d="M0 270Q220 248 500 268V300H0z" fill="#1A3850"/>';
-            // Sarkanā mājiņa
-            o += '<circle cx="352" cy="226" r="26" fill="url(#z-logs)" class="kt-pulse"/>';
+            // Sarkanā mājiņa (pabīdīta uz centru)
+            o += '<g transform="translate(-44 0)"><circle cx="352" cy="226" r="26" fill="url(#z-logs)" class="kt-pulse"/>';
             o += '<rect x="330" y="214" width="46" height="26" fill="#A3262A"/><rect x="364" y="194" width="7" height="14" fill="#7E1D21"/><path d="M324 216L353 194 382 216z" fill="#F1F5F8"/><path d="M324 216h58v3h-58z" fill="#7E1D21"/>';
-            o += '<rect x="340" y="222" width="10" height="9" fill="#FFD27A"/><rect x="358" y="222" width="8" height="18" fill="#4E1013"/><path d="M345 222v9M340 226.5h10" stroke="#A3262A" stroke-width="1"/>';
+            o += '<rect x="340" y="222" width="10" height="9" fill="#FFD27A"/><rect x="358" y="222" width="8" height="18" fill="#4E1013"/><path d="M345 222v9M340 226.5h10" stroke="#A3262A" stroke-width="1"/></g>';
             o += egle(60, 252, 70, '#06141F', '#DDE8F0') + egle(92, 258, 52, '#06141F', '#DDE8F0') + egle(30, 262, 46, '#06141F', '#DDE8F0');
-            o += egle(430, 256, 64, '#06141F', '#DDE8F0') + egle(462, 262, 46, '#06141F', '#DDE8F0') + egle(300, 246, 34, '#06141F', '#DDE8F0');
+            o += egle(430, 256, 64, '#06141F', '#DDE8F0') + egle(462, 262, 46, '#06141F', '#DDE8F0') + egle(206, 248, 34, '#06141F', '#DDE8F0') + egle(186, 254, 26, '#06141F', '#DDE8F0');
             return o;
         },
         skandi: function () {
@@ -196,9 +197,9 @@
                 g += '</g><path d="M36 36V0A18 18 0 0 0 0 0 18 18 0 0 0 0 36z" fill="none" stroke="#C8102E" stroke-width="1.6"/></g>';
                 return g;
             }
-            o += sirds(92, 120, 1.25) + sirds(408, 108, 1.1);
+            o += sirds(150, 80, 1) + sirds(354, 76, .9);
             // Ziemeļu zvaigznes
-            [[165, 54, 14], [338, 64, 12], [60, 220, 9], [445, 225, 10], [250, 34, 8]].forEach(function (z, i) {
+            [[214, 54, 11], [292, 66, 10], [60, 220, 9], [445, 225, 10], [252, 30, 8], [80, 70, 12], [424, 60, 12]].forEach(function (z, i) {
                 o += '<line x1="' + z[0] + '" y1="0" x2="' + z[0] + '" y2="' + (z[1] - z[2]) + '" stroke="#C8102E" stroke-width="1" opacity="' + (z[1] > 100 ? 0 : 1) + '"/>';
                 o += '<polygon points="' + zvaigzne(z[0], z[1], z[2], z[2] * .42, 8) + '" fill="#C8102E" class="kt-sup" style="animation-delay:' + i * .7 + 's"/><circle cx="' + z[0] + '" cy="' + z[1] + '" r="' + z[2] * .2 + '" fill="#F7F2EA"/>';
             });
@@ -247,6 +248,14 @@
         latvju: { valoda: 'lv', teksts: 'Lai Auseklis tev rāda ceļu un jaunais gads nāk ar spēku, veselību un prieku!' }
     };
 
+    var TEMA_NOS = { klasika: 'Klasiskā', spanu: 'Spāņu', anglu: 'Angļu', ziemelblazma: 'Ziemeļblāzma', skandi: 'Skandināvu', latvju: 'Latviešu ziema' };
+    // SVG ar unikāliem id (vairākas ainavas vienā lapā — sīktēli + kartīte)
+    function ainavasSvg(tema, pref) {
+        var x = AINAS[tema]();
+        if (pref) x = x.replace(/id="/g, 'id="' + pref).replace(/url\(#/g, 'url(#' + pref);
+        return '<svg viewBox="0 0 500 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + x + '</svg>';
+    }
+
     // ---------- Sniegs ----------
     function sniegs(ieslegts) {
         sniegsEl.textContent = '';
@@ -262,21 +271,39 @@
 
     // ---------- Stāvoklis ----------
     function tirs(s, max) { return String(s || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max || 40); }
-    var st = { tema: 'klasika', valoda: '', kam: '', teksts: '', no: '', sniegs: true };
+    var st = { tema: 'klasika', valoda: '', kam: '', teksts: '', no: '', sniegs: true, forma: 'v' };
     var p = new URLSearchParams(location.search);
     if (TEMAS[p.get('tema')]) st.tema = p.get('tema');
     st.valoda = (SV[p.get('valoda')] || p.get('valoda') === 'visas') ? p.get('valoda') : TEMAS[st.tema].valoda;
     st.kam = tirs(p.get('kam')); st.no = tirs(p.get('no')); st.teksts = tirs(p.get('teksts'), 280);
     st.sniegs = p.get('sniegs') !== '0';
+    st.forma = p.get('forma') === 'h' ? 'h' : 'v';
     var sanemejs = p.has('kam') || p.has('no') || p.has('teksts') || p.has('tema');
     var zimetaTema = null;
 
+    // Teksts vienmēr ietilpst pastkartē (10×15): ja nē, burti tiek samazināti
+    var saturs = kartite.querySelector('.adv-kt-saturs');
+    function ietilpinat() {
+        var k = 1;
+        kartite.style.setProperty('--kt-k', k);
+        function parpludis() {
+            if (saturs.scrollHeight > saturs.clientHeight + 1) return true;
+            var g = saturs.querySelector('.adv-kt-galvenais');
+            return !!(g && g.scrollWidth > g.clientWidth + 1);
+        }
+        while (k > .4 && parpludis()) {
+            k -= .04;
+            kartite.style.setProperty('--kt-k', k.toFixed(2));
+        }
+    }
+
     function radit() {
         if (zimetaTema !== st.tema) {
-            aina.innerHTML = '<svg viewBox="0 0 500 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + AINAS[st.tema]() + '</svg>';
-            kartite.className = 'adv-kartite adv-kartite--' + st.tema + (zimetaTema ? ' adv-kartite--paradas' : '');
+            aina.innerHTML = ainavasSvg(st.tema);
             zimetaTema = st.tema;
         }
+        kartite.className = 'adv-kartite adv-kartite--' + st.tema + ' adv-kartite--' + (st.forma === 'h' ? 'horizontala' : 'vertikala') +
+            (kartite.classList.contains('adv-kartite--paradas') ? ' adv-kartite--paradas' : '');
         sniegs(st.sniegs);
         sveiciensEl.textContent = '';
         if (st.valoda === 'visas') {
@@ -284,7 +311,7 @@
             var ul = document.createElement('ul');
             VISAS.forEach(function (v) {
                 var li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span');
-                li.lang = v[0]; b.textContent = SV[v[0]].v + (v[0] === 'en' ? '!' : v[0] === 'es' ? '' : '!'); sp.textContent = v[1];
+                li.lang = v[0]; b.textContent = SV[v[0]].v + (v[0] === 'es' ? '' : '!'); sp.textContent = v[1];
                 li.appendChild(b); li.appendChild(sp); ul.appendChild(li);
             });
             var h = document.createElement('p'); h.className = 'adv-kt-galvenais'; h.textContent = 'Priecīgus svētkus!';
@@ -301,13 +328,26 @@
         tekstsEl.textContent = st.teksts || TEMAS[st.tema].teksts;
         noEl.textContent = st.no ? '— ' + st.no : '';
         noEl.hidden = !st.no;
+        ietilpinat();
     }
+    window.addEventListener('resize', ietilpinat);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ietilpinat);
+
+    // ---------- Stilu sīktēli: īsta ainava + sveiciens stila fontā ----------
+    [].forEach.call(f.querySelectorAll('.adv-kt-stils'), function (l) {
+        var t = l.querySelector('input').value, sv = SV[TEMAS[t].valoda] || { v: 'Priecīgus svētkus!' };
+        var box = l.querySelector('.adv-kt-stils-paraugs');
+        box.className = 'adv-kt-stils-paraugs adv-kartite--' + t;
+        box.innerHTML = '<span class="adv-kt-mini-aina">' + ainavasSvg(t, 'm-' + t + '-') + '</span><span class="adv-kt-josla"></span><b class="adv-kt-mini-sv">' + sv.v + '</b>';
+    });
 
     // ---------- Forma ----------
     var skaititajs = f.querySelector('[data-kt-skaits]');
     function aizpilditFormu() {
         var r = f.querySelector('input[name="tema"][value="' + st.tema + '"]');
         if (r) r.checked = true;
+        var fr = f.querySelector('input[name="forma"][value="' + st.forma + '"]');
+        if (fr) fr.checked = true;
         f.valoda.value = st.valoda;
         f.kam.value = st.kam; f.no.value = st.no; f.teksts.value = st.teksts;
         f.teksts.placeholder = TEMAS[st.tema].teksts;
@@ -321,9 +361,10 @@
             f.valoda.value = st.valoda;
             f.teksts.placeholder = TEMAS[st.tema].teksts;
         }
+        if (e.target.name === 'forma') st.forma = e.target.value;
         if (e.target.name === 'valoda') st.valoda = f.valoda.value;
         if (e.target.name === 'sniegs') st.sniegs = f.sniegs.checked;
-        radit();
+        if (e.target.name !== 'epasts') radit();
     });
     f.addEventListener('input', function (e) {
         if (e.target.name === 'kam') st.kam = tirs(f.kam.value);
@@ -332,16 +373,18 @@
         if (e.target.name === 'kam' || e.target.name === 'no' || e.target.name === 'teksts') radit();
     });
 
-    function saite() {
+    function parametri() {
         var q = new URLSearchParams();
         q.set('tema', st.tema);
         if (st.valoda !== TEMAS[st.tema].valoda) q.set('valoda', st.valoda);
+        if (st.forma === 'h') q.set('forma', 'h');
         if (st.kam) q.set('kam', st.kam);
         if (st.teksts) q.set('teksts', st.teksts);
         if (st.no) q.set('no', st.no);
         if (!st.sniegs) q.set('sniegs', '0');
-        return location.origin + location.pathname + '?' + q;
+        return q;
     }
+    function saite() { return location.origin + location.pathname + '?' + parametri(); }
     var out = document.querySelector('[data-kartite-saite]');
     f.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -356,8 +399,39 @@
             navigator.share({ title: 'Svētku kartīte', text: st.kam ? st.kam + ', tev ir svētku kartīte!' : 'Tev ir svētku kartīte!', url: saite() }).catch(function () {});
         });
     }
-    var skatit = f.querySelector('[data-kt-skatit]');
-    skatit.addEventListener('click', function () { window.open(saite(), '_blank', 'noopener'); });
+    f.querySelector('[data-kt-skatit]').addEventListener('click', function () { window.open(saite(), '_blank', 'noopener'); });
+
+    // ---------- Nosūtīt pa e-pastu (tikai ienākušiem; serveris ierobežo skaitu) ----------
+    var epBloks = f.querySelector('[data-kt-epasts]');
+    var epPoga = f.querySelector('[data-kt-sutit]');
+    var epZina = f.querySelector('[data-kt-epasts-zina]');
+    function epastaStavoklis(me) {
+        var ir = !!(me && me.user);
+        epBloks.querySelector('[data-kt-ep-lauki]').hidden = !ir;
+        var ien = epBloks.querySelector('[data-kt-ep-ienakt]');
+        ien.hidden = ir;
+    }
+    // Ienākšanas saite saglabā pašreizējo kartīti (atgriežoties forma ir aizpildīta)
+    var ienSaite = epBloks.querySelector('[data-kt-ep-ienakt] a');
+    ienSaite.addEventListener('click', function () {
+        if (window.LIB && LIB.signInUrl) ienSaite.href = LIB.signInUrl(location.pathname + '?' + parametri() + '&labot=1');
+    });
+    epastaStavoklis(window.LIB && LIB.me);
+    document.addEventListener('lib:me', function (e) { epastaStavoklis(e.detail); });
+    epPoga.addEventListener('click', function () {
+        var adr = f.epasts.value.trim();
+        if (!f.epasts.checkValidity() || !adr) { f.epasts.reportValidity(); return; }
+        var dati = { epasts: adr, tema: st.tema, valoda: st.valoda, forma: st.forma, kam: st.kam, teksts: st.teksts, no: st.no, sniegs: st.sniegs, kopija: f.kopija.checked };
+        epPoga.disabled = true; epZina.textContent = 'Sūtām…'; epZina.className = 'adv-kt-ep-zina';
+        LIB.api('POST', '/api/advente/kartite', dati).then(function (d) {
+            epZina.textContent = 'Kartīte nosūtīta uz ' + adr + '!' + (d.atlikusas !== undefined ? ' Šodien vēl vari nosūtīt ' + d.atlikusas + '.' : '');
+            epZina.className = 'adv-kt-ep-zina adv-kt-ep-zina--ok';
+            f.epasts.value = '';
+        }).catch(function (err) {
+            epZina.textContent = err.message || 'Neizdevās nosūtīt';
+            epZina.className = 'adv-kt-ep-zina adv-kt-ep-zina--kluda';
+        }).then(function () { epPoga.disabled = false; });
+    });
 
     // ---------- Saņēmēja skats ----------
     var veidot = document.querySelector('[data-kt-veidot]');
@@ -365,6 +439,7 @@
         lapa.classList.toggle('adv-kt-sanemejs', ieslegt);
         f.hidden = ieslegt;
         veidot.parentNode.hidden = !ieslegt;
+        ietilpinat();
     }
     veidot.addEventListener('click', function () {
         sanemejaSkats(false);
@@ -374,6 +449,6 @@
 
     aizpilditFormu();
     radit();
-    sanemejaSkats(sanemejs);
+    sanemejaSkats(sanemejs && !p.has('labot'));
     requestAnimationFrame(function () { kartite.classList.add('adv-kartite--paradas'); });
 })();

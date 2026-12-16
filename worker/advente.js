@@ -1,6 +1,7 @@
 // Adventes kalendārs: /api/advente (stāvoklis), POST /api/advente/<diena> (atvērt durvis), admin statistika + izloze.
 // Datums vienmēr pēc Rīgas laika uz servera. Administrators var simulēt dienu ar ?diena=0..25 (0 = pirms 1.12., 25 = pēc 24.12.).
 import { GADS, DURVIS, KODI } from './advente-saturs.js';
+import { kartitesMarsruts } from './kartite.js';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -127,6 +128,9 @@ export async function adventeMarsruts(request, env, { path, method, user, url })
       return json(await dati(env, user, st));
     }
   }
+
+  // 19. durvju e-kartītes nosūtīšana pa e-pastu
+  if (path === '/api/advente/kartite' && method === 'POST') return kartitesMarsruts(request, env, { user, url });
 
   const m = path.match(/^\/api\/advente\/(\d{1,2})$/);
   if (m && method === 'POST') {
