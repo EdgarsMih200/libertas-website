@@ -4,12 +4,16 @@
 // POST /api/aptauja/parbaude { epasts } — vai ar šo e-pastu jau aizpildīta (viesim ≤ 30 stundā no IP).
 // Galvenā identitāte = reģistrēts konts: pieteicies lietotājs — viena aizpildīšana uz kontu (jebkurā ierīcē), bez IP limita.
 // Viesis: viens e-pasts = viena aizpildīšana (arī konta e-pasts, ar kuru konts jau aizpildījis); IP limits tikai viesiem.
-// Admin: GET /api/admin/aptauja, POST|DELETE /api/admin/aptauja/izloze, DELETE /api/admin/aptauja/:id
+// Admin: GET /api/admin/aptauja, POST|DELETE /api/admin/aptauja/izloze (POST arī nosūta uzvarētājiem vēstuli ar lūgumu
+// atsūtīt pakomātu uz PAKOMATI_UZ), POST /api/admin/aptauja/izloze/:vieta/sutit (atkārtoti), DELETE /api/admin/aptauja/:id
 // Aizsardzība: Origin pārbaude (index.js), slazds `viltus`, izmēra limiti, viesiem ≤ 5 iesniegumi stundā no vienas IP (Cache API).
 import { BEIGAS } from '../aptauja-jautajumi.js';
+import { sutit } from './epasts.js';
 
 const LIMITS = 5;
 const UZVARETAJI = 3;
+// Uz šo adresi uzvarētāji sūta pakomāta izvēli (arī reply-to uzvarētāja vēstulei).
+const PAKOMATI_UZ = 'edgars.libertas@gmail.com';
 const EPASTS_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -108,7 +112,7 @@ async function iesniegt(request, env, user) {
 async function adminDati(env) {
   const [a, iz] = await Promise.all([
     env.DB.prepare('SELECT id, created_at, epasts, izloze, jaunumi, user_id, atbildes FROM aptaujas_atbildes ORDER BY id DESC').all(),
-    env.DB.prepare('SELECT vieta, atbildes_id, epasts, at, dalibnieki FROM aptaujas_izloze ORDER BY vieta').all(),
+    env.DB.prepare('SELECT vieta, atbildes_id, epasts, at, dalibnieki, nosutits FROM aptaujas_izloze ORDER BY vieta').all(),
   ]);
   const atbildes = (a.results || []).map((r) => {
     let x = {};
@@ -116,6 +120,27 @@ async function adminDati(env) {
     return { ...r, atbildes: x };
   });
   return json({ atbildes, izloze: iz.results || [], beigas: BEIGAS });
+}
+
+function uzvaretajaVestule() {
+  const html = `<div style="font-family:'Source Sans 3','Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.55;color:#24211E;max-width:560px;">
+<p>Labdien!</p>
+<p>Paldies, ka aizpildīji Libertas klientu aptauju! Ar prieku paziņojam, ka <strong>tu esi viens no trim izlozes uzvarētājiem</strong> — tevi gaida dāvana no Tenerifes.</p>
+<p style="margin:16px 0;padding:12px 16px;border-left:4px solid #1E2E29;background:#F6F1E8;">Lai dāvanu varam nosūtīt, lūdzu, atraksti uz <a href="mailto:${PAKOMATI_UZ}">${PAKOMATI_UZ}</a>, <strong>kurā pakomātā</strong> vēlies to saņemt (pakomātu tīkls un adrese vai nosaukums), kā arī savu vārdu un tālruņa numuru paziņojumam par sūtījumu. Vari vienkārši atbildēt uz šo vēstuli.</p>
+<p>Ja 14 dienu laikā nesaņemsim atbildi, dāvanu izlozēsim atkārtoti.</p>
+<p>Saulainus sveicienus,<br>Edgars un Libertas komanda</p></div>`;
+  const text = `Labdien!\n\nPaldies, ka aizpildīji Libertas klientu aptauju! Ar prieku paziņojam, ka tu esi viens no trim izlozes uzvarētājiem — tevi gaida dāvana no Tenerifes.\n\nLai dāvanu varam nosūtīt, lūdzu, atraksti uz ${PAKOMATI_UZ}, kurā pakomātā vēlies to saņemt (pakomātu tīkls un adrese vai nosaukums), kā arī savu vārdu un tālruņa numuru paziņojumam par sūtījumu. Vari vienkārši atbildēt uz šo vēstuli.\n\nJa 14 dienu laikā nesaņemsim atbildi, dāvanu izlozēsim atkārtoti.\n\nSaulainus sveicienus,\nEdgars un Libertas komanda`;
+  return { subject: 'Tu laimēji dāvanu no Tenerifes! 🎁 Libertas aptaujas izloze', html, text };
+}
+
+// Sūta vēstuli vienam uzvarētājam un saglabā rezultātu.
+async function sutitUzvaretajam(env, vieta, epasts) {
+  let ok = false;
+  if (env.RESEND_API_KEY && env.EMAIL_FROM) {
+    try { ok = await sutit(env, epasts, uzvaretajaVestule(), PAKOMATI_UZ); } catch (e) { console.error('Uzvarētāja vēstule', e); }
+  }
+  await env.DB.prepare('UPDATE aptaujas_izloze SET nosutits = ? WHERE vieta = ?').bind(ok ? 1 : 0, vieta).run();
+  return ok;
 }
 
 async function izloze(env) {
@@ -135,6 +160,7 @@ async function izloze(env) {
   const uzv = dal.slice(0, UZVARETAJI);
   await env.DB.batch(uzv.map((d, i) => env.DB.prepare('INSERT INTO aptaujas_izloze (vieta, atbildes_id, epasts, at, dalibnieki) VALUES (?, ?, ?, ?, ?)')
     .bind(i + 1, d.id, d.epasts, at, dal.length)));
+  for (let i = 0; i < uzv.length; i++) await sutitUzvaretajam(env, i + 1, uzv[i].epasts);
   return adminDati(env);
 }
 
@@ -155,6 +181,13 @@ export async function aptaujaMarsruts(request, env, { path, method, user }) {
   if (path === '/api/admin/aptauja/izloze') {
     if (method === 'POST') return izloze(env);
     if (method === 'DELETE') { await env.DB.prepare('DELETE FROM aptaujas_izloze').run(); return adminDati(env); }
+  }
+  const v = path.match(/^\/api\/admin\/aptauja\/izloze\/(\d+)\/sutit$/);
+  if (v && method === 'POST') {
+    const r = await env.DB.prepare('SELECT epasts FROM aptaujas_izloze WHERE vieta = ?').bind(Number(v[1])).first();
+    if (!r) return fail('Nav atrasts', 404);
+    await sutitUzvaretajam(env, Number(v[1]), r.epasts);
+    return adminDati(env);
   }
   const m = path.match(/^\/api\/admin\/aptauja\/(\d+)$/);
   if (m && method === 'DELETE') {

@@ -624,7 +624,18 @@
         k1.appendChild(el('h3', '', 'Izloze: 3 dāvanas no Tenerifes · dalībnieki ar e-pastu: ' + dal)).style.cssText = 'margin:0 0 10px;font-size:1.1rem';
         if (P.izloze.length) {
             var ol = el('ol');
-            P.izloze.forEach(function(u) { ol.appendChild(el('li', '', u.epasts)); });
+            P.izloze.forEach(function(u) {
+                var li = el('li', '', u.epasts + ' · ' + (u.nosutits === 1 ? '✓ vēstule nosūtīta' : u.nosutits === 0 ? '✗ vēstule netika nosūtīta' : 'vēstule nav sūtīta'));
+                if (u.nosutits !== 1) {
+                    var sv = el('button', 'btn-link', 'Nosūtīt vēstuli'); sv.type = 'button'; sv.style.marginLeft = '8px';
+                    sv.addEventListener('click', function() {
+                        sv.disabled = true;
+                        api('POST', '/api/admin/aptauja/izloze/' + u.vieta + '/sutit').then(function(d) { state.apt = d; render(); }).catch(err);
+                    });
+                    li.appendChild(sv);
+                }
+                ol.appendChild(li);
+            });
             k1.appendChild(ol);
             k1.appendChild(el('p', 'muted', 'Izlozēts ' + fmt(P.izloze[0].at, true) + ' no ' + P.izloze[0].dalibnieki + ' dalībniekiem.'));
             var at = el('button', 'btn-link btn-danger', 'Atcelt izlozi'); at.type = 'button';
@@ -638,7 +649,7 @@
             iz.disabled = !dal;
             iz.addEventListener('click', function() {
                 var agri = Date.now() < Date.parse(AJ.BEIGAS) ? '\n\nUZMANĪBU: aptauja vēl nav beigusies (' + fmt(AJ.BEIGAS) + ').' : '';
-                if (!confirm('Izlozēt 3 uzvarētājus starp ' + dal + ' dalībniekiem? Rezultātu saglabās.' + agri)) return;
+                if (!confirm('Izlozēt 3 uzvarētājus starp ' + dal + ' dalībniekiem? Rezultātu saglabās, un uzvarētājiem uzreiz aizies e-pasts ar lūgumu atsūtīt pakomātu uz edgars.libertas@gmail.com.' + agri)) return;
                 api('POST', '/api/admin/aptauja/izloze').then(function(d) { state.apt = d; render(); }).catch(err);
             });
             k1.appendChild(iz);
