@@ -125,11 +125,11 @@ async function adminDati(env) {
 function uzvaretajaVestule() {
   const html = `<div style="font-family:'Source Sans 3','Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.55;color:#24211E;max-width:560px;">
 <p>Labdien!</p>
-<p>Paldies, ka aizpildīji Libertas klientu aptauju! Ar prieku paziņojam, ka <strong>tu esi viens no trim izlozes uzvarētājiem</strong> — tevi gaida dāvana no Tenerifes.</p>
+<p>Paldies, ka aizpildīji Libertas klientu aptauju! Ar prieku paziņojam, ka <strong>tu esi starp trim izlozes uzvarētājiem</strong> — tevi gaida dāvana no Tenerifes.</p>
 <p style="margin:16px 0;padding:12px 16px;border-left:4px solid #1E2E29;background:#F6F1E8;">Lai dāvanu varam nosūtīt, lūdzu, atraksti uz <a href="mailto:${PAKOMATI_UZ}">${PAKOMATI_UZ}</a>, <strong>kurā pakomātā</strong> vēlies to saņemt (pakomātu tīkls un adrese vai nosaukums), kā arī savu vārdu un tālruņa numuru paziņojumam par sūtījumu. Vari vienkārši atbildēt uz šo vēstuli.</p>
 <p>Ja 14 dienu laikā nesaņemsim atbildi, dāvanu izlozēsim atkārtoti.</p>
 <p>Saulainus sveicienus,<br>Edgars un Libertas komanda</p></div>`;
-  const text = `Labdien!\n\nPaldies, ka aizpildīji Libertas klientu aptauju! Ar prieku paziņojam, ka tu esi viens no trim izlozes uzvarētājiem — tevi gaida dāvana no Tenerifes.\n\nLai dāvanu varam nosūtīt, lūdzu, atraksti uz ${PAKOMATI_UZ}, kurā pakomātā vēlies to saņemt (pakomātu tīkls un adrese vai nosaukums), kā arī savu vārdu un tālruņa numuru paziņojumam par sūtījumu. Vari vienkārši atbildēt uz šo vēstuli.\n\nJa 14 dienu laikā nesaņemsim atbildi, dāvanu izlozēsim atkārtoti.\n\nSaulainus sveicienus,\nEdgars un Libertas komanda`;
+  const text = `Labdien!\n\nPaldies, ka aizpildīji Libertas klientu aptauju! Ar prieku paziņojam, ka tu esi starp trim izlozes uzvarētājiem — tevi gaida dāvana no Tenerifes.\n\nLai dāvanu varam nosūtīt, lūdzu, atraksti uz ${PAKOMATI_UZ}, kurā pakomātā vēlies to saņemt (pakomātu tīkls un adrese vai nosaukums), kā arī savu vārdu un tālruņa numuru paziņojumam par sūtījumu. Vari vienkārši atbildēt uz šo vēstuli.\n\nJa 14 dienu laikā nesaņemsim atbildi, dāvanu izlozēsim atkārtoti.\n\nSaulainus sveicienus,\nEdgars un Libertas komanda`;
   return { subject: 'Tu laimēji dāvanu no Tenerifes! 🎁 Libertas aptaujas izloze', html, text };
 }
 
