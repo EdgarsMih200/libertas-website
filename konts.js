@@ -173,7 +173,7 @@
 
     // E-kurss (pašmācība): progress pa nodarbībām, piekļuves termiņš, "Turpināt" un sertifikāts
     function ekKartite(en) {
-        var m = String(en.course_id).match(/^(spanu|anglu)-(a1|a2|b1-1|b1-2)/);
+        var m = String(en.course_id).match(/^(spanu|anglu|norvegu)-(a1|a2|b1-1|b1-2)/);
         var art = el('article', 'course-card mans-kurss mans-kurss--' + en.status);
         var img = el('img'); img.src = 'assets/kursi/' + (m ? m[0] : 'spanu-a1') + '.svg'; img.alt = ''; img.width = 600; img.height = 320; img.decoding = 'async';
         art.appendChild(img);

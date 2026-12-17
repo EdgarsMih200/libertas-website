@@ -68,6 +68,7 @@ function valoda(id) {
   if (/^(spain|spanu)/.test(id)) return { kods: 'ES', nos: 'Spāņu' };
   if (/^(english|anglu)/.test(id)) return { kods: 'EN', nos: 'Angļu' };
   if (/^(estonian|igaunu)/.test(id)) return { kods: 'ET', nos: 'Igauņu' };
+  if (/^(norwegian|norvegu)/.test(id)) return { kods: 'NO', nos: 'Norvēģu' };
   return { kods: '?', nos: 'Valoda' };
 }
 function izlidosana(c) {

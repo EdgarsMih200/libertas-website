@@ -236,8 +236,8 @@
     // E-kursa vitrīna būdiņas logā (300×160): karodziņu virtene, klēpjdators ar «play», runas burbulis,
     // grāmatu kaudze ar līmeņa birku. Augšējie ~24px paliek tukši (tur nokarājas markīze).
     function vitrina(valoda, limenis) {
-        var en = valoda === 'en';
-        var karogs = en ? ['var(--c-info)', 'var(--c-surface)', 'var(--c-error)'] : ['var(--c-error)', 'var(--c-season-glow)'];
+        var en = valoda === 'en', nb = valoda === 'nb';
+        var karogs = en ? ['var(--c-info)', 'var(--c-surface)', 'var(--c-error)'] : nb ? ['var(--c-error)', 'var(--c-surface)', 'var(--c-info)'] : ['var(--c-error)', 'var(--c-season-glow)'];
         var virt = '';
         for (var i = 0; i < 12; i++) {
             var x = 6 + i * 25, y = 30 + Math.sin((i + .5) / 12 * Math.PI) * 6;
@@ -252,7 +252,7 @@
             '<rect x="22" y="56" width="80" height="32" rx="10" style="fill:var(--c-surface);stroke:var(--c-line-strong);stroke-width:1.5"/>' +
             '<path style="fill:var(--c-surface);stroke:var(--c-line-strong);stroke-width:1.5;stroke-linejoin:round" d="M78 87 l12 12 l-2 -12"/>' +
             '<path style="fill:var(--c-surface)" d="M77 85 h12 v4 h-12 Z"/>' +
-            '<text x="62" y="77" text-anchor="middle" style="font:italic 600 15px Lora, Georgia, serif;fill:var(--c-brand)">' + (en ? 'Hello!' : '¡Hola!') + '</text>' +
+            '<text x="62" y="77" text-anchor="middle" style="font:italic 600 15px Lora, Georgia, serif;fill:var(--c-brand)">' + (en ? 'Hello!' : nb ? 'Hei!' : '¡Hola!') + '</text>' +
             // lete
             '<rect y="128" width="300" height="32" style="fill:var(--c-sunk)"/>' +
             '<rect y="125" width="300" height="6" rx="2" style="fill:var(--c-line-strong)"/>' +

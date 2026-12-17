@@ -59,7 +59,7 @@
     }
 
     // ---------- runa ----------
-    const VALODAS = { es: 'es-ES', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', it: 'it-IT', lv: 'lv-LV', et: 'et-EE' };
+    const VALODAS = { es: 'es-ES', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', it: 'it-IT', lv: 'lv-LV', et: 'et-EE', nb: 'nb-NO' };
     // avots = nospiestā poga: otrs klikšķis uz tās pašas aptur skaņu
     let skanAvots = null, skanAudio = null;
     function beigtSkanu() { if (skanAvots) { skanAvots.classList.remove('skan'); skanAvots.removeAttribute('aria-pressed'); } skanAvots = null; }

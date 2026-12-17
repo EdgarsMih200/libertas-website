@@ -425,7 +425,7 @@
     // Kartītes: [data-valoda][data-veids]; elements bez data-valoda (piem. "Kā pieteikties") atbilst jebkurai valodai.
     // Sadaļa paslēpjas, ja tajā nav redzamu elementu; galva — ja nav redzamu kursu. Izsauc atkārtoti pēc e-kursu ielādes.
     var KF_NOSAUKUMI = {
-        valoda: { '': 'Visas valodas', spanu: 'Spāņu', anglu: 'Angļu' },
+        valoda: { '': 'Visas valodas', spanu: 'Spāņu', anglu: 'Angļu', norvegu: 'Norvēģu' },
         veids: { '': 'Visi kursi', grupa: 'Grupu kursi', tiessaiste: 'Tiešsaistē' }
     };
     var kfIzvele = { valoda: '', veids: '' };
@@ -524,9 +524,10 @@
     }
 
     // E-kursu kartītes kursi.html ([data-ek-kursi] sadaļa; paslēpta, ja aktīvu e-kursu nav)
-    var EK_VAKI = ['spanu-a1', 'spanu-a2', 'spanu-b1-1', 'spanu-b1-2', 'anglu-a1', 'anglu-a2'];
+    var EK_VAKI = ['spanu-a1', 'spanu-a2', 'spanu-b1-1', 'spanu-b1-2', 'anglu-a1', 'anglu-a2', 'norvegu-a1'];
+    var EK_VALODAS = { en: 'anglu', nb: 'norvegu', es: 'spanu' };
     function ekVaks(k) {
-        var v = (k.valoda === 'en' ? 'anglu-' : 'spanu-') + String(k.limenis || 'a1').toLowerCase().replace('.', '-');
+        var v = (EK_VALODAS[k.valoda] || 'spanu') + '-' + String(k.limenis || 'a1').toLowerCase().replace('.', '-');
         return 'assets/kursi/' + (EK_VAKI.indexOf(v) >= 0 ? v : 'spanu-a1') + '.svg';
     }
     window.LIB.ekVaks = ekVaks;
@@ -555,7 +556,7 @@
             function infoRinda(ikona, teksts) { var p = el('p', 'course-info'); p.innerHTML = ikona; p.appendChild(el('span', '', teksts)); return p; }
             kursi.forEach(function(k) {
                 var a = el('article', 'course-card course-card--tiessaiste ek-kursa-karte');
-                a.setAttribute('data-valoda', k.valoda === 'en' ? 'anglu' : 'spanu'); a.setAttribute('data-veids', 'tiessaiste');
+                a.setAttribute('data-valoda', EK_VALODAS[k.valoda] || 'spanu'); a.setAttribute('data-veids', 'tiessaiste');
                 var z = el('span', 'course-veids course-veids--tiessaiste'); z.innerHTML = IK_DATORS.replace('course-info-ikona', 'course-veids-ikona'); z.appendChild(document.createTextNode('Tiešsaistē · savā tempā')); a.appendChild(z);
                 var img = el('img'); img.src = ekVaks(k); img.alt = ''; img.width = 600; img.height = 320; img.decoding = 'async'; a.appendChild(img);
                 var s = el('div', 'course-body');
