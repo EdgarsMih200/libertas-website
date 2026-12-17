@@ -358,7 +358,7 @@ async function courses(env) {
 }
 
 // ---------- Administrācija ----------
-const ADMIN_ENROLL_SELECT = `SELECT e.*, u.email AS user_email, COALESCE(u.display_name, u.name) AS user_name, c.name AS course_name
+const ADMIN_ENROLL_SELECT = `SELECT e.*, u.email AS user_email, COALESCE(u.display_name, u.name) AS user_name, c.name AS course_name, c.veids
   FROM enrollments e JOIN users u ON u.id = e.user_id JOIN courses c ON c.id = e.course_id`;
 
 async function adminUsers(env) {
@@ -439,6 +439,8 @@ async function adminPatchEnrollment(request, env, id) {
   if (body.loma !== undefined) {
     if (!KURSA_LOMAS.includes(body.loma)) return fail('Nepareiza loma');
     sets.push('loma = ?'); vals.push(body.loma);
+    // Pasniedzējam statuss nav svarīgs, bet atteikts ieraksts piekļuvi nedotu
+    if (body.loma === 'pasniedzejs' && body.status === undefined && cur.status === 'atteicies') { sets.push('status = ?'); vals.push('uznemts'); }
   }
   if (body.notes !== undefined) {
     if (body.notes !== null && typeof body.notes !== 'string') return fail('Nederīgas piezīmes');

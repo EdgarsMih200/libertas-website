@@ -26,6 +26,8 @@ async function piekluve(env, user, kurss) {
   if (user.is_admin) return { ok: true, admin: true, enr };
   // Administrators «studenta skatā»: piekļuve bez pieteikuma, bet slēgumi kā studentam
   if (user.ek_students) return { ok: true, students: true, enr };
+  // Kursa pasniedzējs (pieteikums ar lomu 'pasniedzejs'): redz visu kā priekšskatījumā, bez apmaksas un termiņa
+  if (enr && enr.loma === 'pasniedzejs' && enr.status !== 'atteicies') return { ok: true, admin: true, pasniedzejs: true, enr };
   if (!enr || enr.status === 'atteicies') return { ok: false, iemesls: 'nav', enr };
   if (!enr.paid) return { ok: false, iemesls: 'apmaksa', enr };
   if (!enr.ek_lidz || enr.ek_lidz < nowIso()) return { ok: false, iemesls: 'beigusies', enr };
@@ -246,7 +248,7 @@ async function parskats(env, user, kurss) {
     kurss: { ...pamata, apraksts: plans.apraksts, stundas: plans.stundas, prasmes: plans.prasmes,
       nodarbibas: plans.nodarbibas.map((n) => ({ nr: n.nr, nosaukums: n.nosaukums, merki: n.merki, temas: n.temas,
         dalas: (n.dalas || []).map((d) => ({ nosaukums: d.nosaukums, ilgums_min: d.ilgums_min })), atverta: atverta(plans, prog, n.nr, pk.admin) })) },
-    piekluve: { ok: true, admin: !!pk.admin, students: !!pk.students, lidz: pk.enr?.ek_lidz || null },
+    piekluve: { ok: true, admin: !!pk.admin, pasniedzejs: !!pk.pasniedzejs, students: !!pk.students, lidz: pk.pasniedzejs ? null : pk.enr?.ek_lidz || null },
     progress: prog, eksamens: eks, sertifikats: s,
     resursi: eks.nokartots || pk.admin ? await saturs(env, kurss, 'resursi') : null,
     lietotajs: { vards: user.name || '' },
@@ -450,7 +452,7 @@ async function adminParskats(env) {
       (SELECT MAX(rezultats) FROM ek_meginajumi m WHERE m.user_id = e.user_id AND m.kurss = e.course_id AND m.veids = 'eksamens') AS eks_labakais,
       (SELECT kods FROM ek_sertifikati s WHERE s.user_id = e.user_id AND s.kurss = e.course_id) AS sertifikats
     FROM enrollments e JOIN users u ON u.id = e.user_id JOIN courses c ON c.id = e.course_id
-    WHERE c.veids = 'ekurss' AND e.status != 'atteicies' ORDER BY (e.ek_lidz IS NULL), e.ek_lidz`).all();
+    WHERE c.veids = 'ekurss' AND e.status != 'atteicies' AND COALESCE(e.loma, 'students') != 'pasniedzejs' ORDER BY (e.ek_lidz IS NULL), e.ek_lidz`).all();
   return json({ kursi, dalibnieki: dal });
 }
 async function adminKurss(request, env, id) {

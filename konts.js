@@ -217,7 +217,34 @@
         return art;
     }
 
+    // Kursa pasniedzējs: bez pieteikuma gaitas un apmaksas — tikai saite uz visiem kursa materiāliem
+    function pasnKartite(en) {
+        var ek = en.veids === 'ekurss';
+        var m = String(en.course_id).match(/^(spanu|anglu|norvegu)-(a1|a2|b1-1|b1-2)/);
+        var art = el('article', 'course-card mans-kurss mans-kurss--pasniedzejs');
+        var img = el('img'); img.src = 'assets/kursi/' + (ek ? (m ? m[0] : 'spanu-a1') : ((KURSI[en.course_id] || {}).vaks || 'spanu-a1')) + '.svg';
+        img.alt = ''; img.width = 600; img.height = 320; img.decoding = 'async';
+        art.appendChild(img);
+        var b = el('div', 'course-body');
+        var birkas = el('div', 'mans-kurss-birkas');
+        if (ek) birkas.appendChild(el('span', 'ek-birka', 'Pašmācība'));
+        else if ((KURSI[en.course_id] || {}).limenis) birkas.appendChild(el('span', 'chip chip--limenis', KURSI[en.course_id].limenis));
+        birkas.appendChild(el('span', 'badge badge-pasn', 'Pasniedzējs'));
+        b.appendChild(birkas);
+        b.appendChild(el('h3', '', en.course_name));
+        b.appendChild(el('p', 'mans-kurss-piezime', ek ? 'Tu esi šī e-kursa pasniedzējs: visas nodarbības, testi un materiāli ir atvērti.'
+            : 'Tu esi šī kursa pasniedzējs: vari skatīt un rediģēt visu kursa telpu.'));
+        var apaksa = el('div', 'mans-kurss-apaksa');
+        var a = el('a', 'btn-cta btn-card', ek ? 'Atvērt e-kursu' : 'Atvērt kursa telpu');
+        a.href = (ek ? 'macibas.html?k=' : 'kursa-telpa.html?k=') + encodeURIComponent(en.course_id);
+        apaksa.appendChild(a);
+        b.appendChild(apaksa);
+        art.appendChild(b);
+        return art;
+    }
+
     function kartite(en) {
+        if (en.loma === 'pasniedzejs') return pasnKartite(en);
         if (en.veids === 'ekurss') return ekKartite(en);
         var k = KURSI[en.course_id] || {};
         var art = el('article', 'course-card mans-kurss mans-kurss--' + en.status);

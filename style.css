@@ -5868,6 +5868,7 @@ html:has(.pieteikuma-logs[open]) { overflow: hidden; }
 .badge-pabeidzis { background: var(--c-sunk); color: var(--c-ink); }
 .badge-atteicies { background: var(--c-error-bg); color: var(--c-error); }
 .badge-paid { background: var(--c-success-bg); color: var(--c-success); }
+.badge-pasn { background: var(--c-forest); color: var(--c-on-forest); }
 
 .btn-link {
     display: inline-flex;

@@ -393,9 +393,9 @@
         if (tagad) k1.appendChild(saite(tagad.teksts, tagad.href, 'btn-cta'));
         const pk = el('p', 'ek-piekluve'); pk.style.justifyContent = 'center'; pk.appendChild(ikona('kal'));
         if (P.piekluve.lidz) { pk.appendChild(document.createTextNode('Piekļuve līdz ')); pk.appendChild(el('strong', '', lvDatD(P.piekluve.lidz))); pk.appendChild(document.createTextNode(' (vēl ' + dienasLidz(P.piekluve.lidz) + ' d.)')); }
-        else pk.appendChild(document.createTextNode(P.piekluve.admin ? 'Priekšskatījums (administrators)' : P.piekluve.students ? 'Studenta skats (administrators)' : ''));
+        else pk.appendChild(document.createTextNode(P.piekluve.pasniedzejs ? 'Pasniedzēja skats: visas nodarbības atvērtas' : P.piekluve.admin ? 'Priekšskatījums (administrators)' : P.piekluve.students ? 'Studenta skats (administrators)' : ''));
         k1.appendChild(pk);
-        if (P.piekluve.admin || P.piekluve.students) {
+        if ((P.piekluve.admin && !P.piekluve.pasniedzejs) || P.piekluve.students) {
             const sk = el('div'); sk.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:12px';
             if (P.piekluve.admin) sk.appendChild(poga('Skatīt kā students', 'btn-secondary ek-poga-maza', () => iestatitSkatu(true)));
             else {
