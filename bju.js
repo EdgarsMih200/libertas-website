@@ -24,12 +24,12 @@
         { id: 'kursi', j: 'Kādus kursus jūs piedāvājat?',
           k: { 'piedāvā': 2, 'kursi': 1, 'kursus': 1, 'kādi kursi': 3, 'kādus kursus': 3, 'valodas māc': 2, 'kādas valodas': 3, 'ko jūs māc': 3 },
           a: 'Mums ir <b>grupu kursi tiešsaistē</b>: spāņu valoda A1, A2, B1.1 un B1.2, angļu valoda A1 un A2. ' +
-             'Ja gribi mācīties savā tempā, ir arī pašmācības e-kurss «Spāņu valodas pamati A1 — pirmie soļi». ' +
+             'Ja gribi mācīties savā tempā, ir arī pašmācības e-kursi: spāņu valoda A1 un A2, norvēģu valoda A1. ' +
              'Visi kursi vienuviet: <a href="/kursi.html">Kursi</a>.' },
         { id: 'cena', j: 'Cik maksā kursi?',
           k: { 'cen': 3, 'cik maks': 3, 'maksā': 2, 'eur': 2, 'dārg': 3, 'izmaks': 3, 'cik tas': 1 },
           a: 'Grupu kursi <b>A1 un A2 — 280 EUR</b>, <b>B1.1 un B1.2 — 420 EUR</b> par visu kursu (14 nodarbības). ' +
-             'Pašmācības e-kurss — <b>140 EUR</b> ar piekļuvi 90 dienas. Ja tev ir atlaides kods, ieraksti to pieteikuma logā.' },
+             'Pašmācības e-kurss — <b>100 EUR</b> ar piekļuvi 90 dienas. Ja tev ir atlaides kods, ieraksti to pieteikuma logā.' },
         { id: 'davanas', j: 'Vai var uzdāvināt kursu?',
           k: { 'dāvan': 3, 'dāvin': 3, 'dāvan kart': 4, 'gift': 3, 'uzdāvin': 3, 'tirdziņ': 3, 'veikal': 2, 'nopirkt': 1 },
           a: 'Jā! <a href="/tirdzins.html">Tirdziņā</a> ir <b>dāvanu kartes</b> — «biļete» konkrētam kursam vai summa no 30 EUR, ar tavu ziņu aizmugurē. ' +
@@ -70,9 +70,9 @@
              'Ja nezini, kur sākt, Edgars palīdzēs izvēlēties.' },
         { id: 'ekurss', j: 'Kas ir pašmācības e-kurss?',
           k: { 'e-kurs': 3, 'ekurs': 3, 'e kurs': 3, 'pašmācīb': 3, 'savā temp': 3, 'pats sav': 2, 'tiešsaistes kurs': 3, 'eksām': 2 },
-          a: 'Tas ir kurss, kur mācies <b>savā tempā</b>: 14 nodarbības ar skaidrojumiem un uzdevumiem, pašpārbaudes testi, ' +
-             'noslēguma eksāmens un sertifikāts. Piekļuve — <b>90 dienas</b> no apmaksas, cena <b>140 EUR</b>. ' +
-             'Pirmais e-kurss — «Spāņu valodas pamati A1 — pirmie soļi»: <a href="/kursi.html#tiessaistes">Kursi → Tiešsaistes kursi</a>.' },
+          a: 'Tas ir kurss, kur mācies <b>savā tempā</b>: nodarbības ar skaidrojumiem un uzdevumiem, pašpārbaudes testi, ' +
+             'noslēguma eksāmens un sertifikāts. Piekļuve — <b>90 dienas</b> no apmaksas, cena <b>100 EUR</b>. ' +
+             'E-kursi: spāņu valoda A1 un A2, norvēģu valoda A1 — <a href="/kursi.html#tiessaistes">Kursi → Tiešsaistes kursi</a>.' },
         { id: 'aplieciba', j: 'Vai pēc kursa saņemšu apliecību?',
           k: { 'apliecīb': 3, 'sertifik': 3, 'diplom': 3, 'dokument': 2, 'atzīt': 2 },
           a: 'Pēc grupu kursa saņemsi <b>apliecību par neformālās izglītības programmas apguvi</b>. ' +
