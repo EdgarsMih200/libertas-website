@@ -1,6 +1,7 @@
 // Augšupielādē grupu kursa nodarbības kursa telpā: saturs (JSON) + PDF/HTML prezentācijas → KV GK_FAILI,
 // nodarbību un materiālu ieraksti → D1. Pirms tam palaid: node riki/gk-sagatavot.mjs <kurss>
 // Lietošana: node riki/gk-augsupladet.mjs <kurss> [nr ...] --remote|--local [--prefikss "SVB1.1_"]
+// Noslēguma eksāmens: node riki/gk-augsupladet.mjs <kurss> eksamens --remote
 // Pasniedzēja ievadītās lietas (Meet saite, redzamība, datumi, papildmateriāli) netiek aiztiktas.
 import fs from 'fs';
 import path from 'path';
@@ -14,11 +15,14 @@ const prefikss = pi > -1 ? arg[pi + 1] : '';
 const nri = arg.slice(1).filter((a, i, a2) => /^\d+$/.test(a) && a2[i - 1] !== '--prefikss').map(Number);
 if (!kurss || !vieta) { console.error('Lietošana: node riki/gk-augsupladet.mjs <kurss> [nr ...] --remote|--local [--prefikss "SVB1.1_"]'); process.exit(1); }
 
+const tikaiEks = arg.includes('eksamens'); // noslēguma eksāmens (riki/gk-eksamens.mjs): tikai KV, redzamību pārslēdz kursa telpā
+
 const DIR = path.join('grupu-kursi-saturs', kurss);
 const AVOTI = path.join(DIR, 'avoti');
 const tmp = path.join(DIR, '.augsupielade.sql');
 const wr = (...a) => execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['wrangler', ...a], { stdio: ['ignore', 'pipe', 'inherit'], shell: process.platform === 'win32' }).toString();
 const kv = (key, file) => wr('kv', 'key', 'put', key, '--path', file, '--binding', 'GK_FAILI', vieta);
+if (tikaiEks) { kv(`saturs/${kurss}/eksamens`, path.join(DIR, 'eksamens.json')); console.log(`Eksāmens augšupielādēts (${vieta.slice(2)}).`); process.exit(0); }
 const q = (s) => (s == null ? 'NULL' : "'" + String(s).replace(/'/g, "''") + "'");
 const now = new Date().toISOString();
 

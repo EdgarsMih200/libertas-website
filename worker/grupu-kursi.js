@@ -4,6 +4,7 @@
 // Faili un nodarbību saturs: KV GK_FAILI (fails/<id>, saturs/<kurss>/<nr>); metadati D1 (migrations/0011_grupu_kursi.sql).
 
 import { sutit } from './epasts.js';
+import { eksamens } from './gk-eksamens.js';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -129,7 +130,14 @@ async function parskats(env, user, kurss) {
     const { results: md } = await env.DB.prepare('SELECT nr, statuss, vertejums FROM gk_majasdarbi WHERE user_id = ? AND course_id = ?').bind(user.id, kurss).all();
     md.forEach((r) => { majasdarbi[r.nr] = { statuss: r.statuss, vertejums: r.vertejums }; });
   }
+  // Noslēguma eksāmens: studentam redzams, kad pasniedzējs to atvēris (vai jau nokārtots)
+  let eks = null;
+  if (await env.GK_FAILI.get(`saturs/${kurss}/eksamens`)) {
+    const n = pasn ? null : await env.DB.prepare('SELECT MAX(nokartots) AS n FROM gk_eksamena_meginajumi WHERE user_id = ? AND course_id = ? AND izmeginajums = ?').bind(user.id, kurss, P.students ? 1 : 0).first();
+    if (pasn || P.students || t.eksamens || (n && n.n)) eks = { redzams: !!t.eksamens, nokartots: !!(n && n.n) };
+  }
   return json({
+    eksamens: eks,
     majasdarbi, // pasniedzējam: nepārbaudīto skaits pa nodarbībām; studentam: sava mājasdarba statuss
     piekluve: { ok: true, pasniedzejs: pasn, students: !!P.students },
     kurss: { id: kurss, name: t.name, schedule: t.schedule, meet_url: t.meet_url || '', ievads: t.ievads || '' },
@@ -233,6 +241,23 @@ function pazinot(env, ctx, darbs) {
   const p = darbs().catch((e) => console.error('Mājasdarba e-pasts', e));
   if (ctx && ctx.waitUntil) ctx.waitUntil(p);
 }
+// Students nokārtojis eksāmenu → pasniedzējiem jāizsniedz sertifikāts (studentam solīts 3–5 darba dienās)
+async function eksamenaVestule(env, user, kurss, v, origin) {
+  const kam = await pasniedzejuEpasti(env, kurss);
+  if (!kam.length) return;
+  const c = await env.DB.prepare('SELECT name FROM courses WHERE id = ?').bind(kurss).first();
+  const sk = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+  await sutit(env, kam, vestule(`Eksāmens nokārtots: ${user.name || user.email}`, [
+    `<b>${escH(user.name || user.email)}</b> (${escH(user.email)}) nokārtoja noslēguma eksāmenu kursā <b>${escH((c && c.name) || kurss)}</b>: ${sk(v.punkti)} no ${v.max} punktiem (${sk(v.punkti / v.max * 100)} %).`,
+    'Studentam paziņots, ka sertifikātu saņems e-pastā 3–5 darba dienu laikā.',
+  ], 'Atvērt eksāmena rezultātus', `${origin}/kursa-telpa.html?k=${kurss}#eksamens`), user.email);
+}
+async function pasniedzejuEpasti(env, kurss) {
+  const { results } = await env.DB.prepare(
+    "SELECT email FROM users WHERE loma = 'pasniedzejs' OR id IN (SELECT user_id FROM enrollments WHERE course_id = ? AND loma = 'pasniedzejs' AND status != 'atteicies')"
+  ).bind(kurss).all();
+  return [...new Set([...(env.ADMIN_EMAILS || '').split(','), ...results.map((r) => r.email)].map((x) => x.trim()).filter(Boolean))];
+}
 const MD_STATUSI = ['iesniegts', 'novertets', 'jalabo'];
 
 // Students saglabā melnrakstu vai iesniedz. Novērtētu vairs nevar mainīt; «jalabo» = var iesniegt vēlreiz.
@@ -263,10 +288,7 @@ async function saglabatMajasdarbu(request, env, user, kurss, nr, origin, ctx) {
   ).bind(user.id, kurss, nr, t, parb, statuss, iesniegt ? 1 : 0, iesniegt ? now : null, now).run();
   if (iesniegt && !P.pasniedzejs) {
     pazinot(env, ctx, async () => {
-      const { results } = await env.DB.prepare(
-        "SELECT email FROM users WHERE loma = 'pasniedzejs' OR id IN (SELECT user_id FROM enrollments WHERE course_id = ? AND loma = 'pasniedzejs' AND status != 'atteicies')"
-      ).bind(kurss).all();
-      const kam = [...new Set([...(env.ADMIN_EMAILS || '').split(','), ...results.map((r) => r.email)].map((x) => x.trim()).filter(Boolean))];
+      const kam = await pasniedzejuEpasti(env, kurss);
       if (!kam.length) return;
       const kursaNos = (P.telpa && P.telpa.name) || kurss;
       await sutit(env, kam, vestule(`Jauns mājasdarbs: ${user.name || user.email} · ${nr}. nodarbība`, [
@@ -490,6 +512,10 @@ export async function gkMarsruts(request, env, { path, method, user, url, ctx })
   if ((r = rest.match(/^fails\/(\d+)$/)) && method === 'GET') return fails(env, user, kurss, Number(r[1]), url);
   if (rest === 'progress' && method === 'POST') return saglabatProgresu(request, env, user, kurss);
   if ((r = rest.match(/^majasdarbs\/(\d+)$/)) && method === 'PUT') return saglabatMajasdarbu(request, env, user, kurss, Number(r[1]), url.origin, ctx);
+
+  if ((r = rest.match(/^eksamens(?:\/(sakt|iesniegt))?$/))) {
+    return eksamens(request, env, user, kurss, await piekluve(env, user, kurss), r[1], (v) => pazinot(env, ctx, () => eksamenaVestule(env, user, kurss, v, url.origin)));
+  }
 
   // Turpmāk tikai šī kursa pasniedzējam
   if (!user.gk_pasn) return fail('Nav piekļuves', 403);

@@ -2,6 +2,7 @@
 //   #              kursa sākums: Google Meet saite, nodarbību saraksts, progress (pasniedzējam — rediģēšana)
 //   #n/<nr>        nodarbība: PDF/HTML lejupielāde, tīmekļa saturs, uzdevumi (krustvārdi, vārdu meklēšana,
 //                  atmiņas spēle, burtu jucekļi, teikumu secība), mājasdarbs, pasniedzēja materiāli
+//   #eksamens      noslēguma eksāmens (kārtošana, rezultāts, kļūdu pārskats; pasniedzējam rezultāti)
 //   #dalibnieki    pasniedzējam: grupas dalībnieki un progress
 // API: worker/grupu-kursi.js. Saturs no riki/gk-sagatavot.mjs.
 (function () {
@@ -324,6 +325,7 @@
         // labais panelis
         const pan = el('aside', 'ek-panelis gk-panelis');
         pan.appendChild(meetKarte());
+        if (P.eksamens) pan.appendChild(eksamenaKarte());
         const visiU = P.nodarbibas.reduce((s, n) => s + (n.uzdevumi || 0), 0);
         if (visiU && !pasn) {
             const k1 = karte(); k1.style.textAlign = 'center';
@@ -1207,6 +1209,148 @@
     }
 
     // ===================================================================
+    // NOSLĒGUMA EKSĀMENS (worker/gk-eksamens.js)
+    // ===================================================================
+    const skLv = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+    const eksProc = (r) => skLv(Math.floor(r.punkti / r.max * 1000) / 10) + ' %';
+    const rigasLaiks = (iso) => new Intl.DateTimeFormat('lv-LV', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Riga' }).format(new Date(iso));
+    const eksUrl = (d) => '/api/gk/' + kurss + '/eksamens' + (d ? '/' + d : '');
+    let eksSaglabat = null; // nesaglabātā melnraksta tūlītēja saglabāšana
+
+    function eksamenaKarte() {
+        const E = P.eksamens, pasn = P.piekluve.pasniedzejs, k = karte('gk-eks-karte');
+        k.appendChild(el('h3', '', 'Noslēguma eksāmens'));
+        k.appendChild(el('p', 'gk-meta', pasn ? (E.redzams ? 'Atvērts studentiem' : 'Paslēpts studentiem') : E.nokartots ? 'Nokārtots ✓' : 'Viss kursā apgūtais. Laika limita nav.'));
+        k.appendChild(saite(pasn || E.nokartots ? 'Skatīt eksāmenu' : 'Uz eksāmenu', '#eksamens', (pasn || E.nokartots ? 'btn-secondary' : 'btn-cta') + ' ek-poga-maza'));
+        return k;
+    }
+    // Viens uzdevums. rez = null eksāmena laikā; citādi {atbildes, pa} (pa = null: pasniedzēja skats)
+    function eksUzdevums(u, atbildes, rez, maina) {
+        const s = karte('gk-eks-uzd'); s.id = 'gk-eks-' + u.nr;
+        const max = u.jaut.reduce((a, j) => a + j.p, 0);
+        const g = el('div', 'gk-eks-galva'); g.appendChild(el('h3', '', u.nr + '. ' + u.virs));
+        g.appendChild(el('span', 'gk-birka', (rez && rez.pa ? skLv(u.jaut.reduce((a, j, i) => a + (rez.pa[u.nr + '.' + i] || 0), 0)) + ' / ' : '') + max + ' p.')); s.appendChild(g);
+        s.appendChild(el('p', 'gk-uzd-apraksts', u.apr));
+        if (u.teksts) { const t = el('p', 'gk-eks-teksts', u.teksts); t.lang = 'es'; s.appendChild(t); }
+        if (u.tabula) {
+            const tw = el('div', 'ek-tabula-wrap'), tb = el('table', 'ek-tabula'); tb.lang = 'es';
+            u.tabula.forEach((r, i) => { const tr = el('tr'); r.forEach((x) => tr.appendChild(el(i ? 'td' : 'th', '', x))); tb.appendChild(tr); });
+            tw.appendChild(tb); s.appendChild(tw);
+        }
+        const ol = el('ol', 'gk-vingr gk-eks-jaut');
+        u.jaut.forEach((j, i) => {
+            const key = u.nr + '.' + i, li = el('li'), atb = atbildes[key];
+            const q = el('span', 'gk-eks-q', j.q); li.appendChild(q); li.appendChild(el('small', 'gk-meta', ' ' + j.p + ' p.'));
+            if (rez) {
+                const p = rez.pa ? rez.pa[key] || 0 : j.p;
+                if (rez.pa) {
+                    const kl = p === j.p ? 'pareizi' : p > 0 ? 'gandriz' : 'nepareizi';
+                    const r = el('p', 'gk-eks-atb ' + kl);
+                    r.appendChild(el('b', '', (kl === 'pareizi' ? '✓ ' : kl === 'gandriz' ? '≈ ' : '✗ ') + (atb == null ? 'Nav atbildes' : j.v ? j.v[atb] : atb)));
+                    r.appendChild(document.createTextNode(' · ' + skLv(p) + ' / ' + j.p + ' p.' + (kl === 'gandriz' ? ' (sīka kļūda)' : ''))); li.appendChild(r);
+                } else if (j.v) li.appendChild(el('p', 'gk-meta', j.v.join(' · ')));
+                if (!rez.pa || p < j.p) li.appendChild(el('p', 'gk-eks-pareiza', 'Pareizi: ' + j.pareiza));
+            } else if (j.v) {
+                const g2 = el('span', 'gk-izvele-opc'); g2.setAttribute('role', 'group'); g2.setAttribute('aria-label', j.q);
+                j.v.forEach((v, n) => {
+                    const b = el('button', 'ek-cips', v); b.type = 'button'; b.lang = 'es'; b.setAttribute('aria-pressed', atb === n ? 'true' : 'false');
+                    b.addEventListener('click', () => { g2.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); maina(key, n); });
+                    g2.appendChild(b);
+                });
+                li.appendChild(g2);
+            } else {
+                const inp = el('input', 'lauks gk-eks-ievade'); inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.maxLength = 300; inp.lang = 'es'; inp.value = atb || '';
+                inp.setAttribute('aria-label', 'Atbilde: ' + j.q); inp.addEventListener('input', () => maina(key, inp.value)); li.appendChild(inp);
+            }
+            ol.appendChild(li);
+        });
+        s.appendChild(ol); return s;
+    }
+    function eksUzdevumi(w, d, atbildes, rez, maina) {
+        d.uzdevumi.forEach((u) => { if (u.dala) w.appendChild(el('h2', 'gk-eks-dala', u.dala)); w.appendChild(eksUzdevums(u, atbildes, rez, maina)); });
+    }
+    function eksamensLapa() {
+        return api('GET', eksUrl()).then((d) => {
+            notirit(); virsraksts.textContent = 'Noslēguma eksāmens';
+            const w = el('div', 'gk-eks'); sakne.appendChild(w);
+            const atp = saite('← Kursa sākums', '#', 'mat-atpakal'); atp.style.padding = '0'; w.appendChild(atp);
+            if (d.pasniedzejs) return eksPasniedzejam(w, d);
+            if (d.stavoklis === 'iesakts') return eksKartot(w, d);
+            const k = karte('gk-eks-info'); w.appendChild(k);
+            const sakt = (teksts) => { const b = poga(teksts, 'btn-cta', () => { b.disabled = true; api('POST', eksUrl('sakt')).then(eksamensLapa).catch((e) => { b.disabled = false; toast(e.message, true); }); }); return b; };
+            if (d.stavoklis === 'nokartots') {
+                k.appendChild(el('h2', '', '¡Enhorabuena! Eksāmens nokārtots'));
+                k.appendChild(el('p', 'gk-eks-rez', skLv(d.rezultats.punkti) + ' no ' + d.max + ' punktiem · ' + eksProc(d.rezultats)));
+                k.appendChild(el('p', 'ek-atgriezeniska ek-atgriezeniska--labi', 'Sertifikātu nosūtīsim uz tavu e-pastu 3–5 darba dienu laikā.'));
+                k.appendChild(el('p', '', 'Zemāk vari apskatīt visas savas atbildes, kļūdas un pareizos variantus.'));
+                if (d.izmeginajums) k.appendChild(sakt('Izmēģināt vēlreiz (studenta skats)'));
+                eksUzdevumi(w, d, d.atbildes, d);
+                return;
+            }
+            if (d.rezultats) {
+                k.appendChild(el('h2', '', 'Šoreiz eksāmens nav nokārtots'));
+                k.appendChild(el('p', 'gk-eks-rez', skLv(d.rezultats.punkti) + ' no ' + d.max + ' punktiem · ' + eksProc(d.rezultats)));
+                k.appendChild(el('p', '', 'Lai nokārtotu eksāmenu un saņemtu sertifikātu, vajag vismaz ' + skLv(d.vajag) + ' no ' + d.max + ' punktiem (vairāk nekā 80 %).'));
+                if (d.stavoklis === 'gaida') {
+                    k.appendChild(el('p', 'ek-atgriezeniska ek-atgriezeniska--slikti', 'Eksāmenu varēsi kārtot atkārtoti pēc 24 stundām: ' + rigasLaiks(d.atkal_at) + '.'));
+                    k.appendChild(el('p', '', 'Pa to laiku atkārto nodarbības kursa telpā.')); return;
+                }
+                k.appendChild(sakt('Kārtot vēlreiz')); return;
+            }
+            k.appendChild(el('h2', '', d.nosaukums));
+            const ul = el('ul', 'ek-merki');
+            k.appendChild(el('p', 'ek-atgriezeniska ek-atgriezeniska--labi', 'Lai nokārtotu eksāmenu un saņemtu sertifikātu, vajag vismaz ' + skLv(d.vajag) + ' no ' + d.max + ' punktiem (vairāk nekā 80 %).'));
+            [d.uzdevumu + ' uzdevumi, kopā ' + d.max + ' punkti. Laika limita nav, atbildes saglabājas automātiski.',
+                'Ja nokārtosi, varēsi apskatīt visas kļūdas, un sertifikātu saņemsi e-pastā 3–5 darba dienu laikā.',
+                'Ja neizdodas, pēc 24 stundām vari mēģināt vēlreiz.'].forEach((t) => ul.appendChild(el('li', '', t)));
+            k.appendChild(ul); k.appendChild(sakt('Sākt eksāmenu'));
+        });
+    }
+    function eksKartot(w, d) {
+        const atb = Object.assign({}, d.atbildes); let t = null, rinda = Promise.resolve(), iesniedz = false;
+        const visi = d.uzdevumi.reduce((a, u) => a + u.jaut.length, 0);
+        const josla = karte('gk-eks-josla'), sk = el('b'), st = el('span', 'gk-meta', 'Atbildes saglabājas automātiski'); st.setAttribute('role', 'status'); josla.appendChild(sk); josla.appendChild(st);
+        const atbildeti = () => Object.values(atb).filter((x) => x != null && String(x).trim() !== '').length;
+        const skaits = () => { sk.textContent = 'Atbildēts ' + atbildeti() + ' no ' + visi; };
+        const saglabat = () => {
+            clearTimeout(t); t = null; eksSaglabat = null;
+            rinda = rinda.then(() => iesniedz ? null : api('PUT', eksUrl(), { atbildes: atb }).then(() => { st.textContent = 'Saglabāts'; })).catch(() => { st.textContent = 'Neizdevās saglabāt. Pārbaudi internetu.'; });
+            return rinda;
+        };
+        w.appendChild(josla); skaits();
+        eksUzdevumi(w, d, atb, null, (k, v) => { atb[k] = v; skaits(); st.textContent = 'Saglabā…'; clearTimeout(t); eksSaglabat = saglabat; t = setTimeout(saglabat, 900); });
+        const b = poga('Iesniegt eksāmenu', 'btn-cta', () => {
+            const tuksi = visi - atbildeti();
+            if (!confirm((tuksi ? 'Vēl nav atbildēts: ' + tuksi + '. ' : '') + 'Iesniegt eksāmenu? Pēc iesniegšanas atbildes vairs nevar mainīt.')) return;
+            b.disabled = true; clearTimeout(t); t = null; eksSaglabat = null; iesniedz = true;
+            rinda.then(() => api('POST', eksUrl('iesniegt'), { atbildes: atb })).then(() => ieladetParskatu()).then(eksamensLapa).catch((e) => { iesniedz = false; b.disabled = false; toast(e.message, true); });
+        });
+        w.appendChild(b);
+    }
+    function eksPasniedzejam(w, d) {
+        const k = karte('gk-eks-info'); w.appendChild(k);
+        k.appendChild(el('h2', '', d.nosaukums));
+        k.appendChild(el('p', '', d.uzdevumu + ' uzdevumi · ' + d.max + ' punkti · nokārtots no ' + skLv(d.vajag) + ' punktiem · ' + (d.redzams ? 'atvērts studentiem' : 'paslēpts studentiem')));
+        const pg = el('div', 'ek-pogas');
+        pg.appendChild(poga(d.redzams ? 'Paslēpt studentiem' : 'Atvērt studentiem', 'btn-cta ek-poga-maza', () => api('PATCH', eksUrl(), { redzams: !d.redzams }).then(() => { toast(d.redzams ? 'Eksāmens paslēpts' : 'Eksāmens atvērts studentiem'); return atjaunot(); }).catch((e) => toast(e.message, true))));
+        k.appendChild(pg);
+        const r = karte(); r.appendChild(el('h3', '', 'Rezultāti'));
+        if (!d.rezultati.length) r.appendChild(el('p', 'gk-meta', 'Vēl neviens nav iesniedzis eksāmenu.'));
+        else {
+            const tw = el('div', 'ek-tabula-wrap'), tb = el('table', 'ek-tabula'), th = el('tr');
+            ['Students', 'Iesniegts', 'Punkti', 'Rezultāts'].forEach((x) => th.appendChild(el('th', '', x))); tb.appendChild(th);
+            d.rezultati.forEach((m) => {
+                const tr = el('tr'), td = el('td'); td.appendChild(el('b', '', m.name || '—')); td.appendChild(el('small', '', m.email)); tr.appendChild(td);
+                [rigasLaiks(m.iesniegts_at), skLv(m.punkti) + ' / ' + skLv(m.max) + ' (' + eksProc(m) + ')', m.nokartots ? 'Nokārtots: jāizsniedz sertifikāts' : 'Nav nokārtots'].forEach((x) => tr.appendChild(el('td', '', x)));
+                tb.appendChild(tr);
+            });
+            tw.appendChild(tb); r.appendChild(tw);
+        }
+        w.appendChild(r);
+        eksUzdevumi(w, d, {}, { pa: null });
+    }
+
+    // ===================================================================
     // MARŠRUTI
     // ===================================================================
     // Pārlādē datus; ja skats nav mainījies (piem., pievienots materiāls), paliek tajā pašā ritinājuma vietā
@@ -1217,11 +1361,13 @@
     }
     function marsruts() {
         if (!P) return;
+        if (eksSaglabat) eksSaglabat();
         const h = location.hash.replace(/^#/, '');
         cels.textContent = P.kurss.name; virsraksts.textContent = P.kurss.name; document.title = P.kurss.name + ' — Libertas';
         let m; ielade(true);
         let p;
         if ((m = h.match(/^n\/(\d+)$/))) p = nodarbiba(Number(m[1]));
+        else if (h === 'eksamens') p = eksamensLapa();
         else if (h === 'dalibnieki' && P.piekluve.pasniedzejs) p = dalibnieki();
         else if (h === 'majasdarbi' && P.piekluve.pasniedzejs) p = majasdarbiLapa();
         else { p = Promise.resolve(sakums()); }
