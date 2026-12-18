@@ -51,9 +51,9 @@ function jauktCiti(a) { if (a.length < 2) return [...a]; for (let k = 0; k < 6; 
 
 // Uzdevums pārlūkam bez atbildēm
 function klientam(u) {
-  const { atbilde, atbildes, skaidrojums, pari, elementi, kategorijas, nodarbibas, ...r } = u;
+  const { atbilde, atbildes, skaidrojums, pari, elementi, kategorijas, nodarbibas, lieki, ...r } = u;
   if (u.tips === 'pari') { r.kreisie = pari.map((p) => p[0]); r.labie = jauktCiti(pari.map((p) => p[1])); }
-  if (u.tips === 'seciba') r.elementi = jauktCiti(elementi);
+  if (u.tips === 'seciba') r.elementi = jauktCiti([...elementi, ...(lieki || [])]);
   if (u.tips === 'kategorijas') { r.kategorijas = Object.keys(kategorijas); r.vienumi = jaukt(Object.values(kategorijas).flat()); }
   if (u.tips === 'tuksumi') r.tuksumi = atbildes.length;
   return r;
@@ -86,7 +86,7 @@ function pareizaAtbilde(u) {
     case 'ievadi': return pirma(u.atbilde);
     case 'tuksumi': return u.atbildes.map(pirma).join(' · ');
     case 'pari': return u.pari.map((p) => `${p[0]} — ${p[1]}`).join('; ');
-    case 'seciba': return u.elementi.join(' ');
+    case 'seciba': return u.elementi.join(u.lieki ? ' → ' : ' ');
     case 'kategorijas': return Object.entries(u.kategorijas).map(([k, v]) => `${k}: ${v.join(', ')}`).join('; ');
     default: return '';
   }
@@ -164,7 +164,7 @@ function manaAtbilde(u, a) {
 }
 const eksamenaParskats = (vertejums, atb) => vertejums.filter((x) => x.u).map(({ id, u, punkti }) => ({
   id, tips: u.tips, prasme: u.prasme, nodarbibas: u.nodarbibas || [], teksts: u.teksts, jautajums: u.jautajums || null,
-  fragments: u.fragments || null, runa: u.runa || null, mana: manaAtbilde(u, atb[id]), pareiza: pareizaAtbilde(u),
+  dala: u.dala || null, aina: u.aina || null, fragments: u.fragments || null, runa: u.runa || null, mana: manaAtbilde(u, atb[id]), pareiza: pareizaAtbilde(u),
   skaidrojums: u.skaidrojums || '', ok: punkti === 1,
 }));
 // Kļūdas pa nodarbībām un rezultāts pa prasmēm (bez atbildēm — der arī nenokārtotam)
@@ -250,6 +250,7 @@ async function parskats(env, user, kurss) {
         dalas: (n.dalas || []).map((d) => ({ nosaukums: d.nosaukums, ilgums_min: d.ilgums_min })), atverta: atverta(plans, prog, n.nr, pk.admin) })) },
     piekluve: { ok: true, admin: !!pk.admin, pasniedzejs: !!pk.pasniedzejs, students: !!pk.students, lidz: pk.pasniedzejs ? null : pk.enr?.ek_lidz || null },
     progress: prog, eksamens: eks, sertifikats: s,
+    palidziba: plans.palidziba || null, // saloks bloks kursa sākumā
     resursi: eks.nokartots || pk.admin ? await saturs(env, kurss, 'resursi') : null,
     lietotajs: { vards: user.name || '' },
   });
@@ -338,6 +339,15 @@ async function testsIesniegt(request, env, user, kurss, nr) {
   });
 }
 
+// Kursa attēli (riki/ek-atteli-augsupladet.mjs → KV ek/<kurss>/attels/<nosaukums>.png): tikai ar piekļuvi
+async function attels(env, user, kurss, nos) {
+  const pk = await piekluve(env, user, kurss);
+  if (!pk.ok) return fail('Nav piekļuves', 403);
+  const buf = await env.GK_FAILI.get(`ek/${kurss}/attels/${nos}.png`, 'arrayBuffer');
+  if (!buf) return fail('Nav attēla', 404);
+  return new Response(buf, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=604800' } });
+}
+
 async function eksamensSakt(env, user, kurss) {
   const pk = await piekluve(env, user, kurss);
   if (!pk.ok) return fail('Nav piekļuves', 403);
@@ -353,7 +363,8 @@ async function eksamensSakt(env, user, kurss) {
   }
   const eks = await saturs(env, kurss, 'eksamens');
   if (!eks?.banka?.length) return fail('Eksāmens vēl nav publicēts', 404);
-  const izv = izveleties(eks.banka, st.jautajumi, await redzetie(env, user.id, kurss, 'eksamens', null), true);
+  // fiksets: vienmēr viss eksāmens savā secībā (pa daļām); citādi — nejauša izvēle no bankas
+  const izv = plans.eksamens?.fiksets ? eks.banka.slice(0, st.jautajumi) : izveleties(eks.banka, st.jautajumi, await redzetie(env, user.id, kurss, 'eksamens', null), true);
   return json({ meginajums: await sakt(env, user.id, kurss, 'eksamens', null, izv), statuss: st });
 }
 
@@ -535,6 +546,7 @@ export async function ekMarsruts(request, env, { path, method, user, origin, url
     return json({ ok: true });
   }
   if ((r = rest.match(/^audio\/([0-9a-f]{16})$/)) && method === 'GET') return audio(env, user, kurss, r[1]);
+  if ((r = rest.match(/^attels\/([a-z0-9-]+)\.png$/)) && method === 'GET') return attels(env, user, kurss, r[1]);
   if ((r = rest.match(/^nodarbiba\/(\d+)$/)) && method === 'GET') return nodarbiba(env, user, kurss, Number(r[1]));
   if ((r = rest.match(/^nodarbiba\/(\d+)\/progress$/)) && method === 'POST') return saglabatProgresu(request, env, user, kurss, Number(r[1]));
   if ((r = rest.match(/^tests\/(\d+)$/)) && method === 'POST') return testsSakt(env, user, kurss, Number(r[1]));

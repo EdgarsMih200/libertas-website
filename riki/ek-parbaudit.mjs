@@ -33,7 +33,11 @@ if (PRASMES.size < 4 || PRASMES.size > 6) br('plans.json', 'prasmes', `ieteicama
 // ---------- uzdevumu tipi ----------
 const AUTO = new Set(['izvele', 'vairakas', 'ievadi', 'tuksumi', 'pari', 'seciba', 'klausies', 'kategorijas']);
 const PASPARBAUDE = new Set(['rakstit', 'runat']);
-const BLOKI = new Set(['teksts', 'svarigi', 'piemers', 'burti', 'zilbes', 'tabula', 'vardnica', 'attels']);
+const BLOKI = new Set(['teksts', 'svarigi', 'piemers', 'burti', 'zilbes', 'tabula', 'vardnica', 'attels', 'viz', 'video', 'saloks']);
+// HTML (animācijas, ainas) nav teksts: kanona un kodējuma pārbaudēs neskaitās; skripti un ārējas saites nedrīkst būt
+// saloks = uzziņu bloks latviski (piem., «Kā lasīt vārdu kartītes») — drīkst minēt vēlākus vārdus; vardnica[2] = attēla faila nosaukums
+const bezHtml = (o) => JSON.parse(JSON.stringify(o, (k, v) => (k === 'html' || k === 'ainas' || k === 'aina' || (v && (v.t === 'video' || v.t === 'saloks')) ? undefined : v && v.t === 'vardnica' ? { ...v, vienumi: v.vienumi?.map((x) => x.slice(0, 2)) } : v)));
+const parbauditHtml = (f, id, h) => { if (typeof h !== 'string' || !h.trim().startsWith('<')) kl(f, id, 'html jāsākas ar <'); else if (/<script|\son\w+\s*=|javascript:|https?:/i.test(h)) kl(f, id, 'html satur skriptu vai ārēju saiti'); };
 const TUKSUMS = /_{3,}/g;
 
 function parbauditUzd(f, u, { tikaiAuto = false } = {}) {
@@ -84,7 +88,7 @@ const kanonaVardi = Object.entries(kanons.vardi || {}).map(([v, nr]) => ({ v, nr
 const kanonaTermini = Object.entries(kanons.termini || {}).map(([t, d]) => ({ v: t, nr: d.nr, re: new RegExp(`(?<!\\p{L})${atstarpe(t)}`, 'iu') }));
 const pirmsLaika = (f, nr, saturs) => {
   // burtu nosaukumi un zilbju bloki nav vārdi (ese = burts S)
-  const teksts = virknes(JSON.parse(JSON.stringify(saturs, (k, v) => (v && (v.t === 'burti' || v.t === 'zilbes') ? undefined : v)))).join('\n');
+  const teksts = virknes(JSON.parse(JSON.stringify(bezHtml(saturs), (k, v) => (v && (v.t === 'burti' || v.t === 'zilbes') ? undefined : v)))).join('\n').replace(/‹·?|›/g, ''); // ‹ø›, ‹·e› = izrunas zīmes
   for (const k of [...kanonaVardi, ...kanonaTermini])
     if (k.nr > nr && k.re.test(teksts)) kl(f, 'kanons', `"${k.v}" lietots pirms tā ieviešanas (${k.nr}. nodarbībā)`);
 };
@@ -110,7 +114,11 @@ for (const np of nodPlani) {
   for (const d of dalas) {
     if (!(d.ilgums_min >= 15 && d.ilgums_min <= 25)) kl(f, d.id, `daļas ilgums ${d.ilgums_min} min (vajag 15–25)`);
     if (!d.materials?.length) kl(f, d.id, 'daļai nav materiāla');
-    for (const b of d.materials || []) {
+    for (const b of (d.materials || []).flatMap((x) => (x.t === 'saloks' ? [x, ...(x.bloki || [])] : [x]))) {
+      if (b.t === 'viz') parbauditHtml(f, d.id, b.html);
+      if (b.t === 'saloks' && (!b.virsraksts || !b.bloki?.length)) kl(f, d.id, 'saloks: vajag virsraksts un bloki');
+      if (b.t === 'video' && (!b.vienumi?.length || b.vienumi.some((v) => !/^[\w-]{11}$/.test(v[0]) || !v[1]))) kl(f, d.id, 'video: vienumi = [[YouTube id, nosaukums, "b"|"m"]]');
+      if (b.t === 'vardnica') for (const v of b.vienumi || []) if (v[2] && !fs.existsSync(path.join(sakne, 'attels', v[2] + '.png'))) kl(f, d.id, `nav attēla attels/${v[2]}.png`);
       if (!BLOKI.has(b.t)) kl(f, d.id, `nezināms bloks "${b.t}"`);
       if (b.md && vardi(b.md) > 250) kl(f, d.id, `bloks "${b.t}" ${vardi(b.md)} vārdi (≤ 250)`);
     }
@@ -118,6 +126,9 @@ for (const np of nodPlani) {
     for (const u of d.vingrinajumi || []) { parbauditUzd(f, u); if (ids.has(u.id)) kl(f, u.id, 'id atkārtojas'); ids.add(u.id); }
   }
   if (n.prakse) parbauditUzd(f, { id: 'prakse', teksts: n.prakse.uzdevums, ...n.prakse });
+
+  for (const [id, h] of Object.entries(n.ainas || {})) parbauditHtml(f, 'aina ' + id, h);
+  for (const u of [...dalas.flatMap((d) => d.vingrinajumi || []), { id: 'prakse', ...n.prakse }]) if (u.aina && !n.ainas?.[u.aina]) kl(f, u.id, `nav ainas "${u.aina}"`);
 
   const t = n.tests || {}, banka = t.banka || [];
   const vajag = Math.ceil((t.jautajumi || 0) * 1.5);
@@ -129,7 +140,7 @@ for (const np of nodPlani) {
   const ir = new Set([...dalas.flatMap((d) => (d.vingrinajumi || []).map((u) => u.prasme)), n.prakse?.prasme, ...banka.map((u) => u.prasme)]);
   for (const p of PRASMES) if (!ir.has(p) && !np.prasmes_izlaist?.[p]) kl(f, 'prasmes', `prasme "${p}" netiek trenēta (vai pamato plans.nodarbibas[].prasmes_izlaist)`);
 
-  const teksts = virknes(n).join(' ');
+  const teksts = virknes(bezHtml(n)).join(' ');
   if (/�|[ÃÄÅ][\u0080-¿ŒœŠšŸŽžƒˆ˜–-›]/.test(teksts)) kl(f, '-', 'bojāti simboli (kodējums)');
   if (teksts.length > 500 && !LV.test(teksts)) kl(f, '-', 'nav latviešu garumzīmju — vai teksts ir latviski?');
   if (!(n.kopsavilkums?.punkti?.length >= 3)) kl(f, 'kopsavilkums', 'vajag ≥ 3 punktus');
@@ -148,13 +159,14 @@ const jaccard = (a, b) => { let k = 0; for (const x of a) if (b.has(x)) k++; ret
 const eks = lasit('eksamens.json', false);
 if (!eks) br('eksamens.json', '-', 'vēl nav izveidots');
 else if (!tikaiNr) {
-  const banka = eks.banka || [], vajag = Math.ceil((plans.eksamens?.jautajumi || 40) * 1.5);
+  const banka = eks.banka || [], vajag = Math.ceil((plans.eksamens?.jautajumi || 40) * (plans.eksamens?.fiksets ? 1 : 1.5)); // fiksets: banka = viss eksāmens
   if (banka.length < vajag) kl('eksamens.json', 'banka', `${banka.length} uzdevumi, vajag ≥ ${vajag}`);
   const ids = new Set();
   const lielakaisNr = Math.max(...nodPlani.map((n) => n.nr));
   for (const u of banka) {
     parbauditUzd('eksamens.json', u, { tikaiAuto: true });
     if (ids.has(u.id)) kl('eksamens.json', u.id, 'id atkārtojas'); ids.add(u.id);
+    if (u.aina) parbauditHtml('eksamens.json', u.id, u.aina);
     if (!u.nodarbibas?.length) kl('eksamens.json', u.id, 'trūkst nodarbibas: [nr]');
     const p = paraksts(u);
     for (const { f, u: v } of visiUzd) {

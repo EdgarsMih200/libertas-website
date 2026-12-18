@@ -13,6 +13,7 @@
     const cels = document.getElementById('ek-cels');
     let P = null;            // kursa pārskats no /api/ek/<kurss>
     const nodKes = {};       // nodarbību kešs
+    let ainas = {};          // atvērtās nodarbības ainas {id: html}
     let tests = null;        // aktīvais tests/eksāmens {veids, nr, meginajums, atbildes, i}
 
     // ---------- palīgi ----------
@@ -47,9 +48,12 @@
     function karte(cls) { return el('div', 'ek-karte' + (cls ? ' ' + cls : '')); }
     function noteikumi(saturs) { const d = el('div', 'ek-noteikumi'); d.appendChild(ikona('info')); const s = el('span'); if (typeof saturs === 'string') s.innerHTML = saturs; else s.appendChild(saturs); d.appendChild(s); return d; }
     function escH(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    // Izrunas zīmes saturā: ‹ø› = skaņa, kuras latviešu valodā nav (krāsā), ‹·e› = vājš e (pelēks)
+    function zimes(html) { return html.replace(/‹·([^›]*)›/g, '<span class="ek-vajs">$1</span>').replace(/‹([^›]*)›/g, '<span class="ek-sk">$1</span>'); }
+    function elZ(tag, cls, text) { const e = el(tag, cls); e.innerHTML = zimes(escH(text == null ? '' : text)); return e; }
     // Vienkāršs Markdown: **b**, *i*, saraksti, rindkopas
     function md(t) {
-        const inl = (s) => escH(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+        const inl = (s) => zimes(escH(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>'));
         return String(t || '').split(/\n{2,}/).map((b) => {
             const r = b.split('\n');
             if (r.every((x) => /^\s*[-•]\s+/.test(x))) return '<ul>' + r.map((x) => '<li>' + inl(x.replace(/^\s*[-•]\s+/, '')) + '</li>').join('') + '</ul>';
@@ -70,7 +74,7 @@
         const h = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(String(teksts).normalize('NFC')));
         return Array.from(new Uint8Array(h).slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
     }
-    function runat(teksts, avots) {
+    function runat(teksts, avots, leni) {
         const skan = avots && avots === skanAvots;
         apturetVisu();
         if (skan) return;
@@ -80,25 +84,72 @@
                 if (avots && skanAvots !== avots) return; // pa to laiku nospiesta cita poga
                 const a = new Audio('/api/ek/' + encodeURIComponent(kurss) + '/audio/' + k);
                 skanAudio = a;
+                if (leni) a.defaultPlaybackRate = a.playbackRate = 0.7;
                 a.onended = () => { if (skanAudio === a) { skanAudio = null; beigtSkanu(); } };
-                a.onerror = () => { if (skanAudio === a) { skanAudio = null; beigtSkanu(); sintezet(teksts, avots); } };
-                a.play().catch(() => { if (skanAudio === a) { skanAudio = null; beigtSkanu(); sintezet(teksts, avots); } });
-            }).catch(() => { beigtSkanu(); sintezet(teksts, avots); });
+                a.onerror = () => { if (skanAudio === a) { skanAudio = null; beigtSkanu(); sintezet(teksts, avots, leni); } };
+                a.play().catch(() => { if (skanAudio === a) { skanAudio = null; beigtSkanu(); sintezet(teksts, avots, leni); } });
+            }).catch(() => { beigtSkanu(); sintezet(teksts, avots, leni); });
             return;
         }
-        sintezet(teksts, avots);
+        sintezet(teksts, avots, leni);
     }
-    function sintezet(teksts, avots) {
+    // Vairākas frāzes pēc kārtas, katra ar savu ierakstu (runāšanas «Paraugs»)
+    function runatVisus(teksti, avots) {
+        if (teksti.length < 2 || !(P && P.kurss && P.kurss.audio && window.crypto && crypto.subtle)) return runat(teksti.join('. '), avots);
+        const skan = avots === skanAvots;
+        apturetVisu();
+        if (skan) return;
+        sakSkanu(avots);
+        const nak = (i) => audioAtslega(teksti[i]).then((k) => {
+            if (skanAvots !== avots) return;
+            const a = new Audio('/api/ek/' + encodeURIComponent(kurss) + '/audio/' + k);
+            skanAudio = a;
+            const kl = () => { if (skanAudio === a) { skanAudio = null; beigtSkanu(); sintezet(teksti.slice(i).join('. '), avots); } };
+            a.onended = () => setTimeout(() => { if (skanAudio !== a) return; if (i + 1 < teksti.length) nak(i + 1); else { skanAudio = null; beigtSkanu(); } }, 350);
+            a.onerror = kl; a.play().catch(kl);
+        });
+        nak(0);
+    }
+    function sintezet(teksts, avots, leni) {
         if (!('speechSynthesis' in window)) { toast('Šī pārlūkprogramma neatbalsta skaņu', true); return; }
         const u = new SpeechSynthesisUtterance(teksts);
         u.lang = VALODAS[(P && P.kurss.valoda) || 'es'] || 'es-ES';
-        u.rate = 0.85;
+        u.rate = leni ? 0.55 : 0.85;
         const b = speechSynthesis.getVoices().find((v) => v.lang === u.lang) || speechSynthesis.getVoices().find((v) => v.lang.slice(0, 2) === u.lang.slice(0, 2));
         if (b) u.voice = b;
         if (avots) { skanAvots = avots; avots.classList.add('skan'); avots.setAttribute('aria-pressed', 'true'); u.onend = u.onerror = () => { if (skanAvots === avots) beigtSkanu(); }; }
         speechSynthesis.speak(u);
     }
     function skanasPoga(teksts, cls) { const b = el('button', cls || 'ek-skana-poga'); b.type = 'button'; b.setAttribute('aria-label', 'Klausīties: ' + teksts); b.appendChild(ikona('skana')); b.addEventListener('click', () => runat(teksts, b)); return b; }
+
+    // «Atskaņot» + «Lēnāk» klausīšanās uzdevumiem
+    function atskanot(teksts) {
+        const w = el('div', 'ek-atskanot');
+        const b = poga('', 'btn-secondary ek-poga-maza'); b.appendChild(ikona('skana')); b.appendChild(document.createTextNode(' Atskaņot')); b.addEventListener('click', () => runat(teksts, b));
+        const l = poga('🐢 Lēnāk', 'btn-secondary ek-poga-maza'); l.addEventListener('click', () => runat(teksts, l, true));
+        w.appendChild(b); w.appendChild(l); return w;
+    }
+
+    // ---------- attēli, animācijas un ainas ----------
+    // Kursa HTML (animācija vai uzdevuma aina) savā «shadow root» ar assets/ek/viz.css, lai lapas un attēla stili nesajaucas
+    function vizualis(html) {
+        const h = el('div', 'ek-viz'); const r = h.attachShadow({ mode: 'open' });
+        const ln = el('link'); ln.rel = 'stylesheet'; ln.href = '/assets/ek/viz.css';
+        const s = el('div', 'saturs'); s.innerHTML = html; s.style.visibility = 'hidden';
+        ln.onload = ln.onerror = () => { s.style.visibility = ''; };
+        r.appendChild(ln); r.appendChild(s);
+        if (/<animate|vz-(air|head|curve)/.test(html)) {
+            const b = poga('', 'pauze'); let stav = false;
+            const set = (x) => { stav = x; s.classList.toggle('pauzets', x); s.querySelectorAll('svg').forEach((g) => { if (g.pauseAnimations) x ? g.pauseAnimations() : g.unpauseAnimations(); }); b.textContent = x ? '▶ Atskaņot' : '⏸ Pauze'; };
+            b.addEventListener('click', () => set(!stav));
+            set(!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
+            r.appendChild(b);
+        }
+        return h;
+    }
+    // aina = nodarbības ainas id vai (eksāmenā) pats HTML
+    function ainasMezgls(a) { const html = a && (a.charAt(0) === '<' ? a : ainas[a]); return html ? vizualis(html) : null; }
+    function kursaAttels(nos) { const i = el('img', 'ek-kartite'); i.src = '/api/ek/' + encodeURIComponent(kurss) + '/attels/' + nos + '.png'; i.alt = ''; i.loading = 'lazy'; i.width = 96; i.height = 61; i.onerror = () => i.remove(); return i; }
 
     // ---------- materiāla bloki ----------
     function bloks(b) {
@@ -109,7 +160,7 @@
             const w = el('div');
             if (b.md) { const d = el('div', 'ek-teorija'); d.innerHTML = md(b.md); w.appendChild(d); }
             const ul = el('ul', 'ek-piemeri');
-            (b.vienumi || []).forEach((v) => { const li = el('li'); li.appendChild(skanasPoga(v[0])); li.appendChild(el('b', '', v[0])); li.appendChild(el('span', '', v[1] || '')); ul.appendChild(li); });
+            (b.vienumi || []).forEach((v) => { const li = el('li'); li.appendChild(skanasPoga(v[0])); if (v[2]) li.appendChild(kursaAttels(v[2])); li.appendChild(el('b', '', v[0])); li.appendChild(elZ('span', '', v[1] || '')); ul.appendChild(li); });
             w.appendChild(ul); return w;
         }
         if (t === 'burti') {
@@ -127,9 +178,20 @@
         if (t === 'tabula') {
             const tb = el('table', 'ek-tabula-md');
             if (b.galva) { const tr = el('tr'); b.galva.forEach((h) => tr.appendChild(el('th', '', h))); const th = el('thead'); th.appendChild(tr); tb.appendChild(th); }
-            const tbody = el('tbody'); (b.rindas || []).forEach((r) => { const tr = el('tr'); r.forEach((c) => tr.appendChild(el('td', '', c))); tbody.appendChild(tr); }); tb.appendChild(tbody);
+            const tbody = el('tbody'); (b.rindas || []).forEach((r) => { const tr = el('tr'); r.forEach((c) => tr.appendChild(elZ('td', '', c))); tbody.appendChild(tr); }); tb.appendChild(tbody);
             const w = el('div', 'ek-tabula-wrap'); w.appendChild(tb); return w;
         }
+        if (t === 'viz') return vizualis(b.html);
+        if (t === 'video') {
+            const ul = el('ul', 'ek-video');
+            (b.vienumi || []).forEach((v) => {
+                const li = el('li'); const a = el('a'); a.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v[0]); a.target = '_blank'; a.rel = 'noopener';
+                a.appendChild(el('span', 'ek-video-zime', '▶')).setAttribute('aria-hidden', 'true');
+                const s = el('span'); s.appendChild(el('b', '', v[1])); s.appendChild(el('small', '', (v[2] === 'b' ? 'Dziesma' : 'Nodarbība') + ' · YouTube, atveras jaunā cilnē')); a.appendChild(s); li.appendChild(a); ul.appendChild(li);
+            });
+            return ul;
+        }
+        if (t === 'saloks') { const d = el('details', 'ek-saloks'); d.appendChild(el('summary', '', b.virsraksts)); (b.bloki || []).forEach((x) => d.appendChild(bloks(x))); return d; }
         if (t === 'attels') { const i = el('img'); i.src = b.src; i.alt = b.alt || ''; i.loading = 'lazy'; i.style.maxWidth = '100%'; return i; }
         return el('div');
     }
@@ -156,10 +218,22 @@
     function kaKlientam(u) {
         const r = Object.assign({}, u);
         if (u.tips === 'pari') { r.kreisie = u.pari.map((p) => p[0]); r.labie = jaukt(u.pari.map((p) => p[1])); }
-        if (u.tips === 'seciba') r.elementi = jaukt(u.elementi);
+        if (u.tips === 'seciba') r.elementi = jaukt(u.elementi.concat(u.lieki || []));
         if (u.tips === 'kategorijas') { r.kategorijas = Object.keys(u.kategorijas); r.vienumi = jaukt(Object.values(u.kategorijas).flat()); }
         if (u.tips === 'tuksumi') r.tuksumi = u.atbildes.length;
         return r;
+    }
+
+    // Norvēģu burti, kuru nav latviešu tastatūrā; ieraksta kursora vietā (vairākiem laukiem — pēdējā aktīvajā)
+    function burtuPogas(lauki, lielie) {
+        if (!P || !P.kurss || P.kurss.valoda !== 'nb' || !lauki.length) return null;
+        let akt = lauki[0]; lauki.forEach((l) => l.addEventListener('focus', () => { akt = l; }));
+        const w = el('div', 'ek-burtu-pogas'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Norvēģu burti');
+        (lielie ? ['æ', 'ø', 'å', 'Æ', 'Ø', 'Å'] : ['æ', 'ø', 'å']).forEach((z) => {
+            const b = poga(z, '', () => { akt.focus(); akt.setRangeText(z, akt.selectionStart, akt.selectionEnd, 'end'); akt.dispatchEvent(new Event('input', { bubbles: true })); });
+            b.setAttribute('aria-label', 'Ievietot burtu ' + z); b.addEventListener('mousedown', (e) => e.preventDefault()); w.appendChild(b);
+        });
+        return w;
     }
 
     // Uzdevuma ievade. j = klienta forma; vertiba() atgriež atbildi; onMaina() pēc katras izmaiņas
@@ -167,14 +241,15 @@
         const w = el('div', 'ek-ievade-kaste');
         let vert = sakuma;
         const set = (v) => { vert = v; if (onMaina) onMaina(v); };
+        if (j.aina) { const a = ainasMezgls(j.aina); if (a) w.appendChild(a); }
         if (j.fragments) w.appendChild(el('div', 'ek-fragments', j.fragments));
-        if (j.tips === 'klausies' && j.runa) { const b = poga('', 'btn-secondary ek-poga-maza'); b.appendChild(ikona('skana')); b.appendChild(document.createTextNode(' Atskaņot')); b.addEventListener('click', () => runat(j.runa, b)); b.style.marginBottom = '12px'; w.appendChild(b); }
-        if (j.jautajums && j.tips !== 'tuksumi') w.appendChild(el('p', 'ek-jaut-teksts', j.jautajums));
+        if (j.tips === 'klausies' && j.runa) w.appendChild(atskanot(j.runa));
+        if (j.jautajums && j.tips !== 'tuksumi') w.appendChild(elZ('p', 'ek-jaut-teksts', j.jautajums));
         if (j.varianti) {
             const g = el('div', 'ek-varianti'); const vair = j.tips === 'vairakas';
             const atz = new Set(vair ? (vert || []) : []);
             j.varianti.forEach((v, i) => {
-                const b = el('button', 'ek-variants', v); b.type = 'button';
+                const b = elZ('button', 'ek-variants', v); b.type = 'button';
                 b.setAttribute('aria-pressed', String(vair ? atz.has(i) : vert === i));
                 b.addEventListener('click', () => {
                     if (vair) { atz.has(i) ? atz.delete(i) : atz.add(i); b.setAttribute('aria-pressed', String(atz.has(i))); set([...atz].sort()); }
@@ -187,13 +262,15 @@
         } else if (j.tips === 'ievadi' || j.tips === 'klausies') {
             const i = el('input', 'lauks'); i.type = 'text'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Tava atbilde'); i.value = vert || '';
             i.addEventListener('input', () => set(i.value)); w.appendChild(i);
+            const bp = burtuPogas([i]); if (bp) w.appendChild(bp);
         } else if (j.tips === 'tuksumi') {
             const p = el('p', 'ek-tuksumi'); const dalas = String(j.jautajums).split(/_{3,}/); const arr = Array.isArray(vert) ? vert.slice() : [];
             dalas.forEach((d, k) => {
-                p.appendChild(document.createTextNode(d));
+                p.appendChild(elZ('span', '', d));
                 if (k < dalas.length - 1) { const i = el('input', 'lauks'); i.type = 'text'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Tukšums ' + (k + 1)); i.value = arr[k] || ''; i.addEventListener('input', () => { arr[k] = i.value; set(arr.slice()); }); p.appendChild(i); }
             });
             w.appendChild(p);
+            const bp = burtuPogas([...p.querySelectorAll('input')]); if (bp) w.appendChild(bp);
         } else if (j.tips === 'pari' || j.tips === 'kategorijas') {
             const kreisie = j.tips === 'pari' ? j.kreisie : j.vienumi;
             const opcijas = j.tips === 'pari' ? j.labie : j.kategorijas;
@@ -221,15 +298,19 @@
     }
 
     // Vingrinājums ar tūlītēju atgriezenisko saiti (pārlūkā)
-    function vingrinajums(u, nr) {
-        const k = el('div', 'ek-uzd');
+    // grupa = uzdevums ir daļa no ainasGrupa(): virsraksts un attēls jau ir virs tās
+    function vingrinajums(u, nr, grupa) {
+        if (grupa) u = Object.assign({}, u, { aina: null });
+        const k = el('div', grupa ? 'ek-uzd ek-uzd--grupa' : 'ek-uzd');
         const g = el('div', 'ek-uzd-galva');
         if (nr) g.appendChild(el('span', 'ek-bloks-meta', nr));
         const pn = PRASMES_NOS();
         if (u.prasme) g.appendChild(el('span', 'ek-birka', pn[u.prasme] || u.prasme));
         k.appendChild(g);
-        k.appendChild(el('h3', '', u.teksts || u.uzdevums || ''));
-        if (u.tips === 'rakstit' || u.tips === 'runat') { pasparbaude(k, u); return k; }
+        if (!grupa) k.appendChild(elZ('h3', '', u.teksts || u.uzdevums || ''));
+        if (u.tips === 'rakstit' || u.tips === 'runat') {
+            const a = ainasMezgls(u.aina); if (a) k.appendChild(a);
+            pasparbaude(k, u); return k; }
         const j = kaKlientam(u);
         let ie = ievade(j, null, () => { if (fb) { fb.remove(); fb = null; } });
         k.appendChild(ie.mezgls);
@@ -244,17 +325,33 @@
             fb.setAttribute('role', 'status');
             fb.appendChild(ikona(p === 1 ? 'cek' : 'info'));
             const s = el('span'); s.appendChild(el('b', '', p === 1 ? 'Pareizi! ' : p > 0 ? 'Daļēji pareizi. ' : 'Vēl ne. '));
-            s.appendChild(document.createTextNode((u.skaidrojums || '') + (p < 1 ? ' Mēģini vēlreiz!' : '')));
+            s.appendChild(elZ('span', '', (u.skaidrojums || '') + (p < 1 ? ' Mēģini vēlreiz!' : '')));
             fb.appendChild(s); k.insertBefore(fb, pogas.nextSibling);
         }));
         pogas.appendChild(poga('Rādīt atbildi', 'btn-link', () => {
             if (fb) fb.remove();
             fb = el('div', 'ek-atgriezeniska ek-atgriezeniska--labi'); fb.appendChild(ikona('info'));
-            const s = el('span'); s.appendChild(el('b', '', 'Atbilde: ')); s.appendChild(document.createTextNode(pareizaAtb(u) + '. ' + (u.skaidrojums || ''))); fb.appendChild(s);
+            const s = el('span'); s.appendChild(el('b', '', 'Atbilde: ')); const pa = pareizaAtb(u); s.appendChild(elZ('span', '', pa + (/[.!?…]$/.test(pa) ? ' ' : '. ') + (u.skaidrojums || ''))); fb.appendChild(s);
             k.insertBefore(fb, pogas.nextSibling);
         }));
         k.appendChild(pogas);
         return k;
+    }
+    // Vairāki jautājumi par vienu ainu: uzdevums un attēls vienreiz, zem tā visi jautājumi
+    function ainasGrupa(uzd, nrText) {
+        const g = el('div', 'ek-uzd ek-aina-grupa');
+        g.appendChild(elZ('h3', '', uzd[0].teksts)); const a = ainasMezgls(uzd[0].aina); if (a) g.appendChild(a);
+        uzd.forEach((u, i) => g.appendChild(vingrinajums(u, nrText(i), true)));
+        return g;
+    }
+    function vingrinajumuSaraksts(v, uzd) {
+        for (let i = 0; i < uzd.length;) {
+            let b = i + 1;
+            while (uzd[i].aina && b < uzd.length && uzd[b].aina === uzd[i].aina && uzd[b].teksts === uzd[i].teksts) b++;
+            const no = i; const nr = (k) => (no + k + 1) + '/' + uzd.length;
+            v.appendChild(b - i > 1 ? ainasGrupa(uzd.slice(i, b), nr) : vingrinajums(uzd[i], nr(0)));
+            i = b;
+        }
     }
     function pareizaAtb(u) {
         const p = (s) => String(s).split('|')[0];
@@ -265,7 +362,7 @@
             case 'ievadi': return p(u.atbilde);
             case 'tuksumi': return u.atbildes.map(p).join(' · ');
             case 'pari': return u.pari.map((x) => x[0] + ' — ' + x[1]).join('; ');
-            case 'seciba': return u.elementi.join(' ');
+            case 'seciba': return u.elementi.join(u.lieki ? ' → ' : ' ');
             case 'kategorijas': return Object.entries(u.kategorijas).map(([k, v]) => k + ': ' + v.join(', ')).join('; ');
         }
         return '';
@@ -277,6 +374,7 @@
             const kl = 'ek-rakst-' + kurss + '-' + (u.id || ''); try { t.value = localStorage.getItem(kl) || ''; } catch (e) {}
             t.addEventListener('input', () => { try { localStorage.setItem(kl, t.value); } catch (e) {} });
             k.appendChild(t);
+            const bp = burtuPogas([t], true); if (bp) k.appendChild(bp);
         } else {
             const paraugi = Array.isArray(u.paraugs) ? u.paraugs : [u.paraugs];
             const p = el('p', 'ek-ievade'); paraugi.forEach((x, i) => { if (i) p.appendChild(document.createTextNode(' · ')); p.appendChild(document.createTextNode(x)); }); p.style.fontSize = '1.25rem';
@@ -296,7 +394,7 @@
                 }).catch(() => toast('Mikrofons nav atļauts', true));
             });
             r.appendChild(b); r.appendChild(audio);
-            r.appendChild(poga('Paraugs', 'btn-secondary ek-poga-maza', (e) => runat(paraugi.join('. '), e.currentTarget)));
+            r.appendChild(poga('Paraugs', 'btn-secondary ek-poga-maza', (e) => runatVisus(paraugi, e.currentTarget)));
             k.appendChild(r);
         }
         if (u.tips === 'rakstit') {
@@ -383,7 +481,7 @@
             E.jautajumi + ' uzdevumi no visām nodarbībām · ' + E.limits + ' mēģinājumi', E.nokartots ? el('span', 'ek-rezultats', E.labakais + ' %') : eksAtv ? saite('Atvērt', '#eksamens', 'btn-cta ek-poga-maza') : null, eksAtv ? '#eksamens' : null);
         solis(P.sertifikats ? 'ek-solis--izdarits' : E.nokartots ? 'ek-solis--tagad' : 'ek-solis--slegts', ikona(P.sertifikats ? 'cek' : E.nokartots ? 'sert' : 'slot'), 'Sertifikāts', 'Ar ≥ ' + E.slieksnis + ' % eksāmenā — automātiski šeit un sadaļā «Mani kursi»', null, E.nokartots ? '#sertifikats' : null);
         solis(P.resursi ? 'ek-solis--izdarits' : 'ek-solis--slegts', ikona(P.resursi ? 'cel' : 'slot'), 'Ko darīt tālāk', 'Noderīgi resursi un ceļi patstāvīgai mācībai', null, P.resursi ? '#talak' : null);
-        const kr = el('div'); kr.appendChild(ol); wrap.appendChild(kr);
+        const kr = el('div'); if (P.palidziba) kr.appendChild(bloks(P.palidziba)); kr.appendChild(ol); wrap.appendChild(kr);
 
         const pan = el('aside', 'ek-panelis');
         const k1 = karte(); k1.style.textAlign = 'center';
@@ -423,7 +521,7 @@
     function nodarbiba(nr, solisId) {
         return nodarbibaDati(nr).then((d) => {
             notirit();
-            const N = d.nodarbiba; const pr = d.progress || { dalas: [] };
+            const N = d.nodarbiba; ainas = N.ainas || {}; const pr = d.progress || { dalas: [] };
             const izd = new Set(pr.dalas || []);
             const soli = [{ id: 'sakums', nos: 'Mērķi un iesildīšanās', min: 5 }]
                 .concat(N.dalas.map((x, i) => ({ id: x.id, nos: (i + 1) + '. daļa · ' + x.nosaukums, min: x.ilgums_min, dala: x })))
@@ -454,7 +552,7 @@
             if (tagad.id === 'sakums') {
                 const s1 = el('section', 'ek-bloks'); s1.appendChild(galva(1, 'Mērķi', (N.ilgums_min ? '~' + N.ilgums_min + ' min' : '')));
                 s1.appendChild(el('p', '', 'Pēc šīs nodarbības tu varēsi:'));
-                const ul = el('ul', 'ek-merki'); (N.merki || []).forEach((m) => ul.appendChild(el('li', '', m))); s1.appendChild(ul);
+                const ul = el('ul', 'ek-merki'); (N.merki || []).forEach((m) => ul.appendChild(elZ('li', '', m))); s1.appendChild(ul);
                 if (N.saites && N.saites.balstas && N.saites.balstas.length) s1.appendChild(noteikumi('<strong>Balstās uz:</strong> ' + N.saites.balstas.map(escH).join('; ')));
                 sat.appendChild(s1);
                 const s2 = el('section', 'ek-bloks'); s2.appendChild(galva(2, 'Iesildīšanās', 'bez vērtējuma'));
@@ -467,7 +565,7 @@
                 (D.materials || []).forEach((b) => s.appendChild(bloks(b)));
                 sat.appendChild(s);
                 const v = el('section', 'ek-bloks'); v.appendChild(galva('✎', 'Vingrinājumi', 'bez vērtējuma · atbildes vari pārbaudīt uzreiz'));
-                (D.vingrinajumi || []).forEach((u, i) => v.appendChild(vingrinajums(u, (i + 1) + '/' + D.vingrinajumi.length)));
+                vingrinajumuSaraksts(v, D.vingrinajumi || []);
                 sat.appendChild(v);
             } else if (tagad.id === 'prakse') {
                 const s = el('section', 'ek-bloks'); s.appendChild(galva(idx, 'Praktiskais uzdevums', 'pašpārbaude'));
@@ -476,7 +574,7 @@
             } else if (tagad.id === 'kopsavilkums') {
                 const K = N.kopsavilkums || {};
                 const s = el('section', 'ek-bloks'); s.appendChild(galva(idx, 'Kopsavilkums'));
-                const ul = el('ul', 'ek-merki'); (K.punkti || []).forEach((m) => ul.appendChild(el('li', '', m))); s.appendChild(ul);
+                const ul = el('ul', 'ek-merki'); (K.punkti || []).forEach((m) => ul.appendChild(elZ('li', '', m))); s.appendChild(ul);
                 sat.appendChild(s);
                 const s2 = el('section', 'ek-bloks'); s2.appendChild(galva('✓', 'Pašvērtējums', 'redzams tikai tev'));
                 const f = el('form', 'ek-pasvert'); const pv = pr.pasvertejums || {};
@@ -540,7 +638,8 @@
         g.appendChild(el('span', '', T.veids === 'tests' ? T.nr + '. nodarbība · Pašpārbaudes tests' : 'Noslēguma eksāmens'));
         const sk = el('span'); sk.innerHTML = 'Jautājums <b>' + (T.i + 1) + '</b> no ' + J.length; g.appendChild(sk); k.appendChild(g);
         const pb = el('div', 'ek-progress'); const s = el('span'); s.style.cssText = 'width:' + Math.round((T.i + 1) / J.length * 100) + '%;background:var(--c-accent)'; pb.appendChild(s); k.appendChild(pb);
-        const h = el('p', 'ek-jautajums', j.teksts); h.tabIndex = -1; k.appendChild(h);
+        if (j.dala) k.appendChild(el('p', 'ek-dala', j.dala));
+        const h = elZ('p', 'ek-jautajums', j.teksts); h.tabIndex = -1; k.appendChild(h);
         const ie = ievade(j, T.atb[j.id], (v) => { T.atb[j.id] = v; try { sessionStorage.setItem('ek-atb-' + T.m.id, JSON.stringify(T.atb)); } catch (e) {} });
         k.appendChild(ie.mezgls);
         const ap = el('div', 'ek-nod-apaksa'); ap.style.cssText = 'border:0;margin-top:var(--sp-5);padding:0';
@@ -598,7 +697,7 @@
             const pec = new Map(T.m.jautajumi.map((j) => [j.id, j]));
             const d = el('details'); d.style.marginTop = 'var(--sp-5)'; d.appendChild(el('summary', '', 'Skatīt atbildes un skaidrojumus'));
             const ul = el('ul', 'ek-tests-saraksts');
-            r.atbildes.forEach((a) => { const li = el('li', a.ok ? 'ok' : 'nav'); const j = pec.get(a.id) || {}; li.appendChild(el('b', '', (j.teksts || '') + (j.jautajums ? ' ' + j.jautajums : ''))); li.appendChild(el('div', '', 'Pareizi: ' + a.pareiza)); if (a.skaidrojums) li.appendChild(el('small', '', a.skaidrojums)); ul.appendChild(li); });
+            r.atbildes.forEach((a) => { const li = el('li', a.ok ? 'ok' : 'nav'); const j = pec.get(a.id) || {}; li.appendChild(elZ('b', '', (j.teksts || '') + (j.jautajums ? ' ' + j.jautajums : ''))); li.appendChild(elZ('div', '', 'Pareizi: ' + a.pareiza)); if (a.skaidrojums) li.appendChild(elZ('small', '', a.skaidrojums)); ul.appendChild(li); });
             d.appendChild(ul); w.appendChild(d);
         }
     }
@@ -676,12 +775,14 @@
         if (kl) k.appendChild(zim);
         saraksts.forEach((a, i) => {
             const li = el('li', a.ok ? 'ok' : 'nav'); li.dataset.ok = a.ok ? '1' : '';
-            li.appendChild(el('b', '', (i + 1) + '. ' + (a.teksts || '') + (a.jautajums ? ' ' + a.jautajums : '')));
+            if (a.dala && (!i || saraksts[i - 1].dala !== a.dala)) li.appendChild(el('p', 'ek-dala', a.dala));
+            li.appendChild(elZ('b', '', (i + 1) + '. ' + (a.teksts || '') + (a.jautajums ? ' ' + a.jautajums : '')));
+            const at = ainasMezgls(a.aina); if (at) li.appendChild(at);
             if (a.fragments) { const f = el('div', '', a.fragments); f.style.cssText = 'white-space:pre-line;color:var(--c-muted);margin:4px 0'; li.appendChild(f); }
-            if (a.runa) { const b = poga('', 'btn-secondary ek-poga-maza'); b.appendChild(ikona('skana')); b.appendChild(document.createTextNode(' Atskaņot')); b.style.margin = '6px 0'; b.addEventListener('click', () => runat(a.runa, b)); li.appendChild(b); }
-            li.appendChild(el('div', '', 'Tava atbilde: ' + a.mana));
-            if (!a.ok) li.appendChild(el('div', '', 'Pareizi: ' + a.pareiza));
-            if (a.skaidrojums) li.appendChild(el('small', '', a.skaidrojums));
+            if (a.runa) li.appendChild(atskanot(a.runa));
+            li.appendChild(elZ('div', '', 'Tava atbilde: ' + a.mana));
+            if (!a.ok) li.appendChild(elZ('div', '', 'Pareizi: ' + a.pareiza));
+            if (a.skaidrojums) li.appendChild(elZ('small', '', a.skaidrojums));
             ul.appendChild(li);
         });
         cb.addEventListener('change', () => ul.querySelectorAll('li').forEach((li) => { li.hidden = cb.checked && li.dataset.ok === '1'; }));

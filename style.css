@@ -7135,6 +7135,28 @@ html.ziemassvetki .empa-cepure { display: inline; }
 .ek-tests-saraksts li { border: 1px solid var(--c-line); border-radius: var(--r-md); padding: 10px 14px; background: var(--c-surface); font-size: var(--fs-sm); }
 .ek-tests-saraksts li.ok { border-left: 4px solid var(--c-success); }
 .ek-tests-saraksts li.nav { border-left: 4px solid var(--c-error); }
+/* Izrunas zīmes, attēli, animācijas, video (macibas.js) */
+.ek-sk { color: var(--c-accent-strong); font-weight: 700; }
+.ek-vajs { opacity: .5; }
+.ek-viz { max-width: 68ch; }
+.ek-kartite { width: 96px; height: auto; flex: none; border-radius: var(--r-sm); }
+.ek-atskanot { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+.ek-burtu-pogas { display: flex; gap: 6px; margin-top: 8px; }
+.ek-burtu-pogas button { min-width: 44px; height: 44px; border: 1.5px solid var(--c-line); border-radius: var(--r-sm); background: var(--c-surface); color: var(--c-ink); font: 600 1.1rem var(--ff-body); cursor: pointer; }
+.ek-burtu-pogas button:hover { border-color: var(--c-line-strong); }
+.ek-uzd--grupa { border: 0; border-top: 1px solid var(--c-line); border-radius: 0; padding: var(--sp-5) 0 0; margin-bottom: var(--sp-5); background: none; }
+.ek-aina-grupa > .ek-uzd--grupa:last-child { margin-bottom: 0; }
+.ek-dala { margin: var(--sp-4) 0 0; font-size: var(--fs-sm); font-weight: 700; color: var(--c-accent-strong); }
+.ek-video { list-style: none; padding: 0; margin: var(--sp-4) 0; display: grid; gap: 8px; max-width: 68ch; }
+.ek-video a { display: flex; gap: 12px; align-items: center; padding: 10px 12px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); color: var(--c-ink); text-decoration: none; }
+.ek-video a:hover { border-color: var(--c-line-strong); }
+.ek-video b { display: block; font-weight: 600; }
+.ek-video small { color: var(--c-muted); }
+.ek-video-zime { width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--c-brand); color: #fff; display: grid; place-items: center; font-size: 13px; }
+.ek-saloks { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); padding: 0 var(--sp-5); margin: 0 0 var(--sp-5); max-width: 72ch; }
+.ek-saloks > summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
+.ek-saloks[open] { padding-bottom: var(--sp-4); }
+@media (max-width: 640px) { .ek-kartite { width: 60px; } .ek-piemeri b { flex: none; max-width: 45%; } }
 .ek-resursi { display: grid; gap: var(--sp-5); }
 .ek-resursi ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
 .ek-resursi li a { font-weight: 700; color: var(--c-accent-strong); }
