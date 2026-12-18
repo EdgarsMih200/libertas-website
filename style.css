@@ -6906,7 +6906,7 @@ html.ziemassvetki .empa-cepure { display: inline; }
 
 /* E-KURSI (pašmācības kursi: kursi.html sadaļa, ek-kurss.html, macibas.html, sertifikats.html, admin cilne) */
 
-.ek-sadala{padding:var(--sp-8) 0}
+.ek-sadala{padding-top:var(--sp-8);padding-bottom:var(--sp-8)}
 .ek-birka{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:var(--r-pill);background:var(--c-sage);color:var(--c-sage-ink)}
 .ek-birka--silts{background:var(--c-accent-soft);color:var(--c-accent-strong)}
 .ek-karte{background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--r-lg);padding:var(--sp-6);box-shadow:var(--shadow-1)}
@@ -7080,6 +7080,7 @@ html.ziemassvetki .empa-cepure { display: inline; }
  .ek-nod-nav{position:static;max-height:none;overflow:visible;padding-right:0}
  .ek-nod-nav ol{display:flex;overflow-x:auto;gap:6px;padding-bottom:6px}
  .ek-nod-nav a{white-space:nowrap;border:1px solid var(--c-line)}
+ .ek-nod-nav a.mat-atpakal{border:0}
 }
 @media (max-width:640px){
  .ek-fakti,.ek-izvele{grid-template-columns:1fr}

@@ -7,9 +7,17 @@ export const SLIEKSNIS = 80; // %
 export const GAIDIT_MS = 24 * 60 * 60 * 1000;
 
 // ---------- vērtēšana ----------
+// Angļu īsās formas = pilnās (don't = do not, I'm = I am); piederības 's paliek
+const PILNAS = [[/\bcan(?:'t|not)\b/g, 'can not'], [/n't\b/g, ' not'], [/'m\b/g, ' am'], [/'re\b/g, ' are'], [/'ve\b/g, ' have'], [/'d\b/g, ' would'],
+  [/\b(he|she|it|that|this|what|where|who|how|when|there|here)'s\b/g, '$1 is']];
+// aizmirsts apostrofs (dont, im) = sīka kļūda
+const BEZ_APOSTROFA = [[/\bcant\b/g, 'can not'], [/\b(do|does|is|are|has|have)nt\b/g, '$1 not'], [/\bim\b/g, 'i am'], [/\bid\b/g, 'i would'], [/\bive\b/g, 'i have'],
+  [/\b(he|she|what|where)s\b/g, '$1 is'], [/\b(they|you)re\b/g, '$1 are']];
+const aizstat = (s, likumi) => likumi.reduce((r, [a, b]) => r.replace(a, b), s);
+const normet = (s, valoda) => norm(valoda === 'en' ? aizstat(String(s ?? '').toLowerCase().replace(/[’‘´`]/g, "'"), PILNAS) : s);
 const norm = (s) => String(s ?? '').toLowerCase().normalize('NFC').replace(/[.,!?¡¿;:"'’«»“”()…]/g, ' ').replace(/\s+/g, ' ').trim();
 const bezAkc = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const ARTIKULS = /^(el|la|los|las|un|una|unos|unas) (?=\S)/;
+const ARTIKULI = { es: /^(el|la|los|las|un|una|unos|unas) (?=\S)/, en: /^(an?|the|to) (?=\S)/ };
 
 // Damerau–Levenšteina attālums; der gan burtiem (virkne), gan vārdiem (masīvs)
 function attalums(a, b) {
@@ -26,23 +34,24 @@ function attalums(a, b) {
 const pielaide = (n) => (n <= 3 ? 0 : n <= 8 ? 1 : 2);
 
 // 1 = pareizi, 0.5 = sīka kļūda (garumzīme, ñ, drukas kļūda, nepareizs artikuls), 0 = nepareizi
-export function vertet(j, atb) {
+export function vertet(j, atb, valoda = 'es') {
   if (j.v) return Number.isInteger(atb) && atb === j.a ? 1 : 0;
-  let a = norm(atb);
+  const ARTIKULS = ARTIKULI[valoda] || ARTIKULI.es;
+  let a = normet(atb, valoda);
   if (!a) return 0;
-  let der = j.a.map(norm);
+  let der = j.a.map((x) => normet(x, valoda));
   if (der.includes(a)) return 1;
   if (j.vards) { // atsevišķs vārds: artikulu var nerakstīt, bet nepareizs artikuls = sīka kļūda
     const art = (a.match(ARTIKULS) || [])[1];
     a = a.replace(ARTIKULS, '');
     const PARI = { el: 'un', la: 'una', los: 'unos', las: 'unas' };
-    const pareizs = !art || der.some((v) => { const m = v.match(ARTIKULS); return m && v.replace(ARTIKULS, '') === a && PARI[m[1]] === art; });
+    const pareizs = !art || (valoda === 'en' ? !/^an?$/.test(art) || (art === 'an') === /^[aeiou]/.test(a) : der.some((v) => { const m = v.match(ARTIKULS); return m && v.replace(ARTIKULS, '') === a && PARI[m[1]] === art; }));
     der = der.map((v) => v.replace(ARTIKULS, ''));
     if (der.includes(a)) return pareizs ? 1 : 0.5;
   }
-  const b = bezAkc(a), bv = der.map(bezAkc);
+  const b = valoda === 'en' ? aizstat(bezAkc(a), BEZ_APOSTROFA) : bezAkc(a), bv = der.map(bezAkc);
   if (bv.includes(b)) return 0.5;
-  if ((j.ne || []).some((n) => bezAkc(norm(n)) === b)) return 0; // cita forma, nevis drukas kļūda
+  if ((j.ne || []).some((n) => bezAkc(normet(n, valoda)) === b)) return 0; // cita forma, nevis drukas kļūda
   if (bv.some((v) => attalums(v, b) <= pielaide(v.length))) return 0.5;
   if (j.teikums && bv.some((v) => attalums(v.split(' '), b.split(' ')) <= 1)) return 0.5; // viens nepareizs vai izlaists vārds
   return 0;
@@ -57,7 +66,7 @@ export const vajagPunktus = (max) => Math.floor(max * SLIEKSNIS / 50) / 2 + 0.5;
 export function vertetEksamenu(E, atbildes) {
   const pa = {};
   let punkti = 0;
-  E.uzdevumi.forEach((u) => u.jaut.forEach((j, i) => { const k = `${u.nr}.${i}`; pa[k] = j.p * vertet(j, atbildes[k]); punkti += pa[k]; }));
+  E.uzdevumi.forEach((u) => u.jaut.forEach((j, i) => { const k = `${u.nr}.${i}`; pa[k] = j.p * vertet(j, atbildes[k], E.valoda); punkti += pa[k]; }));
   const max = maksimums(E);
   return { punkti, max, pa, nokartots: irNokartots(punkti, max) };
 }
@@ -87,7 +96,7 @@ export async function eksamens(request, env, user, kurss, P, darbiba, pazinotNok
   const E = await env.GK_FAILI.get(`saturs/${kurss}/eksamens`, 'json');
   if (!E) return fail('Šim kursam nav eksāmena', 404);
   const metode = request.method, redzams = !!P.telpa.eksamens;
-  const info = { nosaukums: E.nosaukums, max: maksimums(E), vajag: vajagPunktus(maksimums(E)), uzdevumu: E.uzdevumi.length, redzams };
+  const info = { nosaukums: E.nosaukums, valoda: E.valoda || 'es', max: maksimums(E), vajag: vajagPunktus(maksimums(E)), uzdevumu: E.uzdevumi.length, redzams };
   const kermenis = async () => { try { const b = await request.json(); return b && typeof b === 'object' ? b : {}; } catch { return {}; } };
 
   if (P.pasniedzejs) {

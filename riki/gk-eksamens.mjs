@@ -26,8 +26,8 @@ E.uzdevumi.forEach((u, n) => {
       if (new Set(j.v).size !== j.v.length) kludas.push(kur + ': dubults variants');
     } else {
       j.a = [...new Set(j.a.flatMap(izverst))];
-      j.a.forEach((a) => { if (vertet(j, a) !== 1) kludas.push(`${kur}: «${a}» nav 1`); });
-      (j.ne || []).forEach((a) => { if (vertet(j, a) !== 0) kludas.push(`${kur}: «${a}» = ${vertet(j, a)}, jābūt 0`); });
+      j.a.forEach((a) => { if (vertet(j, a, E.valoda) !== 1) kludas.push(`${kur}: «${a}» nav 1`); });
+      (j.ne || []).forEach((a) => { if (vertet(j, a, E.valoda) !== 0) kludas.push(`${kur}: «${a}» = ${vertet(j, a, E.valoda)}, jābūt 0`); });
     }
     pilns[`${u.nr}.${i}`] = j.v ? j.a : j.a[0];
   });

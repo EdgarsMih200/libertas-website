@@ -1250,9 +1250,9 @@
         const g = el('div', 'gk-eks-galva'); g.appendChild(el('h3', '', u.nr + '. ' + u.virs));
         g.appendChild(el('span', 'gk-birka', (rez && rez.pa ? skLv(u.jaut.reduce((a, j, i) => a + (rez.pa[u.nr + '.' + i] || 0), 0)) + ' / ' : '') + max + ' p.')); s.appendChild(g);
         s.appendChild(el('p', 'gk-uzd-apraksts', u.apr));
-        if (u.teksts) { const t = el('p', 'gk-eks-teksts', u.teksts); t.lang = 'es'; s.appendChild(t); }
+        if (u.teksts) { const t = el('p', 'gk-eks-teksts', u.teksts); t.lang = VALODA; s.appendChild(t); }
         if (u.tabula) {
-            const tw = el('div', 'ek-tabula-wrap'), tb = el('table', 'ek-tabula'); tb.lang = 'es';
+            const tw = el('div', 'ek-tabula-wrap'), tb = el('table', 'ek-tabula'); tb.lang = VALODA;
             u.tabula.forEach((r, i) => { const tr = el('tr'); r.forEach((x) => tr.appendChild(el(i ? 'td' : 'th', '', x))); tb.appendChild(tr); });
             tw.appendChild(tb); s.appendChild(tw);
         }
@@ -1272,13 +1272,13 @@
             } else if (j.v) {
                 const g2 = el('span', 'gk-izvele-opc'); g2.setAttribute('role', 'group'); g2.setAttribute('aria-label', j.q);
                 j.v.forEach((v, n) => {
-                    const b = el('button', 'ek-cips', v); b.type = 'button'; b.lang = 'es'; b.setAttribute('aria-pressed', atb === n ? 'true' : 'false');
+                    const b = el('button', 'ek-cips', v); b.type = 'button'; b.lang = VALODA; b.setAttribute('aria-pressed', atb === n ? 'true' : 'false');
                     b.addEventListener('click', () => { g2.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); maina(key, n); });
                     g2.appendChild(b);
                 });
                 li.appendChild(g2);
             } else {
-                const inp = el('input', 'lauks gk-eks-ievade'); inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.maxLength = 300; inp.lang = 'es'; inp.value = atb || '';
+                const inp = el('input', 'lauks gk-eks-ievade'); inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.maxLength = 300; inp.lang = VALODA; inp.value = atb || '';
                 inp.setAttribute('aria-label', 'Atbilde: ' + j.q); inp.addEventListener('input', () => maina(key, inp.value)); li.appendChild(inp);
             }
             ol.appendChild(li);
@@ -1290,7 +1290,7 @@
     }
     function eksamensLapa() {
         return api('GET', eksUrl()).then((d) => {
-            notirit(); virsraksts.textContent = 'Noslēguma eksāmens';
+            notirit(); VALODA = VAL[d.valoda] ? d.valoda : 'es'; virsraksts.textContent = 'Noslēguma eksāmens';
             const w = el('div', 'gk-eks'); sakne.appendChild(w);
             const atp = saite('← Kursa sākums', '#', 'mat-atpakal'); atp.style.padding = '0'; w.appendChild(atp);
             if (d.pasniedzejs) return eksPasniedzejam(w, d);
@@ -1298,7 +1298,7 @@
             const k = karte('gk-eks-info'); w.appendChild(k);
             const sakt = (teksts) => { const b = poga(teksts, 'btn-cta', () => { b.disabled = true; api('POST', eksUrl('sakt')).then(eksamensLapa).catch((e) => { b.disabled = false; toast(e.message, true); }); }); return b; };
             if (d.stavoklis === 'nokartots') {
-                k.appendChild(el('h2', '', '¡Enhorabuena! Eksāmens nokārtots'));
+                k.appendChild(el('h2', '', (VALODA === 'en' ? 'Congratulations!' : '¡Enhorabuena!') + ' Eksāmens nokārtots'));
                 k.appendChild(el('p', 'gk-eks-rez', skLv(d.rezultats.punkti) + ' no ' + d.max + ' punktiem · ' + eksProc(d.rezultats)));
                 k.appendChild(el('p', 'ek-atgriezeniska ek-atgriezeniska--labi', 'Sertifikātu nosūtīsim uz tavu e-pastu 3–5 darba dienu laikā.'));
                 k.appendChild(el('p', '', 'Zemāk vari apskatīt visas savas atbildes, kļūdas un pareizos variantus.'));
