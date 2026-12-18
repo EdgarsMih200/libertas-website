@@ -83,11 +83,16 @@ def savakt_gk(sakne):
             t = b.get('type')
             if t == 'vocab' and not b.get('nospeak'):
                 dial = 0
-                for p in b.get('pairs', []):
+                for i, p in enumerate(b.get('pairs', [])):
                     x = p[0] if b.get('dir') == 'es' else p[1]
-                    if x.lstrip().startswith('—'): out.append((x, dial % 2)); dial += 1
+                    if b.get('balsis'): out.append((x, b['balsis'][i]))  # dialogs: balss katrai rindai
+                    elif x.lstrip().startswith('—'): out.append((x, dial % 2)); dial += 1
                     else: out.append((x, 0))
             elif t == 'text': no_html(b.get('html'))
+            elif t == 'fill':
+                for it in b.get('items', []): out += [(x, 1) for x in re.findall(r'\[\[([^\]]+)\]\]', it)]
+            elif t == 'guess':
+                for p in b.get('phrases', []): out.append((p[0], 0))
             elif t == 'choice':
                 for it in b.get('items', []): no_html(it.get('q'))
             elif t == 'transform':
@@ -102,6 +107,8 @@ def savakt_gk(sakne):
                 for p in u.get('pari', []): out.append((p[1], 0))
             elif u.get('tips') == 'seciba':
                 for t in u.get('teikumi', []): out.append((t, 0))
+    pap = sakne / 'audio-papildu.json'  # teksti, ko atskaņo tikai prezentācija (Angļu A1: dizains/izveidot.mjs)
+    if pap.exists(): out += [tuple(x) for x in json.loads(pap.read_text('utf-8'))]
     return out, valoda or 'es'
 
 

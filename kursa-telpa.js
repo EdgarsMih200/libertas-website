@@ -111,10 +111,11 @@
     }
 
     // ---------- kursa valoda ----------
-    // Nodarbības saturs var norādīt valoda ('es' noklusējums, 'et') un audio: true (ierakstītā izruna, riki/ek-audio.py --gk)
+    // Nodarbības saturs var norādīt valoda ('es' noklusējums, 'et', 'en') un audio: true (ierakstītā izruna, riki/ek-audio.py --gk)
     const VAL = {
         es: { bcp: 'es-ES', nos: 'spāņu', iski: 'spāniski', labi: '¡Muy bien!', fant: '¡Fantástico!', bravo: '¡Bravo!', genial: '¡Genial!', sutits: '¡Enviado!' },
         et: { bcp: 'et-EE', nos: 'igauņu', iski: 'igauniski', labi: 'Väga hea!', fant: 'Suurepärane!', bravo: 'Tubli!', genial: 'Vahva!', sutits: 'Saadetud!' },
+        en: { bcp: 'en-GB', nos: 'angļu', iski: 'angliski', labi: 'Well done!', fant: 'Fantastic!', bravo: 'Bravo!', genial: 'Brilliant!', sutits: 'Sent!' },
     };
     let VALODA = 'es', AUDIO = false;
     let LENAK = false; try { LENAK = localStorage.getItem('gk-lenak') === '1'; } catch (e) { /* privātais režīms */ }
@@ -671,9 +672,10 @@
         const ol = el('ol', 'gk-vingr'); const lauki = [];
         b.items.forEach((it) => {
             const li = el('li');
-            it.split(/(\{[^}]+\})/).forEach((d) => {
-                const m = d.match(/^\{([^}]+)\}$/);
-                if (m) { const v = m[1].split('|'); const i = el('input', 'lauks gk-tuks'); i.type = 'text'; i.autocomplete = 'off'; i.spellcheck = false; i.lang = VALODA; i.setAttribute('aria-label', 'Atbilde'); i.style.width = Math.max(5, v[0].length + 2) + 'ch'; i.dataset.v = m[1]; lauki.push(i); li.appendChild(i); }
+            it.split(/(\{[^}]+\}|\[\[[^\]]+\]\])/).forEach((d) => {
+                const m = d.match(/^\{([^}]+)\}$/), r = d.match(/^\[\[([^\]]+)\]\]$/); // [[teksts]] = klausīšanās poga
+                if (r) { const sp = skanasPoga(r[1]); sp.setAttribute('aria-label', 'Klausīties'); li.appendChild(sp); }
+                else if (m) { const v = m[1].split('|'); const i = el('input', 'lauks gk-tuks'); i.type = 'text'; i.autocomplete = 'off'; i.spellcheck = false; i.lang = VALODA; i.setAttribute('aria-label', 'Atbilde'); i.style.width = Math.max(5, v[0].length + 2) + 'ch'; i.dataset.v = m[1]; lauki.push(i); li.appendChild(i); }
                 else if (d) li.appendChild(document.createTextNode(d));
             });
             ol.appendChild(li);
@@ -1055,7 +1057,7 @@
             else if (x.tips === 'vardi') {
                 const kopa = new RegExp(x.kopas);
                 const vardi = [...new Set((bloki || []).filter((b) => b.type === 'vocab' && b.id && kopa.test(b.id)).flatMap((b) => b.pairs.map((p) => (b.dir === 'es' ? p[0] : p[1])))
-                    .flatMap((y) => y.replace(/\([^)]*\)/g, '').split('/')).map((y) => y.trim().toLowerCase().replace(/^(el|la|los|las|un|una)\s+/, '').replace(/^(el|la)\s*$/, '')).filter((y) => y.length > 2))];
+                    .flatMap((y) => y.replace(/\([^)]*\)/g, '').split('/')).map((y) => y.trim().toLowerCase().replace(VALODA === 'en' ? /^(a|an|the|to)\s+/ : /^(el|la|los|las|un|una)\s+/, '').replace(/^(el|la)\s*$/, '')).filter((y) => y.length > 2))];
                 v = vardi.filter((w) => mdRe('⟨' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '⟩', '').test(low)).length; ok = v >= x.min;
             } else if (x.tips === 'skaits') { v = ((x.originals ? t : low).match(mdRe(x.re)) || []).length; ok = v >= x.min; if (x.min === 1) v = ok ? '✓' : '–'; }
             else if (x.tips === 'nav') { const ir = mdRe(x.re, 'i').test(low); ok = !ir; v = ''; if (ir) brid = x.bridinajums; }

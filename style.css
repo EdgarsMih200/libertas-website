@@ -9165,6 +9165,9 @@ html.bju-atverts .empanadillo { visibility: hidden !important; transition: none 
 .gk-teksts table.board{background:transparent;display:table;margin:0}
 .gk-teksts table.board td,.gk-teksts table.board th{background:transparent;border-color:rgba(255,255,255,.18)}
 .gk-teksts table.board .es{color:inherit;text-decoration-color:rgba(255,255,255,.45)}
+.gk-teksts .es.lasi{font-weight:400;text-decoration:none}
+.gk-teksts svg{max-width:100%;height:auto}
+.gk-burti{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}.gk-burti span{background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--r-md);padding:8px 4px;text-align:center}.gk-burti b.es{display:block;font-size:1.35rem;text-decoration:none}.gk-burti .patsk b.es{color:var(--c-accent)}.gk-burti small{color:var(--c-muted)}
 .gk-teksts .vrow{margin:0 0 4px}
 .gk-teksts .tr{color:var(--c-muted);font-style:italic;font-size:.92em}
 .gk-teksts .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 24px}

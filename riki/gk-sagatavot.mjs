@@ -48,6 +48,7 @@ function noHtml(f) {
 const VALODAS = {
   es: { nos: 'spāņu', iski: 'spāniski', akc: 'Garumzīmes nav jāraksta.' },
   et: { nos: 'igauņu', iski: 'igauniski', akc: 'Punktiņus un vilnīti (õ, ä, ö, ü) var nerakstīt.' },
+  en: { nos: 'angļu', iski: 'angliski', akc: 'Artikuls un daļiņa to nav jāraksta.' },
 };
 
 // ---------- sēklots nejaušums ----------
@@ -58,7 +59,7 @@ function rng(seed) {
 const jaukt = (arr, r) => { const b = arr.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
 // ---------- vārdu krājums ----------
-const ARTIKULI = /^(el|la|los|las|un|una|unos|unas)\s+/i;
+let ARTIKULI = /^(el|la|los|las|un|una|unos|unas)\s+/i; // angļu kursam — sagatavot()
 const bezIek = (s) => s.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
 function pirmaisVariants(s) {
   const d = bezIek(s).split(/\s+\/\s+|\s+o\s+|;\s*/).map((x) => x.trim()).filter(Boolean);
@@ -70,7 +71,7 @@ function vardnica(S, valoda = 'es') {
   // ne-spāņu valodām izsaukuma/jautājuma zīme vārda galā nav problēma (Kohtumiseni!), to vienkārši noņem
   const tirit = valoda === 'es' ? (x) => x : (x) => String(x).replace(/^—\s*/, '').replace(/[!?.]+$/, '').trim();
   for (const s of S) {
-    if (s.type !== 'vocab' || !Array.isArray(s.pairs)) continue;
+    if (s.type !== 'vocab' || !Array.isArray(s.pairs) || s.dialogs) continue; // dialogu rindas spēlēm neder
     if (/rupj|viltīg|eifēm/i.test(s.title || '')) continue; // spēlēs neliekam rupjības un to aizstājējus
     for (const p0 of s.pairs) {
       const p = p0.map(tirit);
@@ -188,7 +189,7 @@ function teikumi(S) {
     if (s.type === 'choice') for (const it of s.items || []) if (it.a) out.push(String(it.q).replace(/\[[^\]]*\]/, it.a));
   }
   return out.map((t) => t.replace(/\s*\([^)]*\)\s*$/, '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim())
-    .filter((t) => !/[{}[\]/_…]|\.\.\./.test(t) && /[.!?]$/.test(t))
+    .filter((t) => !/[{}[\]/_…]|\.\.\.|[āčēģīķļņšūž]/i.test(t) && /[.!?]$/.test(t))
     .filter((t) => { const n = t.split(' ').length; return n >= 5 && n <= 10; });
 }
 
@@ -198,6 +199,7 @@ function sagatavot(nr) {
   const fHtml = path.join(AVOTI, nn + '.html'), fJson = path.join(AVOTI, nn + '.json');
   const avots = fs.existsSync(fJson) ? JSON.parse(fs.readFileSync(fJson, 'utf8')) : noHtml(fHtml);
   const S = avots.S;
+  if (avots.valoda === 'en') ARTIKULI = /^(an?|the|to)\s+/i;
   const r = rng(kurss + ':' + nr);
   const pari = vardnica(S, avots.valoda || 'es');
   const vv = jaukt(vienvardi(pari), r);
