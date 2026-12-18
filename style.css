@@ -10043,7 +10043,6 @@ html.tirgus-svetki .ir-slegtas .budina-zvaigzne { width: 22px; height: 22px; }
 .gk-eks { display: grid; gap: var(--sp-4); max-width: 860px; margin: 0 auto; }
 .gk-eks > * { min-width: 0; }
 .gk-eks > .btn-cta { justify-self: start; }
-.gk-eks-karte { display: grid; gap: 8px; justify-items: start; }
 .gk-eks-info { display: grid; gap: 12px; justify-items: start; }
 .gk-eks-dala { margin: var(--sp-4) 0 0; }
 .gk-eks-rez { font-family: var(--ff-display); font-size: 1.4rem; }

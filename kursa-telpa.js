@@ -317,6 +317,7 @@
             li.appendChild(lab);
             ol.appendChild(li);
         });
+        if (P.eksamens) ol.appendChild(eksamenaSolis());
         if (!P.nodarbibas.length) kr.appendChild(el('p', 'gk-meta', pasn ? 'Vēl nav nevienas nodarbības — pievieno pirmo!' : 'Nodarbības parādīsies šeit, kad pasniedzējs tās pievienos.'));
         kr.appendChild(ol);
         if (pasn) kr.appendChild(jaunaNodarbibaForma());
@@ -325,7 +326,6 @@
         // labais panelis
         const pan = el('aside', 'ek-panelis gk-panelis');
         pan.appendChild(meetKarte());
-        if (P.eksamens) pan.appendChild(eksamenaKarte());
         const visiU = P.nodarbibas.reduce((s, n) => s + (n.uzdevumi || 0), 0);
         if (visiU && !pasn) {
             const k1 = karte(); k1.style.textAlign = 'center';
@@ -1217,12 +1217,29 @@
     const eksUrl = (d) => '/api/gk/' + kurss + '/eksamens' + (d ? '/' + d : '');
     let eksSaglabat = null; // nesaglabātā melnraksta tūlītēja saglabāšana
 
-    function eksamenaKarte() {
-        const E = P.eksamens, pasn = P.piekluve.pasniedzejs, k = karte('gk-eks-karte');
-        k.appendChild(el('h3', '', 'Noslēguma eksāmens'));
-        k.appendChild(el('p', 'gk-meta', pasn ? (E.redzams ? 'Atvērts studentiem' : 'Paslēpts studentiem') : E.nokartots ? 'Nokārtots ✓' : 'Viss kursā apgūtais. Laika limita nav.'));
-        k.appendChild(saite(pasn || E.nokartots ? 'Skatīt eksāmenu' : 'Uz eksāmenu', '#eksamens', (pasn || E.nokartots ? 'btn-secondary' : 'btn-cta') + ' ek-poga-maza'));
-        return k;
+    function mainitEksamenu(redzams, b) {
+        if (b) b.disabled = true;
+        return api('PATCH', eksUrl(), { redzams }).then(() => { toast(redzams ? 'Eksāmens atvērts studentiem' : 'Eksāmens paslēpts'); return atjaunot(); }).catch((e) => { if (b) b.disabled = false; toast(e.message, true); });
+    }
+    // Kursa sākumā: pēdējais solis aiz nodarbībām
+    function eksamenaSolis() {
+        const E = P.eksamens, pasn = P.piekluve.pasniedzejs, gatavs = E.nokartots;
+        const li = el('li', 'ek-solis gk-solis ' + (gatavs ? 'ek-solis--izdarits' : pasn && !E.redzams ? 'ek-solis--slegts' : 'ek-solis--tagad'));
+        const z = el('span', 'ek-solis-zime'); z.appendChild(ikona(gatavs ? 'cek' : 'zimulis')); li.appendChild(z);
+        const t = el('div', 'ek-solis-teksts'), h = el('h3'), a = el('a', 'ek-solis-saite', 'Noslēguma eksāmens'); a.href = '#eksamens'; h.appendChild(a); t.appendChild(h);
+        const meta = el('p', 'gk-solis-meta');
+        if (gatavs) meta.appendChild(el('span', 'gk-birka', 'Nokārtots'));
+        if (pasn && !E.redzams) meta.appendChild(el('span', 'gk-birka gk-birka--slepta', 'Paslēpts studentiem'));
+        if (meta.children.length) t.appendChild(meta);
+        t.appendChild(el('p', '', 'Viss kursā apgūtais · Laika limita nav')); li.appendChild(t);
+        const lab = el('div', 'gk-solis-labais');
+        if (pasn) {
+            const w = el('span', 'gk-ikonpogas');
+            w.appendChild(ikonPoga(E.redzams ? 'acsX' : 'acs', E.redzams ? 'Paslēpt' : 'Rādīt', E.redzams ? 'Paslēpt studentiem eksāmenu' : 'Atvērt studentiem eksāmenu', (b) => mainitEksamenu(!E.redzams, b), 'gk-redzamiba'));
+            lab.appendChild(w);
+        }
+        lab.appendChild(saite('Atvērt', '#eksamens', 'btn-secondary ek-poga-maza')); li.appendChild(lab);
+        return li;
     }
     // Viens uzdevums. rez = null eksāmena laikā; citādi {atbildes, pa} (pa = null: pasniedzēja skats)
     function eksUzdevums(u, atbildes, rez, maina) {
@@ -1332,7 +1349,7 @@
         k.appendChild(el('h2', '', d.nosaukums));
         k.appendChild(el('p', '', d.uzdevumu + ' uzdevumi · ' + d.max + ' punkti · nokārtots no ' + skLv(d.vajag) + ' punktiem · ' + (d.redzams ? 'atvērts studentiem' : 'paslēpts studentiem')));
         const pg = el('div', 'ek-pogas');
-        pg.appendChild(poga(d.redzams ? 'Paslēpt studentiem' : 'Atvērt studentiem', 'btn-cta ek-poga-maza', () => api('PATCH', eksUrl(), { redzams: !d.redzams }).then(() => { toast(d.redzams ? 'Eksāmens paslēpts' : 'Eksāmens atvērts studentiem'); return atjaunot(); }).catch((e) => toast(e.message, true))));
+        pg.appendChild(poga(d.redzams ? 'Paslēpt studentiem' : 'Atvērt studentiem', 'btn-cta ek-poga-maza', () => mainitEksamenu(!d.redzams)));
         k.appendChild(pg);
         const r = karte(); r.appendChild(el('h3', '', 'Rezultāti'));
         if (!d.rezultati.length) r.appendChild(el('p', 'gk-meta', 'Vēl neviens nav iesniedzis eksāmenu.'));
