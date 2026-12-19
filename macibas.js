@@ -160,7 +160,7 @@
             const w = el('div');
             if (b.md) { const d = el('div', 'ek-teorija'); d.innerHTML = md(b.md); w.appendChild(d); }
             const ul = el('ul', 'ek-piemeri');
-            (b.vienumi || []).forEach((v) => { const li = el('li'); li.appendChild(skanasPoga(v[0])); if (v[2]) li.appendChild(kursaAttels(v[2])); li.appendChild(el('b', '', v[0])); li.appendChild(elZ('span', '', v[1] || '')); ul.appendChild(li); });
+            (b.vienumi || []).forEach((v) => { const li = el('li'); li.appendChild(skanasPoga(v[0])); if (v[2]) li.appendChild(kursaAttels(v[2])); else if (v[3]) { const tk = el('span', 'ek-kartite ek-kartite-teksts', v[3]); tk.setAttribute('aria-hidden', 'true'); li.appendChild(tk); } li.appendChild(el('b', '', v[0])); li.appendChild(elZ('span', '', v[1] || '')); ul.appendChild(li); });
             w.appendChild(ul); return w;
         }
         if (t === 'burti') {
@@ -275,10 +275,12 @@
             const kreisie = j.tips === 'pari' ? j.kreisie : j.vienumi;
             const opcijas = j.tips === 'pari' ? j.labie : j.kategorijas;
             const atb = j.tips === 'pari' ? (Array.isArray(vert) ? vert.slice() : []) : Object.assign({}, vert || {});
+            // <option> nevar iekrāsot: izrunas zīmes tur noņem, bet krāsainos variantus parāda virs saraksta
+            if (opcijas.some((o) => /‹/.test(o))) { const z = el('div', 'ek-pari-izruna'); z.setAttribute('aria-hidden', 'true'); opcijas.forEach((o) => z.appendChild(elZ('span', '', o))); w.appendChild(z); }
             kreisie.forEach((k, n) => {
-                const r = el('label', 'ek-rinda-izvele'); r.appendChild(el('span', '', k));
+                const r = el('label', 'ek-rinda-izvele'); r.appendChild(elZ('span', '', k));
                 const s = el('select'); s.appendChild(el('option', '', '— izvēlies —')).value = '';
-                opcijas.forEach((o) => { const op = el('option', '', o); op.value = o; s.appendChild(op); });
+                opcijas.forEach((o) => { const op = el('option', '', o.replace(/‹·?|›/g, '')); op.value = o; s.appendChild(op); });
                 s.value = (j.tips === 'pari' ? atb[n] : atb[k]) || '';
                 s.addEventListener('change', () => { if (j.tips === 'pari') atb[n] = s.value || null; else atb[k] = s.value || null; set(Array.isArray(atb) ? atb.slice() : Object.assign({}, atb)); });
                 r.appendChild(s); w.appendChild(r);
@@ -579,7 +581,7 @@
                 const s2 = el('section', 'ek-bloks'); s2.appendChild(galva('✓', 'Pašvērtējums', 'redzams tikai tev'));
                 const f = el('form', 'ek-pasvert'); const pv = pr.pasvertejums || {};
                 (K.var_darit || []).forEach((t, i) => {
-                    const fs = el('fieldset'); fs.appendChild(el('legend', '', t));
+                    const fs = el('fieldset'); fs.appendChild(elZ('legend', '', t));
                     [['3', 'Protu labi'], ['2', 'Daļēji'], ['1', 'Vēl jāatkārto']].forEach(([v, n]) => { const l = el('label'); const r = el('input'); r.type = 'radio'; r.name = 'pv' + i; r.value = v; r.checked = String(pv[i]) === v; l.appendChild(r); l.appendChild(document.createTextNode(n)); fs.appendChild(l); });
                     f.appendChild(fs);
                 });

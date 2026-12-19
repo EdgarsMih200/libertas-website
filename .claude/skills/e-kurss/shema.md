@@ -54,7 +54,7 @@ Iesildīšanās atkārtojumu no iepriekšējām nodarbībām atskaņotājs ņem 
 | `teksts` | `md` (≤ 250 vārdi) | skaidrojums |
 | `svarigi` | `md` | viens galvenais likums (no kanona) |
 | `piemers` | `vienumi: [[mērķvalodā, tulkojums]]`, `md?` | piemēri ar 🔊 |
-| `vardnica` | `vienumi: [[vārds, tulkojums, attēls?]]` | vārdu kartītes ar 🔊; attēls = `attels/<nosaukums>.png` bez paplašinājuma (a–z, 0–9, -), augšupielāde `riki/ek-atteli-augsupladet.mjs` |
+| `vardnica` | `vienumi: [[vārds, tulkojums, attēls?, teksts?]]` | vārdu kartītes ar 🔊; teksts (piem. `"20"`, attēls tad `""`) = īss uzraksts kartītē attēla vietā; attēls = `attels/<nosaukums>.png` bez paplašinājuma (a–z, 0–9, -), augšupielāde `riki/ek-atteli-augsupladet.mjs` |
 | `burti` | `vienumi: [[burts, nosaukums, piemērs]]` | alfabēts/skaņas |
 | `zilbes` | `vards: "pa\|LA\|bra"` | zilbes, LIELIE = uzsvērtā |
 | `tabula` | `galva: []`, `rindas: [[]]` | locīšana, salīdzinājumi |
@@ -63,7 +63,7 @@ Iesildīšanās atkārtojumu no iepriekšējām nodarbībām atskaņotājs ņem 
 | `video` | `vienumi: [[YouTube id, nosaukums, "b"\|"m"]]` | b = dziesma, m = nodarbība; saites, ne iegulti video |
 | `saloks` | `virsraksts`, `bloki: []` | salokāma uzziņa (kanona secību nepārbauda) |
 
-Izrunas zīmes tekstā: `[b‹yy›]` = skaņa, kuras latviešu valodā nav (krāsā), `‹·e›` = vājš e (pelēks). Nelieto `pari`, `kategorijas`, atbildēs un vārdos, ko atskaņo.
+Izrunas zīmes tekstā: `[b‹yy›]` = skaņa, kuras latviešu valodā nav (krāsā), `‹·e›` = vājš e (pelēks). Drīkst `pari` labajā pusē. Nelieto `kategorijas`, atbildēs un vārdos, ko atskaņo.
 Ainas: nodarbībā `"ainas": { "20-1": "<div …>" }`, uzdevumā vai `prakse` `"aina": "20-1"`. Secīgus uzdevumus ar vienādu `aina` un `teksts` atskaņotājs rāda kopā — attēls vienreiz.
 
 ### Uzdevumi (vingrinājumi, tests, eksāmens)

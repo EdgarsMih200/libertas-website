@@ -7097,10 +7097,11 @@ html.ziemassvetki .empa-cepure { display: inline; }
 .ek-stavoklis { max-width: 640px; margin: var(--sp-8) auto; text-align: center; display: grid; gap: var(--sp-4); justify-items: center; }
 .ek-stavoklis h2 { margin: 0; }
 .ek-stavoklis p { margin: 0; color: var(--c-muted); }
-.ek-variants[aria-pressed="true"] { border-color: var(--c-accent); background: var(--c-accent-soft); }
+/* Izvēle un jautājums = neitrāli zils, lai nejauc ar pareizi/nepareizi krāsām */
+.ek-variants[aria-pressed="true"] { border-color: #5b8fd6; background: #e8f1fc; color: inherit; }
 .ek-variants:disabled { cursor: default; }
-.ek-uzd .ek-fragments { background: var(--c-bg); border-radius: var(--r-md); padding: 14px 16px; margin: 0 0 14px; font-family: var(--ff-display); font-size: 1.1rem; line-height: 1.6; white-space: pre-line; }
-.ek-uzd .ek-jaut-teksts { font-family: var(--ff-display); font-size: 1.25rem; margin: 0 0 14px; }
+.ek-fragments { background: var(--c-bg); border: 1px solid var(--c-line); border-radius: var(--r-md); padding: 14px 16px; margin: 0 0 14px; font-family: var(--ff-display); font-size: 1.1rem; line-height: 1.6; white-space: pre-line; }
+.ek-jaut-teksts { font-family: var(--ff-display); font-size: 1.25rem; font-weight: 600; margin: 16px 0 12px; padding: 8px 12px; border-left: 4px solid #5b8fd6; background: #f3f7fd; border-radius: 0 var(--r-sm) var(--r-sm) 0; }
 .ek-tuksumi { font-family: var(--ff-display); font-size: 1.2rem; line-height: 2.4; }
 .ek-tuksumi .lauks { display: inline-block; width: 9em; min-height: 40px; padding: 4px 10px; margin: 0 4px; font-family: var(--ff-body); font-size: 1rem; vertical-align: baseline; }
 .ek-rinda-izvele { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 8px; }
@@ -7140,6 +7141,8 @@ html.ziemassvetki .empa-cepure { display: inline; }
 .ek-vajs { opacity: .5; }
 .ek-viz { max-width: 68ch; }
 .ek-kartite { width: 96px; height: auto; flex: none; border-radius: var(--r-sm); }
+.ek-piemeri .ek-kartite-teksts { display: grid; place-items: center; height: 61px; margin: 0; background: var(--c-sunk); color: var(--c-ink); font-family: var(--ff-display); font-size: 1.6rem; line-height: 1; text-align: center; }
+.ek-pari-izruna { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-family: var(--ff-display); font-size: 1.1rem; }
 .ek-atskanot { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
 .ek-burtu-pogas { display: flex; gap: 6px; margin-top: 8px; }
 .ek-burtu-pogas button { min-width: 44px; height: 44px; border: 1.5px solid var(--c-line); border-radius: var(--r-sm); background: var(--c-surface); color: var(--c-ink); font: 600 1.1rem var(--ff-body); cursor: pointer; }
@@ -7156,7 +7159,7 @@ html.ziemassvetki .empa-cepure { display: inline; }
 .ek-saloks { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); padding: 0 var(--sp-5); margin: 0 0 var(--sp-5); max-width: 72ch; }
 .ek-saloks > summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
 .ek-saloks[open] { padding-bottom: var(--sp-4); }
-@media (max-width: 640px) { .ek-kartite { width: 60px; } .ek-piemeri b { flex: none; max-width: 45%; } }
+@media (max-width: 640px) { .ek-kartite { width: 60px; } .ek-piemeri .ek-kartite-teksts { height: 40px; font-size: 1.2rem; } .ek-piemeri b { flex: none; max-width: 45%; } }
 .ek-resursi { display: grid; gap: var(--sp-5); }
 .ek-resursi ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
 .ek-resursi li a { font-weight: 700; color: var(--c-accent-strong); }
