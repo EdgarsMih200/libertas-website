@@ -189,3 +189,17 @@ Fixed-date groups (not in `CIKLS`) go in `grafiks.js` `FIKSETAS_GRUPAS` (`{sakum
 - `assets/scene/ainava.svg` duplicates the home `.ainavas-defs`: change both when the scene changes.
 
 `google-business/` — Google Business Profile images (logo, cover, posts) + build sources in `avoti/`; not published (`.assetsignore`).
+
+## Marketing Plan Automation (`Libertas-marketing`)
+Location (outside this repo, not published): `C:\Users\Admin\Desktop\Libertas sociālie tīkli\Libertas-marketing\Libertas-marketing.html`.
+The HTML is generated: edit posts in `avoti/ieraksti/YYYY-MM.js` (fields explained in `avoti/LASI-MANI.md`), then run
+`node avoti/build.js && sh avoti/render.sh` from that folder (renders only new/changed images). Never change or reuse a post `id`, never
+delete published posts (the archive ticks live in the browser's localStorage by `id`). A `Draft / Review` item = `statuss: 'parskatit'` + `piezime`. First plan: 02.01.–31.03.2027, 54 posts.
+Older reference plans, do not modify: `…\Libertas sociālie tīkli\plāns.html` and `…\info-plans\info-plans.html`.
+
+- **Single target file:** Whenever the user asks to generate or update a marketing plan or add posts, write exclusively to `Libertas-marketing` (never modify the older master or additional HTML reference plans).
+- **Relevance check for new website content:** Whenever the user adds new content to the website (pages, blog posts, course updates, resources), evaluate whether it is worth promoting before adding it to `Libertas-marketing`.
+  - **Add a post if:** It introduces a new online or group course, launches a major feature/tool, publishes an evergreen or high-value blog guide, announces a policy/pricing/schedule change, or offers a clear takeaway for students/readers.
+  - **Skip or bundle if:** It is a minor typo fix, CSS/layout tweak, internal housekeeping, or tiny metadata edit—unless multiple small updates can be grouped into a single "What's new on the site" roundup post.
+- **Scheduling & drafting:** If relevant, pick an appropriate future publication date (avoiding collisions with existing scheduled posts and respecting the active planning window), draft tailored Facebook and Instagram copy (keeping the 2027 priority on online courses while still supporting group courses), and append it to `Libertas-marketing`.
+- **Flagging edge cases:** If relevance is borderline (e.g., an outdated page refresh or niche announcement), add it as a `Draft / Review` item or note why it was bundled instead of forcing a standalone post.
