@@ -192,9 +192,10 @@ Fixed-date groups (not in `CIKLS`) go in `grafiks.js` `FIKSETAS_GRUPAS` (`{sakum
 
 ## Marketing Plan Automation (`Libertas-marketing`)
 Location (outside this repo, not published): `C:\Users\Admin\Desktop\Libertas sociālie tīkli\Libertas-marketing\Libertas-marketing.html`.
-The HTML is generated: edit posts in `avoti/ieraksti/YYYY-MM.js` (fields explained in `avoti/LASI-MANI.md`), then run
+The HTML is generated: edit posts in `avoti/ieraksti/YYYY-MM.js` and `YYYY-MM-papildu.js` (fields explained in `avoti/LASI-MANI.md`), then run
 `node avoti/build.js && sh avoti/render.sh` from that folder (renders only new/changed images). Never change or reuse a post `id`, never
-delete published posts (the archive ticks live in the browser's localStorage by `id`). A `Draft / Review` item = `statuss: 'parskatit'` + `piezime`. First plan: 02.01.–31.03.2027, 54 posts.
+delete published posts (the archive ticks live in the browser's localStorage by `id`). A `Draft / Review` item = `statuss: 'parskatit'` + `piezime`. First plan: 02.01.–31.03.2027, 141 posts
+(owner's limit: up to 3 posts a day, at least 2.5 h apart; `build.js` checks this). 26 image templates: `bildes-dzinejs.js` (10) + `jaunie-dizaini.js` (16, owner approved 12 of them 2026-12-20), drawings in `zimejumi.js`.
 Older reference plans, do not modify: `…\Libertas sociālie tīkli\plāns.html` and `…\info-plans\info-plans.html`.
 
 - **Single target file:** Whenever the user asks to generate or update a marketing plan or add posts, write exclusively to `Libertas-marketing` (never modify the older master or additional HTML reference plans).
