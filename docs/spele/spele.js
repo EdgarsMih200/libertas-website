@@ -353,13 +353,17 @@
         clearTimeout(kartesT);
         if (skana) kartesT = setTimeout(function () { runa(v); }, pauze || 0);
     }
-    // Vārda burbulis virs lietas: izmēri (CSS px) un vieta katrā kadrā
-    var burb = { w: 0, h: 0, aug: 0 };
-    function merit() { var k = $('sp-karte'); burb.w = k.offsetWidth; burb.h = k.offsetHeight; burb.aug = document.querySelector('.sp-vidus').getBoundingClientRect().bottom + 8; }
+    // Vārda burbulis virs lietas (ja augšā nav vietas, zem tās): izmēri (CSS px) un vieta katrā kadrā
+    var burb = { w: 0, h: 0, vid: null };
+    function merit() { var k = $('sp-karte'); burb.w = k.offsetWidth; burb.h = k.offsetHeight; burb.vid = document.querySelector('.sp-vidus').getBoundingClientRect(); }
     function novietot() {
         if (!atvertais) return;
-        var l = atvertais, x = (l.x - Math.round(kam.x)) * M, y = (l.y - l.uz - l.h - Math.round(kam.y)) * M - 14 - burb.h, k = $('sp-karte').style;
+        var l = atvertais, x = (l.x - Math.round(kam.x)) * M, aug = l.y - l.uz - l.h, k = $('sp-karte').style;
         var kr = Math.max(8, Math.min(innerWidth - burb.w - 8, x - burb.w / 2));
+        var brivs0 = kr < burb.vid.right + 8 && kr + burb.w > burb.vid.left - 8 ? burb.vid.bottom + 8 : 64; // zem uzdevuma vai zem stūra pogām
+        var zem = (aug - kam.my) * M - 14 - burb.h < brivs0; // pēc kameras galamērķa, lai burbulis nelēkā
+        var y = zem ? (l.y - l.uz - Math.round(kam.y)) * M + 14 : (aug - Math.round(kam.y)) * M - 14 - burb.h;
+        $('sp-karte').classList.toggle('sp-zem', zem);
         k.left = Math.round(kr) + 'px'; k.top = Math.round(Math.max(8, y)) + 'px';
         k.setProperty('--aste', Math.round(Math.max(18, Math.min(burb.w - 18, x - kr))) + 'px');
     }
@@ -548,8 +552,7 @@
         var x = Math.max(0, Math.min(PW - K.width, fx - K.width / 2)), y = Math.max(0, Math.min(PH + lejup - K.height, fy - K.height / 2));
         if (K.width > PW) x = (PW - K.width) / 2;
         if (K.height > PH) y = (PH - K.height + lejup) / 2;
-        // burbulim vajag vietu virs lietas: skats paslīd uz leju
-        if (atvertais) y = Math.min(y, atvertais.y - atvertais.uz - atvertais.h - (burb.aug + burb.h + 14) / M);
+        kam.my = y;
         var k = kam.ok && !mierigi ? 1 - Math.exp(-dt * 6) : 1;
         kam.x += (x - kam.x) * k; kam.y += (y - kam.y) * k; kam.ok = true;
     }
@@ -661,7 +664,6 @@
     function zimet() {
         var kx = Math.round(kam.x), ky = Math.round(kam.y);
         g.fillStyle = SK[sk].tumss; g.fillRect(0, 0, K.width, K.height);
-        if (sk === 'pasaule' && ky < 0) { g.fillStyle = '#93BF5F'; g.fillRect(0, 0, K.width, -ky); }
         g.drawImage(fons, -kx, -ky);
         // viļņi
         for (var i = 0; sk === 'pasaule' && i < 70; i++) {

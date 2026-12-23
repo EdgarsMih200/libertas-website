@@ -22,6 +22,7 @@ body.spele-lapa { display: block; min-height: 0; height: 100dvh; overflow: hidde
 .sp-karte { position: fixed; left: 0; top: 0; width: max-content; max-width: calc(100vw - 16px); display: flex; align-items: center; gap: 10px; padding: 8px 36px 8px 14px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-sm); box-shadow: var(--shadow-2); }
 .sp-karte[hidden] { display: none; }
 .sp-karte::after { content: ""; position: absolute; left: var(--aste, 50%); bottom: -7px; width: 12px; height: 12px; margin-left: -6px; rotate: 45deg; background: var(--c-surface); border: solid var(--c-line); border-width: 0 1px 1px 0; }
+.sp-karte.sp-zem::after { bottom: auto; top: -7px; border-width: 1px 0 0 1px; }
 .sp-es { margin: 0; font: 600 1.375rem/1.15 var(--ff-display); color: var(--c-ink); white-space: nowrap; }
 .sp-es i { font-style: normal; color: var(--c-accent); }
 .sp-karte .sp-lv { margin: 0; font-size: 1rem; line-height: 1.3; }
