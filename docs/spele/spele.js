@@ -346,12 +346,22 @@
     function raditKarti(l, pauze) {
         var v = l.v;
         atvertais = l;
-        karteBilde(l.b[0], $('sp-karte-bilde'), 96);
         $('sp-es').innerHTML = '<i>' + v.art + '</i> ' + v.es;
         $('sp-lv').textContent = v.lv;
         $('sp-karte').hidden = false;
+        merit();
         clearTimeout(kartesT);
         if (skana) kartesT = setTimeout(function () { runa(v); }, pauze || 0);
+    }
+    // Vārda burbulis virs lietas: izmēri (CSS px) un vieta katrā kadrā
+    var burb = { w: 0, h: 0, aug: 0 };
+    function merit() { var k = $('sp-karte'); burb.w = k.offsetWidth; burb.h = k.offsetHeight; burb.aug = document.querySelector('.sp-vidus').getBoundingClientRect().bottom + 8; }
+    function novietot() {
+        if (!atvertais) return;
+        var l = atvertais, x = (l.x - Math.round(kam.x)) * M, y = (l.y - l.uz - l.h - Math.round(kam.y)) * M - 14 - burb.h, k = $('sp-karte').style;
+        var kr = Math.max(8, Math.min(innerWidth - burb.w - 8, x - burb.w / 2));
+        k.left = Math.round(kr) + 'px'; k.top = Math.round(Math.max(8, y)) + 'px';
+        k.setProperty('--aste', Math.round(Math.max(18, Math.min(burb.w - 18, x - kr))) + 'px');
     }
     function aizvertKartiKlusi() { atvertais = null; $('sp-karte').hidden = true; clearTimeout(kartesT); }
     function aizvertKarti() {
@@ -530,14 +540,16 @@
         K.style.width = K.width * M + 'px'; K.style.height = K.height * M + 'px';
         kam.ok = false;
     }
-    addEventListener('resize', izmers); izmers();
+    addEventListener('resize', function () { izmers(); if (atvertais) merit(); }); izmers();
     function kamera(dt) {
         var fx = es.x, fy = es.y - 12, l = es.sken || atvertais, lejup = 0;
         if (l) { fx = (es.x + l.x) / 2; fy = (es.y + l.y - l.uz - l.h / 2) / 2; }
-        if (atvertais || saruna) { lejup = ((saruna ? R : $('sp-karte')).offsetHeight + 32) / M; fy += lejup / 2; }
+        if (saruna) { lejup = (R.offsetHeight + 32) / M; fy += lejup / 2; }
         var x = Math.max(0, Math.min(PW - K.width, fx - K.width / 2)), y = Math.max(0, Math.min(PH + lejup - K.height, fy - K.height / 2));
         if (K.width > PW) x = (PW - K.width) / 2;
         if (K.height > PH) y = (PH - K.height + lejup) / 2;
+        // burbulim vajag vietu virs lietas: skats paslīd uz leju
+        if (atvertais) y = Math.min(y, atvertais.y - atvertais.uz - atvertais.h - (burb.aug + burb.h + 14) / M);
         var k = kam.ok && !mierigi ? 1 - Math.exp(-dt * 6) : 1;
         kam.x += (x - kam.x) * k; kam.y += (y - kam.y) * k; kam.ok = true;
     }
@@ -649,6 +661,7 @@
     function zimet() {
         var kx = Math.round(kam.x), ky = Math.round(kam.y);
         g.fillStyle = SK[sk].tumss; g.fillRect(0, 0, K.width, K.height);
+        if (sk === 'pasaule' && ky < 0) { g.fillStyle = '#93BF5F'; g.fillRect(0, 0, K.width, -ky); }
         g.drawImage(fons, -kx, -ky);
         // viļņi
         for (var i = 0; sk === 'pasaule' && i < 70; i++) {
@@ -788,7 +801,7 @@
     if (solisNr) $('sp-sakt').textContent = 'Turpināt ceļu';
     $('sp-sakums').showModal();
 
-    window.SPELE.test = { es: es, uzLietu: uzLietu, solis: solis, zimet: zimet, attalums: attalums, SNIEDZ: SNIEDZ, celsUz: celsUz, merkaLieta: merkaLieta, talak: talak,
+    window.SPELE.test = { es: es, kam: kam, novietot: novietot, uzLietu: uzLietu, solis: solis, zimet: zimet, attalums: attalums, SNIEDZ: SNIEDZ, celsUz: celsUz, merkaLieta: merkaLieta, talak: talak,
         stavoklis: function () { return { solis: solisNr, sk: sk, atrasti: atrasti.length, saruna: saruna && saruna.q, karte: !!atvertais, pareja: !!pareja, lietas: meklejamas }; } };
 
     var pirms = 0;
@@ -796,7 +809,7 @@
         // lēnā ierīcē: vairāki mazi soļi uz kadru, lai viņš ietu tikpat ātri
         var dt = Math.min(.6, (t - pirms) / 1000 || 0); pirms = t;
         for (; dt > .05; dt -= .05) solis(.05);
-        solis(dt); zimet();
+        solis(dt); zimet(); novietot();
         requestAnimationFrame(cikls);
     });
 })();
