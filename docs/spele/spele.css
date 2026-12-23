@@ -53,9 +53,31 @@ button.sp-vards:hover { background: var(--c-accent-soft); }
 .sp-vards small { font-size: var(--fs-sm); color: var(--c-muted); }
 .sp-saite { margin-top: 20px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: var(--c-muted); text-decoration: underline; cursor: pointer; }
 
+.sp-vidus { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none !important; }
+.sp-uzd { margin: 0; padding: 6px 14px; max-width: min(420px, 100vw - 24px); text-align: center; line-height: 1.3; font-size: var(--fs-sm); font-weight: 600; color: var(--c-ink); background: #FBE9C4; border: 1px solid #E3C27E; border-radius: var(--r-sm); box-shadow: var(--shadow-1); }
+.sp-uzd[hidden] { display: none; }
+
+.sp-runa { position: fixed; left: 50%; bottom: 24px; width: min(640px, 100vw - 24px); translate: -50% 0; display: flex; align-items: flex-start; gap: 16px; padding: 16px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); box-shadow: var(--shadow-3); }
+.sp-runa[hidden], .sp-runa [hidden] { display: none; }
+.sp-runa canvas { flex: none; width: 96px; height: 96px; image-rendering: pixelated; background: var(--c-sage); border-radius: var(--r-sm); }
+.sp-runa-saturs { flex: 1; min-width: 0; }
+.sp-runa-vards { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--c-brand); }
+.sp-runa-es { margin: 0; font: 600 1.375rem/1.3 var(--ff-display); text-wrap: pretty; }
+.sp-stastitajs .sp-lv { margin: 0; color: var(--c-ink); }
+.sp-atbildes { display: grid; gap: 8px; }
+.sp-atbildes:not(:empty) { margin-top: 12px; }
+.sp-atbilde { min-height: 44px; padding: 8px 14px; text-align: left; font: 600 1.0625rem/1.3 var(--ff-body); color: var(--c-ink); background: var(--c-bg); border: 1px solid var(--c-line-strong); border-radius: var(--r-sm); cursor: pointer; }
+.sp-atbilde:hover { background: var(--c-accent-soft); }
+.sp-atbilde:disabled { opacity: .5; text-decoration: line-through; cursor: default; }
+.sp-talak { display: block; margin: 12px 0 0 auto; min-height: 44px; padding: 8px 22px; font: 600 1rem var(--ff-body); color: #fff; background: var(--c-accent); border: 0; border-radius: var(--r-pill); cursor: pointer; }
+.sp-talak:hover { background: var(--c-accent-strong); }
+
 @media (max-width: 560px) {
     .sp-josla { padding: 8px; grid-template-columns: auto 1fr; }
-    .sp-zona { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
+    .sp-vidus { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
+    .sp-runa { bottom: 12px; padding: 12px; gap: 10px; }
+    .sp-runa canvas { width: 56px; height: 56px; }
+    .sp-runa .sp-klausities { width: 44px; height: 44px; }
     .sp-karte { bottom: 12px; gap: 12px; padding: 12px 44px 12px 12px; }
     .sp-karte canvas { width: 72px; height: 72px; }
     .sp-logs { padding: 20px; }

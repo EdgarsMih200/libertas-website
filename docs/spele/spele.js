@@ -1,18 +1,23 @@
-/* Empanadillo pasaule: staigā, noskenē pelēkās lietas, uzzini vārdu spāniski (audio + tulkojums), lieta atgūst krāsu.
+/* Empanadillo un pazudušās krāsas: stāsts + vārdu skenēšana. Staigā, runā ar varoņiem, noskenē pelēkās lietas,
+   uzzini vārdu spāniski (audio + tulkojums), lieta atgūst krāsu.
+   Skatuves: pasaule (ārā), casa, panaderia (telpas). Stāsta kārtība: SOLI. Sarunas: stasts.js.
    Viss tiek zīmēts mazā audeklā (1 pikselis = 1 pasaules pikselis) un palielināts veselu skaitli reižu.
-   Progress: localStorage "speleVardi". */
+   Progress: localStorage "speleStasts" { vardi, solis, karogi }. */
 (function () {
     'use strict';
     var $ = function (id) { return document.getElementById(id); };
     var T = 16, KOL = 56, RIN = 36, PW = T * KOL, PH = T * RIN;
     var V = window.SPELE.vardi, ZONAS = window.SPELE.zonas, ZIM = window.ZIMEJUMI, EMPA = window.EMPANADILLO;
     var mierigi = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var atrasti = [], skana = true;
+    var ST = window.SPELE.sarunas, VARONI = window.SPELE.varoni;
+    var atrasti = [], skana = true, solisNr = 0, karogi = {};
     try {
-        atrasti = JSON.parse(localStorage.getItem('speleVardi') || '[]').filter(function (id) { return V.some(function (v) { return v.id === id; }); });
+        var sagl = JSON.parse(localStorage.getItem('speleStasts') || '{}');
+        atrasti = (sagl.vardi || []).filter(function (id) { return V.some(function (v) { return v.id === id; }); });
+        solisNr = Math.max(0, Math.min(17, sagl.solis | 0)); karogi = sagl.karogi || {};
         skana = localStorage.getItem('speleSkana') !== '0';
-    } catch (e) { atrasti = []; }
-    function glabat() { try { localStorage.setItem('speleVardi', JSON.stringify(atrasti)); localStorage.setItem('speleSkana', skana ? '1' : '0'); } catch (e) {} }
+    } catch (e) { atrasti = []; solisNr = 0; karogi = {}; }
+    function glabat() { try { localStorage.setItem('speleStasts', JSON.stringify({ vardi: atrasti, solis: solisNr, karogi: karogi })); localStorage.setItem('speleSkana', skana ? '1' : '0'); } catch (e) {} }
     function audekls(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
     // ================= Zeme =================
@@ -90,66 +95,68 @@
         return c;
     }
 
+    // Telpa: siena (4 flīzes augsta) + dēļu grīda
+    var SIENA = 64;
+    function telpa(siena, svitra, gr1, gr2) {
+        var c = audekls(PW, PH), g = c.getContext('2d'), x, y;
+        g.fillStyle = siena; g.fillRect(0, 0, PW, SIENA);
+        g.fillStyle = svitra; for (x = 4; x < PW; x += 12) g.fillRect(x, 0, 4, SIENA);
+        g.fillStyle = '#A8652A'; g.fillRect(0, SIENA - 6, PW, 6); g.fillStyle = '#D9A86C'; g.fillRect(0, SIENA - 6, PW, 2); g.fillStyle = '#4A2810'; g.fillRect(0, SIENA - 1, PW, 1);
+        for (y = SIENA; y < PH; y += 8) {
+            for (x = -32; x < PW; x += 32) {
+                var nx = x + (y / 8 % 3) * 11;
+                g.fillStyle = hash(x, y) > .5 ? gr1 : gr2; g.fillRect(nx, y, 32, 8);
+                g.fillStyle = 'rgba(74,40,16,.28)'; g.fillRect(nx, y, 1, 8);
+            }
+            g.fillStyle = 'rgba(74,40,16,.28)'; g.fillRect(0, y + 7, PW, 1);
+        }
+        g.fillStyle = 'rgba(74,40,16,.18)'; g.fillRect(0, SIENA, PW, 3);
+        g.fillStyle = '#4A2810'; g.fillRect(0, 0, 3, PH); g.fillRect(PW - 3, 0, 3, PH); g.fillRect(0, PH - 4, PW, 4);
+        return c;
+    }
+    function paklajs(g, cx, cy, rx, ry, a, b) {
+        for (var y = -ry; y <= ry; y++) { var w = Math.round(rx * Math.sqrt(1 - y * y / (ry * ry + 1))); g.fillStyle = a; g.fillRect(cx - w, cy + y, w * 2, 1); if (Math.abs(y) < ry - 3) { w -= 5; g.fillStyle = b; g.fillRect(cx - w, cy + y, w * 2, 1); } if (Math.abs(y) < ry - 6) { w -= 4; g.fillStyle = a; g.fillRect(cx - w, cy + y, w * 2, 1); } }
+    }
+
     // ================= Priekšmeti =================
-    var lietas = [], aizn = new Uint8Array(KOL * RIN);
+    var lietas = [], aizn = new Uint8Array(KOL * RIN), lamas = [], meklejamas = [], SK = {}, sk = '';
     function aizliegt(x, y, p) {
         for (var j = 0; j < RIN; j++) for (var i = 0; i < KOL; i++) {
             var cx = i * T + 8, cy = j * T + 8;
             if (Math.abs(cx - x) < p[0] / 2 + 6 && cy > y - p[1] - 7 && cy < y + 5) aizn[j * KOL + i] = 1;
         }
     }
-    function vide(z, x, y, p, k) { lietas.push({ b: [ZIM.audekls(ZIM.zimet[z](k || 0))], x: x, y: y }); if (p) aizliegt(x, y, p); }
-
-    vide('maja2', 336, 136, [72, 30]); vide('maja3', 560, 136, [72, 30]); vide('maja4', 680, 132, [72, 30]); vide('maja2', 800, 136, [72, 30]);
-    [[648, 200], [724, 200], [800, 200], [684, 312], [772, 312]].forEach(function (s, i) { vide('stends', s[0], s[1], [54, 18], i); });
-    [[24, 90], [60, 70], [104, 84], [150, 66], [196, 86], [240, 72], [280, 90], [20, 150], [26, 220], [18, 352], [60, 366], [300, 370], [862, 90], [874, 200], [868, 300], [860, 372],
-        [500, 78], [390, 76], [620, 74], [742, 72], [300, 196], [560, 370], [530, 352]].forEach(function (k, i) { vide(i % 3 ? 'koks2' : 'arbol', k[0], k[1], [14, 10]); });
-    [[290, 134], [390, 138], [508, 138], [614, 138], [742, 138], [140, 372], [210, 360], [600, 200], [588, 316], [340, 336], [848, 256], [30, 270], [700, 376], [790, 372]].forEach(function (k) { vide('krums', k[0], k[1], [22, 8]); });
-    [[56, 206], [90, 206], [124, 206], [158, 206], [56, 134], [90, 134], [124, 134]].forEach(function (k) { vide('zogs', k[0], k[1], [34, 5]); });
-    [[372, 176], [524, 176], [374, 306], [610, 296], [846, 312], [604, 446]].forEach(function (k) { vide('laterna', k[0], k[1], [6, 6]); });
-    [[412, 146], [484, 146], [580, 260], [332, 262]].forEach(function (k) { vide('pods', k[0], k[1], [12, 8]); });
-    [[44, 326], [58, 340], [104, 338], [116, 324], [100, 350]].forEach(function (k) { vide('saulespuke', k[0], k[1]); });
-    vide('palmera', 40, 440, [10, 8]); vide('palmera', 436, 478, [10, 8]); vide('palmera', 800, 444, [10, 8]); vide('palmera', 860, 470, [10, 8]);
-    lietas.push({ b: [ZIM.audekls(ZIM.zimet.dvielis())], x: 300, y: 470, plakans: true });
-    lietas.push({ b: [ZIM.audekls(ZIM.zimet.dvielis())], x: 740, y: 470, plakans: true });
-
-    V.forEach(function (v) {
-        var kadri = [0, 1, 2].map(function (k) { return ZIM.zimet[v.id](k); });
-        var l = { v: v, x: v.x, y: v.y, uz: v.uz || 0, b: kadri.map(function (k) { return ZIM.audekls(k); }), pel: ZIM.audekls(kadri[0], true), sk: -1 };
-        l.w = l.pel.width; l.h = l.pel.height; l.liela = l.w * l.h;
-        l.z = v.uz && v.zona === 'mercado' ? .5 : 0; // virs letes
-        lietas.push(l); v.lieta = l;
-        if (v.p) aizliegt(v.x, v.y, v.p);
-    });
-    var meklejamas = V.map(function (v) { return v.lieta; });
-    var lamas = lietas.filter(function (l) { return l.plakans; });
-    lietas = lietas.filter(function (l) { return !l.plakans; });
-    for (var j = 0; j < RIN; j++) for (var i = 0; i < KOL; i++) {
-        var cx = i * T + 8, cy = j * T + 8;
-        if (cy > krasts(cx) - 2 && !uzLaipas(cx, cy) || cy < 104 || cx < 16 || cx > PW - 16) aizn[j * KOL + i] = 1;
+    function vide(z, x, y, p, k) { var l = { b: [ZIM.audekls(ZIM.zimet[z](k || 0))], x: x, y: y }; lietas.push(l); if (p) aizliegt(x, y, p); return l; }
+    function izmerit(l) { l.w = l.b[0].width; l.h = l.b[0].height; l.liela = l.w * l.h; l.uz = l.uz || 0; l.z = l.z || 0; return l; }
+    // lieta, kurai var uzklikšķināt, bet kas nav vārds: durvis, kaste, varoņi
+    function darbiba(o) { izmerit(o); lietas.push(o); return o; }
+    function varonis(id, x, y, o) {
+        var c = audekls(38, 40), g = c.getContext('2d');
+        rindas(g, ['OFFFFFO', '.OOOOO.'], 8, 25 - NY); rindas(g, ['OFFFFFO', '.OOOOO.'], 16, 25 - NY);
+        rindas(g, ROKA, 28, 19 - NY);
+        KAILS.forEach(function (r) { if (/roka|soma|siksna|acis/.test(r.k) || r.y >= 17) return; g.fillStyle = r.c; g.fillRect(3 + r.x, 18 + r.y, r.w, 1); });
+        var c2 = audekls(38, 40), g2 = c2.getContext('2d');
+        g2.drawImage(c, 0, 0);
+        rindas(g, ACIS.leja, 8, 15 - NY + 10); rindas(g2, ACIS.ciet, 8, 15 - NY + 10);
+        var p = ZIM.audekls(ZIM.zimet['aks_' + id]()); g.drawImage(p, 0, 0); g2.drawImage(p, 0, 0);
+        var l = { b: [c, c2], x: x, y: y, varonis: id, p: [26, 8], darbs: function () { runatAr(id); } };
+        for (var k in o || {}) l[k] = o[k];
+        return darbiba(l);
     }
-    function brivs(x, y) { var i = Math.floor(x / T), j = Math.floor(y / T); return i >= 0 && j >= 0 && i < KOL && j < RIN && !aizn[j * KOL + i]; }
-    function kaste(x, y) { return brivs(x - 5, y - 3) && brivs(x + 5, y - 3) && brivs(x - 5, y + 2) && brivs(x + 5, y + 2); }
-    // attālums no pēdām līdz lietas pamatnei
-    function attalums(l, x, y) {
-        var p = l.v.p || (l.v.zona === 'mercado' ? [30, 18] : [16, 6]);
-        return Math.hypot(Math.max(0, Math.abs(x - l.x) - p[0] / 2), Math.max(0, y - l.y, l.y - p[1] - y));
-    }
-    var SNIEDZ = 34;
 
-    // ================= Empanadillo =================
+    // ================= Empanadillo (zīmējums) =================
     var hat = EMPA.cepure === 'santa' && !document.documentElement.classList.contains('ziemassvetki') ? null : EMPA.cepure;
     var NX = 3, NY = 10; // sprite (0,0) audeklā
-    function slani(poza) {
+    function slani(poza, kails) {
         var div = document.createElement('div'), r = [];
-        div.innerHTML = EMPA.svg(poza, { mazais: true, hat: hat, shadow: false });
+        div.innerHTML = EMPA.svg(poza, { mazais: true, hat: kails ? null : hat, shadow: false });
         [].forEach.call(div.querySelector('.empa-figura').children, function (el) {
             var m = el.tagName === 'g' ? [].slice.call(el.children) : [el];
             m.forEach(function (q) { r.push({ k: el.tagName === 'g' ? el.getAttribute('class') : '', x: +q.getAttribute('x'), y: +q.getAttribute('y'), w: +q.getAttribute('width'), c: q.getAttribute('fill') }); });
         });
         return r;
     }
-    var PRIEKSA = slani('vicina'), MUGURA = slani('mugura');
+    var PRIEKSA = slani('vicina'), MUGURA = slani('mugura'), KAILS = slani('vicina', true);
     function rindas(g, m, ox, oy) { m.forEach(function (r, y) { for (var x = 0; x < r.length; x++) if (r[x] !== '.') { g.fillStyle = EMPA.KRASAS[r[x]]; g.fillRect(NX + ox + x, NY + oy + y, 1, 1); } }); }
     var ACIS = {
         leja: ['.WW........WW.', 'WKKW......WKKW', 'WHKW......WHKW', 'WKKW......WKKW', '.WW........WW.'],
@@ -177,7 +184,86 @@
         return kesS[id] = c;
     }
 
-    var es = { x: 448, y: 296, virz: 'leja', solis: 0, gaj: 0, cels: null, merkis: null, sken: null };
+    // ================= Skatuves =================
+    function saglabatSkatuvi(id, fons, tumss) {
+        V.filter(function (v) { return (v.zona === 'casa' || v.zona === 'panaderia' ? v.zona : 'pasaule') === id; }).forEach(function (v) {
+            var kadri = [0, 1, 2].map(function (k) { return ZIM.zimet[v.id](k); });
+            var l = { v: v, x: v.x, y: v.y, uz: v.uz, z: v.z, p: v.p, sn: v.sn, b: kadri.map(function (k) { return ZIM.audekls(k); }), pel: ZIM.audekls(kadri[0], true), sk: -1 };
+            if (v.no) l.ja = function () { return solisNr >= v.no; };
+            lietas.push(izmerit(l)); v.lieta = l; l.skatuve = id;
+        });
+        SK[id] = { KOL: KOL, RIN: RIN, fons: fons, aizn: aizn, visas: lietas, tumss: tumss };
+        lietas.forEach(function (l) { l.skatuve = id; });
+        lietas = [];
+    }
+    function sakt(kol, rin) { KOL = kol; RIN = rin; PW = T * KOL; PH = T * RIN; aizn = new Uint8Array(KOL * RIN); lietas = []; }
+    // redzamās lietas un šķēršļi atkarīgi no stāsta soļa
+    function atjaunotSkatuvi() {
+        var s = SK[sk]; KOL = s.KOL; RIN = s.RIN; PW = T * KOL; PH = T * RIN; fons = s.fons;
+        aizn = s.aizn.slice();
+        var r = s.visas.filter(function (l) { return !l.ja || l.ja(); });
+        r.forEach(function (l) { if (l.p) aizliegt(l.x, l.y, l.p); });
+        lamas = r.filter(function (l) { return l.plakans; }); lietas = r.filter(function (l) { return !l.plakans; });
+        meklejamas = lietas.filter(function (l) { return l.v || l.darbs; });
+    }
+    function uzSkatuvi(id, x, y, virz) {
+        sk = id; atjaunotSkatuvi();
+        es.x = x; es.y = y; es.virz = virz || 'leja'; es.cels = null; es.merkis = null; punkts = null; prieks = null; kam.ok = false; zona(true);
+    }
+    var pareja = null; // satumst, nomaina skatuvi, izgaismojas
+    function iet(id, x, y, virz, pec) { es.cels = null; es.merkis = null; pareja = { t: 0, d: function () { uzSkatuvi(id, x, y, virz); if (pec) pec(); } }; }
+    function uzPasauli(no) { iet('pasaule', no === 'casa' ? 448 : 560, 152, 'leja', stasts); }
+
+    // --- ārā ---
+    vide('maja2', 336, 136, [72, 30]); vide('maja4', 680, 132, [72, 30]); vide('maja2', 800, 136, [72, 30]);
+    darbiba({ b: [ZIM.audekls(ZIM.zimet.panaderia())], x: 560, y: 136, p: [72, 30], darbs: function () { iet('panaderia', 88, 104, 'leja', stasts); } }).id = 'uz-panaderia';
+    [[648, 200], [724, 200], [800, 200], [684, 312], [756, 312], [828, 312]].forEach(function (s, i) { vide('stends', s[0], s[1], [54, 18], i); });
+    [[24, 90], [60, 70], [104, 84], [150, 66], [196, 86], [240, 72], [280, 90], [20, 150], [26, 220], [18, 352], [60, 366], [300, 370], [862, 90], [874, 200], [872, 280], [864, 372],
+        [500, 78], [390, 76], [620, 74], [742, 72], [300, 196], [560, 370], [530, 352]].forEach(function (k, i) { vide(i % 3 ? 'koks2' : 'arbol', k[0], k[1], [14, 10]); });
+    [[290, 134], [390, 138], [508, 138], [614, 138], [742, 138], [212, 366], [600, 200], [588, 316], [340, 336], [848, 236], [30, 270], [700, 376], [790, 372]].forEach(function (k) { vide('krums', k[0], k[1], [22, 8]); });
+    [[56, 206], [90, 206], [124, 206], [158, 206], [56, 134], [90, 134], [124, 134]].forEach(function (k) { vide('zogs', k[0], k[1], [34, 5]); });
+    [[372, 176], [338, 312], [610, 296], [604, 446]].forEach(function (k) { vide('laterna', k[0], k[1], [6, 6]); });
+    [[412, 146], [484, 146], [580, 260], [332, 262]].forEach(function (k) { vide('pods', k[0], k[1], [12, 8]); });
+    [[44, 326], [58, 340], [104, 338], [116, 324], [100, 350]].forEach(function (k) { vide('saulespuke', k[0], k[1]); });
+    vide('palmera', 40, 440, [10, 8]); vide('palmera', 428, 478, [10, 8]); vide('palmera', 800, 444, [10, 8]); vide('palmera', 860, 470, [10, 8]);
+    vide('toalla', 740, 470).plakans = true;
+    var galds = vide('mesa', 464, 306); galds.p = [42, 14]; galds.ja = function () { return solisNr >= 15; };
+    varonis('rosa', 392, 248); varonis('lola', 690, 234); varonis('capitan', 658, 462);
+    varonis('abuela', 414, 304, { ja: function () { return solisNr >= 15; } });
+    for (var j = 0; j < RIN; j++) for (var i = 0; i < KOL; i++) {
+        var cx = i * T + 8, cy = j * T + 8;
+        if (cy > krasts(cx) - 2 && !uzLaipas(cx, cy) || cy < 104 || cx < 16 || cx > PW - 16) aizn[j * KOL + i] = 1;
+    }
+    saglabatSkatuvi('pasaule', zeme(), 'rgb(' + DZILE + ')');
+
+    // --- telpas ---
+    function malas() { for (var j = 0; j < RIN; j++) for (var i = 0; i < KOL; i++) if (j < 4 || i < 1 || i >= KOL - 1 || j >= RIN - 1) aizn[j * KOL + i] = 1; }
+    sakt(18, 13); malas();
+    var tel = telpa('#F3D9B4', '#EBCB9E', '#CF9458', '#C4874B'); paklajs(tel.getContext('2d'), 136, 166, 56, 24, '#A8402C', '#F2C46A');
+    ['0', '1'].forEach(function (v) {
+        darbiba({ b: [ZIM.audekls(ZIM.zimet.caja(+v))], x: 226, y: 146, p: [24, 10], id: 'kaste', ja: function () { return (solisNr > 0) === (v === '1'); },
+            darbs: function () { if (solisNr) raditDomu('Kaste ir tukša. Skeneris jau ir pie tevis.'); else sarunat(ST.kaste, function () { uzSoli(1); }); } });
+    });
+    saglabatSkatuvi('casa', tel, '#2A1A10');
+    sakt(18, 13); malas();
+    tel = telpa('#CFE3D4', '#C0D8C7', '#E3BC86', '#D9AF76');
+    vide('lete', 190, 130, [178, 40]); aizliegt(190, 100, [178, 30]);
+    darbiba({ b: [ZIM.audekls(ZIM.zimet.puerta())], x: 80, y: 65, id: 'iziet', darbs: function () { uzPasauli('panaderia'); } });
+    varonis('paco', 204, 92, { r: 66, p: null, sn: [120, 8] });
+    vide('planta', 268, 186, [14, 8]);
+    saglabatSkatuvi('panaderia', tel, '#2A1A10');
+
+    function brivs(x, y) { var i = Math.floor(x / T), j = Math.floor(y / T); return i >= 0 && j >= 0 && i < KOL && j < RIN && !aizn[j * KOL + i]; }
+    function kaste(x, y) { return brivs(x - 5, y - 3) && brivs(x + 5, y - 3) && brivs(x - 5, y + 2) && brivs(x + 5, y + 2); }
+    // attālums no pēdām līdz lietas pamatnei
+    function attalums(l, x, y) {
+        var p = l.sn || l.p || [16, 6];
+        return Math.hypot(Math.max(0, Math.abs(x - l.x) - p[0] / 2), Math.max(0, y - l.y, l.y - p[1] - y));
+    }
+    var SNIEDZ = 34;
+    function sniedz(l) { return l.r || SNIEDZ; }
+
+    var es = { x: 136, y: 170, virz: 'leja', solis: 0, gaj: 0, cels: null, merkis: null, sken: null };
 
     // Ceļš: BFS pa flīzēm; mērķis = kāda no derīgajām flīzēm ar mazāko cenu
     function celsUz(cena) {
@@ -200,10 +286,10 @@
     }
     function uzLietu(l) {
         aizvertKarti();
-        if (es.sken) return;
+        if (es.sken || pareja) return;
         es.merkis = l;
         es.cels = celsUz(function (x, y, a) {
-            if (attalums(l, x, y) > SNIEDZ - 4) return 1e9;
+            if (attalums(l, x, y) > sniedz(l) - 4) return 1e9;
             // nestāvi priekšā vai aizmugurē lietai, ja var nostāties blakus
             var ax = Math.min(x + 15, l.x + l.w / 2) - Math.max(x - 15, l.x - l.w / 2), ay = Math.min(y, l.y - l.uz) - Math.max(y - 26, l.y - l.uz - l.h);
             return a + (ax > 0 && ay > 0 ? 5 + ax * ay / 40 : 0);
@@ -212,7 +298,7 @@
     }
     function uzVietu(x, y) {
         aizvertKarti();
-        if (es.sken) return;
+        if (es.sken || pareja) return;
         es.merkis = null;
         es.cels = celsUz(function (a, b, n) { return Math.hypot(a - x, b - y) + n * .01; });
         punkts = es.cels && es.cels.length ? { x: es.cels[es.cels.length - 1][0], y: es.cels[es.cels.length - 1][1], t: 0 } : null;
@@ -225,11 +311,19 @@
         es.cels = null; es.merkis = null; es.solis = 0;
         var dx = l.x - es.x;
         es.virz = dx < 0 ? 'kreisi' : 'labi';
-        if (irAtrasts(l)) { raditKarti(l); return; }
+        if (l.darbs) { if (Math.abs(dx) < 14) es.virz = l.y < es.y ? 'augsa' : 'leja'; l.darbs(); return; }
+        if (!solisNr) { raditDomu('Viss ir tik pelēks… Kas ir tajā kastē?'); return; }
+        if (l.v.id === 'puerta' && solisNr < 3) { raditDomu('Durvis ir aizslēgtas. Vajag atslēgu.'); return; }
+        if (irAtrasts(l)) {
+            if (l.v.id === 'puerta') uzPasauli('casa');
+            else if (l.v.id === 'casa') iet('casa', 250, 88, 'leja');
+            else raditKarti(l);
+            return;
+        }
         es.sken = l; l.sk = 0;
         pipet([[420, 0], [560, .28], [700, .56], [880, .84]], .1, 'square', .025);
     }
-    function irAtrasts(l) { return atrasti.indexOf(l.v.id) >= 0; }
+    function irAtrasts(l) { return !l.v || atrasti.indexOf(l.v.id) >= 0; }
     function noskenets(l) {
         es.sken = null; l.sk = -1;
         atrasti.push(l.v.id); glabat();
@@ -238,7 +332,7 @@
             dalinas.push({ x: l.x, y: l.y - l.uz - l.h / 2, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 20, t: .7 + hash(n, 8) * .3, c: ['#F2C46A', '#E8796B', '#FFFDF8', '#7FD0CC'][n % 4] });
         }
         pipet([[660, 0], [880, .09], [1320, .18]], .16, 'triangle', .07);
-        skaits(); zona(true);
+        skaits(); zona(true); uzdevums();
         raditKarti(l, 380);
     }
     function karteBilde(c, kanva, izm) {
@@ -259,22 +353,156 @@
         clearTimeout(kartesT);
         if (skana) kartesT = setTimeout(function () { runa(v); }, pauze || 0);
     }
-    var beiguT = 0;
+    function aizvertKartiKlusi() { atvertais = null; $('sp-karte').hidden = true; clearTimeout(kartesT); }
     function aizvertKarti() {
         if (!atvertais) return;
         atvertais = null; $('sp-karte').hidden = true; clearTimeout(kartesT);
-        if (atrasti.length === V.length && !beigas.redz) { beigas.redz = true; clearTimeout(beiguT); beiguT = setTimeout(function () { beigas.showModal(); }, 350); }
+        stasts();
     }
-    var beigas = $('sp-beigas'); beigas.redz = atrasti.length === V.length;
+    var beigas = $('sp-beigas');
+
+    // ================= Stāsts =================
+    function ir(id) { return atrasti.indexOf(id) >= 0; }
+    function zonaGatava(z, izn) { return V.every(function (v) { return v.zona !== z || (izn || []).indexOf(v.id) >= 0 || ir(v.id); }); }
+    function zonaSk(z, izn) { var q = V.filter(function (v) { return v.zona === z && (izn || []).indexOf(v.id) < 0; }); return q.filter(function (v) { return ir(v.id); }).length + '/' + q.length; }
+    var VELAK = ['llave', 'puerta'];
+    // uzd = uzdevuma teksts; m = mērķi (vārda id, varonis vai lietas id); gatavs = solis izpildās pats; runa = saruna, kas soli pabeidz
+    var SOLI = [
+        { uzd: 'Paskaties, kas ir kastē', m: ['kaste'] },
+        { uzd: function () { return 'Noskenē lietas mājās: ' + zonaSk('casa', VELAK); }, zona: 'casa', gatavs: function () { return zonaGatava('casa', VELAK); }, pec: 'atslega' },
+        { uzd: 'Noskenē to, kas nokrita uz grīdas', m: ['llave'], gatavs: function () { return ir('llave'); } },
+        { uzd: 'Atver durvis', m: ['puerta'], gatavs: function () { return ir('puerta') && sk === 'pasaule'; }, pec: 'ara' },
+        { uzd: 'Parunā ar Rosu pie strūklakas', m: ['rosa'], runa: 'rosa' },
+        { uzd: 'Ej uz maiznīcu un parunā ar Pako', m: ['paco'], runa: 'paco1' },
+        { uzd: function () { return 'Noskenē lietas maiznīcā: ' + zonaSk('panaderia'); }, zona: 'panaderia', gatavs: function () { return zonaGatava('panaderia'); } },
+        { uzd: 'Parunā ar Pako', m: ['paco'], runa: 'paco2' },
+        { uzd: function () { return 'Tortei vajag: ' + (ir('huevo') ? '✓ olu' : 'olu') + ', ' + (karogi.abols ? '✓ ābolu' : 'ābolu'); },
+            m: function () { return (ir('huevo') ? [] : ['huevo']).concat(karogi.abols ? [] : [ir('manzana') ? 'lola' : 'manzana']); }, gatavs: function () { return ir('huevo') && karogi.abols; } },
+        { uzd: 'Aiznes olu un ābolu Pako', m: ['paco'], runa: 'paco3' },
+        { uzd: 'Pludmalē parunā ar kapteini Marko', m: ['capitan'], runa: 'capitan1' },
+        { uzd: 'Noskenē kuģi', m: ['barco'], gatavs: function () { return ir('barco'); } },
+        { uzd: 'Parunā ar kapteini Marko', m: ['capitan'], runa: 'capitan2' },
+        { uzd: function () { return 'Atgriez pasaulei krāsas: vēl ' + pelekas().length; }, m: pelekas, gatavs: function () { return !pelekas().length; }, pec: 'krasas' },
+        { uzd: 'Paņem torti pie Pako', m: ['paco'], runa: 'paco4' },
+        { uzd: 'Laukumā satiec vecmāmiņu', m: ['abuela'], runa: 'abuela' },
+        { uzd: 'Noskenē torti', m: ['tarta'], gatavs: function () { return ir('tarta'); }, pec: 'beigas' },
+        { uzd: '' }
+    ];
+    function pelekas() { return V.filter(function (v) { return v.id !== 'tarta' && !ir(v.id); }).map(function (v) { return v.id; }); }
+    function uzdevums() {
+        var u = SOLI[solisNr].uzd; u = typeof u === 'function' ? u() : u;
+        $('sp-uzd').textContent = u; $('sp-uzd').hidden = !u;
+    }
+    function uzSoli(n) { solisNr = n; glabat(); atjaunotSkatuvi(); uzdevums(); stasts(); }
+    // Pārbauda, vai solis izpildīts (pēc katra vārda, sarunas un skatuves maiņas)
+    function stasts() {
+        uzdevums();
+        if (saruna || es.sken || atvertais || pareja) return;
+        var s = SOLI[solisNr];
+        if (s.gatavs && s.gatavs()) {
+            pipet([[523, 0], [659, .1], [784, .2]], .16, 'triangle', .06);
+            var n = solisNr + 1;
+            if (s.pec) { solisNr = n; glabat(); atjaunotSkatuvi(); uzdevums(); sarunat(ST[s.pec], function () { if (n === 17) beigas.showModal(); stasts(); }); } else uzSoli(n);
+        }
+    }
+    function runatAr(id) {
+        var s = SOLI[solisNr];
+        if (s.runa && s.m[0] === id) { sarunat(ST[s.runa], function () { uzSoli(solisNr + 1); }); return; }
+        if (id === 'lola' && solisNr === 8 && !karogi.abols) {
+            if (!ir('manzana')) sarunat(ST.lola0); else sarunat(ST.lola, function () { karogi.abols = 1; glabat(); stasts(); });
+            return;
+        }
+        if (id === 'capitan' && solisNr === 11) { sarunat(ST.capitan1.slice(1)); return; }
+        if (id === 'paco' && solisNr === 6) { sarunat(ST.paco1.slice(2)); return; }
+        if (id === 'paco' && solisNr === 8) { sarunat(ST.paco2.slice(3)); return; }
+        sarunat(ST.sveiki[id]);
+    }
+    // Kur šobrīd jāiet: lieta šajā skatuvē (vai durvis uz pareizo skatuvi)
+    function merkaLieta() {
+        var s = SOLI[solisNr], ids = typeof s.m === 'function' ? s.m() : s.m, r = null, m = 1e9;
+        function atrast(id, kur) { return kur.filter(function (l) { return (l.v && l.v.id === id && !(id === 'casa' && s.zona)) || l.varonis === id || l.id === id; })[0]; }
+        if (!ids) {
+            if (!s.zona) return null;
+            if (sk !== s.zona) ids = [sk === 'pasaule' ? (s.zona === 'casa' ? 'casa' : 'uz-panaderia') : (sk === 'casa' ? 'puerta' : 'iziet')]; else return null;
+        }
+        ids.forEach(function (id) {
+            var l = atrast(id, meklejamas);
+            if (!l) {
+                var cita = Object.keys(SK).filter(function (q) { return atrast(id, SK[q].visas); })[0];
+                l = atrast(sk === 'casa' ? 'puerta' : sk === 'panaderia' ? 'iziet' : cita === 'panaderia' ? 'uz-panaderia' : 'casa', meklejamas);
+            }
+            if (!l) return;
+            var d = Math.hypot(l.x - es.x, l.y - es.y); if (d < m) { m = d; r = l; }
+        });
+        return r;
+    }
+
+    // ================= Saruna =================
+    var saruna = null, R = $('sp-runa');
+    function sarunat(rindas, pec) {
+        aizvertKartiKlusi(); taust = {}; es.cels = null; es.merkis = null; es.solis = 0;
+        var r = [];
+        rindas.forEach(function (q) { if (q.minas) minas(q.minas).forEach(function (m) { r.push(m); }); else r.push(q); });
+        saruna = { r: r, i: 0, pec: pec }; R.hidden = false; raditRindu(r[0]);
+    }
+    function minas(n) { // atkārtošana: nejauši jau atrasti vārdi, trīs atbildes
+        function jaukt(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+        var q = jaukt(V.filter(function (v) { return ir(v.id); }));
+        return q.slice(0, n).map(function (v) {
+            var citi = jaukt(q.filter(function (w) { return w !== v; })).slice(0, 2);
+            return { k: 'abuela', a: ST.mina.a, es: ST.mina.es, lv: ST.mina.lv, bilde: v.lieta, v: jaukt([v].concat(citi)).map(function (w) {
+                return w === v ? { ok: 1, a: v.id, es: v.art + ' ' + v.es, lv: v.lv } : { es: w.art + ' ' + w.es, atb: ST.minaNe };
+            }) };
+        });
+    }
+    function varonaBilde(k, kanva) {
+        if (k === 'empa') { var c = audekls(38, 40); c.getContext('2d').drawImage(sprits('leja', 0), 0, 8); karteBilde(c, kanva, 48); return; }
+        Object.keys(SK).forEach(function (q) { SK[q].visas.forEach(function (l) { if (l.varonis === k) karteBilde(l.b[0], kanva, 48); }); });
+    }
+    function raditRindu(q, atpakal) { // atpakal = rinda ar variantiem, pie kuras atgriezties
+        saruna.q = q; saruna.atpakal = atpakal;
+        R.classList.toggle('sp-stastitajs', !!q.n);
+        $('sp-runa-bilde').hidden = !!q.n;
+        if (q.bilde) karteBilde(q.bilde.b[0], $('sp-runa-bilde'), 48); else if (q.k) varonaBilde(q.k, $('sp-runa-bilde'));
+        $('sp-runa-vards').textContent = q.k ? VARONI[q.k] : '';
+        $('sp-runa-es').textContent = q.es || '';
+        $('sp-runa-lv').textContent = q.n || q.slept || q.lv || '';
+        $('sp-runa-klausities').hidden = !q.a;
+        var a = $('sp-atbildes'); a.textContent = '';
+        (q.v || []).forEach(function (v) {
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'sp-atbilde'; b.textContent = v.es || v.lv; if (v.es) b.lang = 'es';
+            if (v.nepareizi) b.disabled = true;
+            b.onclick = function () {
+                if (!v.ok) { v.nepareizi = 1; raditRindu(v.atb, q); return; }
+                q.v.forEach(function (w) { delete w.nepareizi; });
+                pipet([[660, 0], [880, .09]], .14, 'triangle', .05);
+                if (v.es) raditRindu({ k: 'empa', a: v.a, es: v.es, lv: v.lv }); else talak();
+            };
+            a.appendChild(b);
+        });
+        $('sp-talak').hidden = !!q.v;
+        balss.pause(); clearTimeout(kartesT);
+        if (skana && q.a) kartesT = setTimeout(function () { runaFailu(q.a, q.es); }, 200);
+        (q.v ? a.querySelector('button:not([disabled])') : $('sp-talak')).focus({ preventScroll: true });
+    }
+    function talak() {
+        if (!saruna) return;
+        if (saruna.atpakal) { raditRindu(saruna.atpakal); return; }
+        if (++saruna.i < saruna.r.length) { raditRindu(saruna.r[saruna.i]); return; }
+        var pec = saruna.pec; saruna = null; R.hidden = true; balss.pause(); clearTimeout(kartesT); K.focus({ preventScroll: true });
+        if (pec) pec();
+    }
+    function raditDomu(teksts) { sarunat([{ n: teksts }]); }
 
     // ================= Skaņa =================
     var ac = null, balss = new Audio();
-    function runa(v) {
+    function runa(v) { runaFailu(v.id, v.art + ' ' + v.es); }
+    function runaFailu(fails, teksts) {
         balss.pause();
-        balss.src = 'skanas/' + v.id + '.mp3';
+        balss.src = 'skanas/' + fails + '.mp3';
         balss.play().catch(function (e) {
-            if (e.name === 'AbortError' || !window.speechSynthesis) return;
-            var u = new SpeechSynthesisUtterance(v.art + ' ' + v.es); u.lang = 'es-ES'; u.rate = .85;
+            if (e.name !== 'NotSupportedError' || !window.speechSynthesis) return;
+            var u = new SpeechSynthesisUtterance(teksts); u.lang = 'es-ES'; u.rate = .85;
             speechSynthesis.cancel(); speechSynthesis.speak(u);
         });
     }
@@ -293,10 +521,10 @@
     }
 
     // ================= Ekrāns un kamera =================
-    var K = $('sp-pasaule'), g = K.getContext('2d'), M = 3, kam = { x: 0, y: 0, ok: false }, fons = zeme();
+    var K = $('sp-pasaule'), g = K.getContext('2d'), M = 3, kam = { x: 0, y: 0, ok: false }, fons = null;
     function izmers() {
         var w = innerWidth, h = innerHeight, dpr = window.devicePixelRatio || 1;
-        var s = Math.max(2, Math.round(Math.sqrt(w * h / 90000)), Math.ceil(w / PW));
+        var s = Math.max(2, Math.round(Math.sqrt(w * h / 90000)), Math.ceil(w / (56 * T)));
         var S = Math.max(1, Math.round(s * dpr)); M = S / dpr;
         K.width = Math.ceil(w / M); K.height = Math.ceil(h / M);
         K.style.width = K.width * M + 'px'; K.style.height = K.height * M + 'px';
@@ -306,20 +534,23 @@
     function kamera(dt) {
         var fx = es.x, fy = es.y - 12, l = es.sken || atvertais, lejup = 0;
         if (l) { fx = (es.x + l.x) / 2; fy = (es.y + l.y - l.uz - l.h / 2) / 2; }
-        if (atvertais) { lejup = ($('sp-karte').offsetHeight + 32) / M; fy += lejup / 2; }
+        if (atvertais || saruna) { lejup = ((saruna ? R : $('sp-karte')).offsetHeight + 32) / M; fy += lejup / 2; }
         var x = Math.max(0, Math.min(PW - K.width, fx - K.width / 2)), y = Math.max(0, Math.min(PH + lejup - K.height, fy - K.height / 2));
         if (K.width > PW) x = (PW - K.width) / 2;
+        if (K.height > PH) y = (PH - K.height + lejup) / 2;
         var k = kam.ok && !mierigi ? 1 - Math.exp(-dt * 6) : 1;
         kam.x += (x - kam.x) * k; kam.y += (y - kam.y) * k; kam.ok = true;
     }
 
     // ================= Cikls =================
-    var taust = {}, laiks = 0, prieks = null;
+    var taust = {}, laiks = 0, prieks = null, atn = 0;
     var VIRZ = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
-    function logsVala() { return !!document.querySelector('dialog[open]'); }
+    function logsVala() { return !!saruna || !!pareja || !!document.querySelector('dialog[open]'); }
 
     function solis(dt) {
         laiks += dt;
+        if (pareja) { pareja.t += dt * (mierigi ? 20 : 3.5); if (pareja.t >= 1 && pareja.d) { var d0 = pareja.d; pareja.d = null; var p0 = pareja; pareja = null; p0.t = 1; atn = 1; d0(); } }
+        else if (atn > 0) atn = Math.max(0, atn - dt * (mierigi ? 20 : 3.5));
         var dx = 0, dy = 0, atr = 82 * dt;
         if (es.sken) {
             es.sken.sk += dt / SK_LAIKS;
@@ -352,8 +583,12 @@
     }
 
     function tuvaka() {
-        var m = SNIEDZ, r = null;
-        meklejamas.forEach(function (l) { var a = attalums(l, es.x, es.y) + (irAtrasts(l) ? 12 : 0); if (a < m) { m = a; r = l; } });
+        var m = 1e9, r = null, me = merkaLieta();
+        meklejamas.forEach(function (l) { // stāsta mērķis un pelēkās lietas pirms jau atrastajām
+            var a = attalums(l, es.x, es.y); if (a >= sniedz(l)) return;
+            a += l === me ? -40 : l.v && irAtrasts(l) ? 40 : l.varonis ? 10 : 0;
+            if (a < m) { m = a; r = l; }
+        });
         return r;
     }
 
@@ -366,8 +601,11 @@
     function zimetLietu(l, kx, ky) {
         var b = l.b[0], x = Math.round(l.x - b.width / 2) - kx, y = l.y - (l.uz || 0) - b.height - ky;
         if (x > K.width || y > K.height || x + b.width < 0 || y + b.height < 0) return;
-        if (!l.v) { ena(l.x - kx, l.y - ky, b.width * .42); g.drawImage(b, x, y); return; }
-        if (!l.uz) ena(l.x - kx, l.y - ky, b.width * .42);
+        if (!l.v) {
+            if (l.id !== 'iziet') ena(l.x - kx, l.y - ky, b.width * (l.varonis ? .36 : .42));
+            g.drawImage(l.varonis && !mierigi && (laiks + l.x * .37) % 4.2 < .13 ? l.b[1] : b, x, y + (l.varonis && !mierigi && (laiks * .7 + l.x * .1) % 1 < .5 ? 1 : 0)); return;
+        }
+        if (!l.uz && l.v.id !== 'toalla' && l.v.id !== 'puerta') ena(l.x - kx, l.y - ky, b.width * .42);
         if (irAtrasts(l)) {
             // atdzīvojusies: kadri + mazliet kustības
             var id = l.v.id, k = 0, oy = 0;
@@ -410,10 +648,10 @@
 
     function zimet() {
         var kx = Math.round(kam.x), ky = Math.round(kam.y);
-        g.fillStyle = 'rgb(' + DZILE + ')'; g.fillRect(0, 0, K.width, K.height);
+        g.fillStyle = SK[sk].tumss; g.fillRect(0, 0, K.width, K.height);
         g.drawImage(fons, -kx, -ky);
         // viļņi
-        for (var i = 0; i < 70; i++) {
+        for (var i = 0; sk === 'pasaule' && i < 70; i++) {
             var vx = Math.floor(hash(i, 41) * PW), vy = Math.floor(krasts(vx) + 12 + hash(i, 43) * 86), f = mierigi ? .5 : (laiks * .3 + hash(i, 47)) % 1;
             if (f > .6 || uzLaipas(vx, vy) || uzLaipas(vx + 7, vy)) continue;
             g.fillStyle = 'rgba(243,251,244,.6)'; g.fillRect(vx - kx + Math.floor(f * 6), vy - ky, 3 + Math.round(4 * Math.sin(f / .6 * Math.PI)), 1);
@@ -433,12 +671,21 @@
             if (t) { var p = Math.floor(laiks * 3) % 2; ramis(Math.round(t.x - t.w / 2) - kx - 3 - p, t.y - t.uz - t.h - ky - 3 - p, t.w + 5 + 2 * p, t.h + 5 + 2 * p, '#FFFDF8'); }
             raditajs(kx, ky);
         }
+        if (!saruna && !es.sken) izsaukums(kx, ky);
         dalinas.forEach(function (d) { g.fillStyle = d.c; var s = d.t > .3 ? 2 : 1; g.fillRect(Math.round(d.x) - kx, Math.round(d.y) - ky, s, s); });
+        var tums = pareja ? pareja.t : atn;
+        if (tums > 0) { g.fillStyle = 'rgba(30,20,12,' + Math.min(1, Math.ceil(tums * 5) / 5) + ')'; g.fillRect(0, 0, K.width, K.height); }
+    }
+    function izsaukums(kx, ky) { // dzeltena "!" virs stāsta mērķa
+        var l = merkaLieta(); if (!l) return;
+        var x = Math.round(l.x) - kx, y = l.y - l.uz - l.h - ky - 14 + (mierigi ? 0 : Math.round(Math.sin(laiks * 4)));
+        g.fillStyle = '#4A2810'; g.fillRect(x - 3, y - 1, 6, 13); g.fillStyle = '#F2C46A'; g.fillRect(x - 2, y, 4, 7); g.fillRect(x - 2, y + 8, 4, 3); g.fillStyle = '#FFF1B0'; g.fillRect(x - 2, y, 1, 7);
     }
     // Ja ekrānā nav nevienas pelēkas lietas: bultiņa malā uz tuvāko
     function raditajs(kx, ky) {
-        var l = null, m = 1e9;
-        for (var i = 0; i < meklejamas.length; i++) {
+        var l = merkaLieta(), m = 1e9, st = !!l;
+        if (l && l.x - kx > 0 && l.x - kx < K.width && l.y - l.uz - l.h / 2 - ky > 0 && l.y - l.uz - l.h / 2 - ky < K.height) return;
+        for (var i = 0; !st && i < meklejamas.length; i++) {
             var q = meklejamas[i]; if (irAtrasts(q)) continue;
             var x = q.x - kx, y = q.y - q.uz - q.h / 2 - ky;
             if (x > 0 && y > 0 && x < K.width && y < K.height) return;
@@ -458,7 +705,7 @@
     }
 
     // ================= Saskarne =================
-    function kuraZona() { return es.y > smiltis(es.x) ? 'playa' : es.x < 300 ? 'campo' : es.x > 596 ? 'mercado' : 'plaza'; }
+    function kuraZona() { return sk !== 'pasaule' ? sk : es.y > smiltis(es.x) ? 'playa' : es.x < 300 ? 'campo' : es.x > 596 ? 'mercado' : 'plaza'; }
     var pedZ = '';
     function skZona(id) { var v = V.filter(function (w) { return w.zona === id; }); return v.filter(function (w) { return atrasti.indexOf(w.id) >= 0; }).length + '/' + v.length; }
     function zona(spiest) {
@@ -481,7 +728,7 @@
                 b.appendChild(t); li.appendChild(b); u.appendChild(li);
             });
         });
-        $('sp-burtnica').showModal();
+        $('sp-burtnica').showModal(); $('sp-burtnica').scrollTop = 0;
     }
     function skanasPoga() { $('sp-skana').setAttribute('aria-pressed', skana); }
 
@@ -496,13 +743,17 @@
         return r;
     }
     K.addEventListener('pointerdown', function (e) {
-        if (e.button) return;
+        if (e.button || saruna) return;
         var p = vieta(e), l = lietaPie(p);
         if (l) uzLietu(l); else uzVietu(p.x, p.y);
     });
-    K.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; prieks = lietaPie(vieta(e)); K.classList.toggle('uz-lietas', !!prieks); });
+    K.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; prieks = saruna ? null : lietaPie(vieta(e)); K.classList.toggle('uz-lietas', !!prieks); });
     K.addEventListener('pointerleave', function () { prieks = null; });
     addEventListener('keydown', function (e) {
+        if (saruna && /^Arrow(Up|Down)$/.test(e.code)) { // atbildes ar bultiņām
+            var bb = [].slice.call(R.querySelectorAll('.sp-atbilde:not([disabled])')), n = bb.indexOf(document.activeElement);
+            if (bb.length) { e.preventDefault(); bb[(n + (e.code === 'ArrowDown' ? 1 : -1) + bb.length) % bb.length].focus(); }
+        }
         if (logsVala() || e.ctrlKey || e.metaKey || e.altKey) return;
         if (VIRZ[e.code]) { taust[e.code] = true; prieks = null; e.preventDefault(); }
         else if (e.code === 'Escape') aizvertKarti();
@@ -515,24 +766,30 @@
     addEventListener('keyup', function (e) { taust[e.code] = false; });
     addEventListener('blur', function () { taust = {}; });
     $('sp-klausities').onclick = function () { if (atvertais) runa(atvertais.v); };
-    $('sp-karte-aizvert').onclick = function () { aizvertKarti(); K.focus({ preventScroll: true }); };
+    $('sp-talak').onclick = talak;
+    $('sp-runa-klausities').onclick = function () { if (saruna) runaFailu(saruna.q.a, saruna.q.es); };
+    $('sp-karte-aizvert').onclick = function () { K.focus({ preventScroll: true }); aizvertKarti(); };
     $('sp-atvert').onclick = function () { taust = {}; burtnica(); };
     $('sp-skana').onclick = function () { skana = !skana; if (!skana) balss.pause(); skanasPoga(); glabat(); };
-    $('sp-sakt').onclick = function () { $('sp-sakums').close(); pipet([[523, 0], [659, .1], [784, .2]], .16, 'triangle', .06); };
+    $('sp-sakt').onclick = function () { $('sp-sakums').close(); pipet([[523, 0], [659, .1], [784, .2]], .16, 'triangle', .06); stasts(); };
     $('sp-no-jauna').onclick = function () {
-        if (!confirm('Sākt no jauna? Visi atrastie vārdi atkal kļūs pelēki.')) return;
-        atrasti = []; beigas.redz = false; glabat(); location.reload();
+        if (!confirm('Sākt stāstu no jauna? Visi atrastie vārdi atkal kļūs pelēki.')) return;
+        atrasti = []; solisNr = 0; karogi = {}; glabat(); location.reload();
     };
     [].forEach.call(document.querySelectorAll('[data-aizvert]'), function (b) { b.onclick = function () { b.closest('dialog').close(); }; });
-    [].forEach.call(document.querySelectorAll('dialog'), function (d) { d.addEventListener('close', function () { K.focus({ preventScroll: true }); }); });
+    [].forEach.call(document.querySelectorAll('dialog'), function (d) { d.addEventListener('close', function () { if (!saruna) K.focus({ preventScroll: true }); }); });
 
     $('sp-sakums-empa').innerHTML = EMPA.svg('sveicina', { scale: 3, hat: hat });
     $('sp-beigas-empa').innerHTML = EMPA.svg('vicina', { scale: 3, hat: hat });
-    skaits(); skanasPoga(); zona(true);
-    if (atrasti.length) $('sp-sakt').textContent = 'Turpināt ceļu';
+    if (solisNr < 4) uzSkatuvi('casa', 136, 170); else uzSkatuvi('pasaule', 448, 160);
+    if (solisNr === 3 && ir('puerta')) uzSkatuvi('pasaule', 448, 160);
+    skaits(); skanasPoga(); uzdevums();
+    if (solisNr) $('sp-sakums-teksts').textContent = solisNr === 17 ? 'Stāsts ir galā, un pasaule atkal ir krāsaina. Vari pastaigāties un atkārtot vārdus.' : 'Tavs stāsts ir saglabāts. Tagad: ' + $('sp-uzd').textContent.replace(/^./, function (c) { return c.toLowerCase(); }) + '.';
+    if (solisNr) $('sp-sakt').textContent = 'Turpināt ceļu';
     $('sp-sakums').showModal();
 
-    window.SPELE.test = { es: es, uzLietu: uzLietu, celsUz: celsUz, solis: solis, attalums: attalums, SNIEDZ: SNIEDZ, aizn: aizn, kam: kam, zimet: zimet, atrasti: function () { return atrasti; } };
+    window.SPELE.test = { es: es, uzLietu: uzLietu, solis: solis, zimet: zimet, attalums: attalums, SNIEDZ: SNIEDZ, celsUz: celsUz, merkaLieta: merkaLieta, talak: talak,
+        stavoklis: function () { return { solis: solisNr, sk: sk, atrasti: atrasti.length, saruna: saruna && saruna.q, karte: !!atvertais, pareja: !!pareja, lietas: meklejamas }; } };
 
     var pirms = 0;
     requestAnimationFrame(function cikls(t) {
