@@ -17,7 +17,7 @@ RINDA = re.compile(r"(?:k: '(\w+)'|ok: 1), a: '([\w-]+)', es: '([^']+)'")
 async def main():
     darbi = [(i, f'{a} {e}', 'vards') for i, a, e in VARDS.findall((MAPE / 'vardi.js').read_text(encoding='utf-8'))]
     darbi += list({a: (a, e, k or 'empa') for k, a, e in RINDA.findall((MAPE / 'stasts.js').read_text(encoding='utf-8'))}.values())
-    rinda = asyncio.Semaphore(6)
+    rinda = asyncio.Semaphore(10)
     async def viens(fails, teksts, kas):
         cels = MAPE / 'skanas' / f'{fails}.mp3'
         if cels.exists() and '--visi' not in sys.argv:
