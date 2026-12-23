@@ -3,6 +3,7 @@ import { sutitPieteikumaEpastus } from './epasts.js';
 import { ekMarsruts, pecApmaksas } from './ekursi.js';
 import { adventeMarsruts, parbauditKodu } from './advente.js';
 import { rekiniMarsruts } from './rekini.js';
+import { apliecibasMarsruts } from './apliecibas.js';
 import { blogsMarsruts } from './blogs.js';
 import { bjuMarsruts } from './bju.js';
 import { aptaujaMarsruts } from './aptauja.js';
@@ -528,6 +529,11 @@ export default {
 
       if (path.startsWith('/api/rekins/') || path.startsWith('/api/admin/rekini') || path === '/api/admin/rekviziti') {
         const atb = await rekiniMarsruts(request, env, { path, method, user, url, pecApmaksas, pecDavanas: sinhronizetDavanu });
+        if (atb) return atb;
+      }
+
+      if (path === '/api/admin/apliecibas' || path.startsWith('/api/admin/apliecibas/')) {
+        const atb = await apliecibasMarsruts(request, env, { path, method, user });
         if (atb) return atb;
       }
 

@@ -3,7 +3,7 @@
     var L = window.LIB, el = L.el, api = L.api;
     var root = document.getElementById('admin');
     var ST = Object.keys(L.STATUSI);
-    var state = { users: [], enr: [], courses: [], ek: { kursi: [], dalibnieki: [] }, rek: { rekini: [], rekviziti: {} }, dk: { kartes: [] }, tab: location.hash === '#davanas' ? 'dk' : location.hash === '#rekini' ? 'rek' : location.hash === '#dalibnieki' ? 'dal' : location.hash === '#pasniedzeji' ? 'pasn' : location.hash === '#aptauja' ? 'apt' : 'enr', fc: '', fs: '', fp: '', q: '' };
+    var state = { users: [], enr: [], courses: [], ek: { kursi: [], dalibnieki: [] }, rek: { rekini: [], rekviziti: {} }, dk: { kartes: [] }, apl: [], tab: location.hash === '#apliecibas' ? 'apl' : location.hash === '#davanas' ? 'dk' : location.hash === '#rekini' ? 'rek' : location.hash === '#dalibnieki' ? 'dal' : location.hash === '#pasniedzeji' ? 'pasn' : location.hash === '#aptauja' ? 'apt' : 'enr', fc: '', fs: '', fp: '', q: '' };
     var G = null; // grafiks.js (grupu periodi)
     var AJ = null; // aptauja-jautajumi.js (jautājumi rezultātiem)
 
@@ -70,9 +70,11 @@
             api('GET', '/api/admin/rekini').catch(function() { return { rekini: [], rekviziti: {} }; }),
             api('GET', '/api/admin/aptauja').catch(function() { return { atbildes: [], izloze: [] }; }),
             import('/aptauja-jautajumi.js').catch(function() { return null; }),
-            api('GET', '/api/admin/davanas').catch(function() { return { kartes: [] }; })
+            api('GET', '/api/admin/davanas').catch(function() { return { kartes: [] }; }),
+            api('GET', '/api/admin/apliecibas').catch(function() { return { apliecibas: [] }; })
         ]).then(function(r) {
             state.dk = r[9];
+            state.apl = r[10].apliecibas;
             state.apt = r[7];
             AJ = r[8];
             state.rek = r[6];
@@ -387,6 +389,31 @@
             td(tr, r.nosutits_at ? fmt(r.nosutits_at, true) : 'Nav');
             var o = el('a', 'btn-link', 'Atvērt'); o.href = 'rekins.html?id=' + r.id; td(tr, o);
             t.body.appendChild(tr);
+        });
+        wrap.appendChild(t.wrap);
+        return wrap;
+    }
+
+    // ---------- APLIECĪBAS (izsniegtās; veido apliecibas.html) ----------
+    function aplTab() {
+        var wrap = el('div', 'ek-admin'), aug = el('div', 'ek-pogas');
+        var jn = el('a', 'btn-cta btn-small', 'Jauna apliecība'); jn.href = 'apliecibas.html'; aug.appendChild(jn);
+        aug.appendChild(el('span', 'muted', 'Apliecība parādās šeit, kad lapā nospiež «Saglabāt PDF».'));
+        wrap.appendChild(aug);
+        if (!state.apl.length) { wrap.appendChild(el('p', 'register-intro', 'Izsniegtu apliecību vēl nav.')); return wrap; }
+        var t = tableWrap(['Nr.', 'Vārds, uzvārds', 'Programma', 'Izsniegta', 'Labota', '']), q = state.q.toLowerCase();
+        state.apl.filter(function(a) { return !q || (a.vards + ' ' + a.nr).toLowerCase().indexOf(q) >= 0; }).forEach(function(a) {
+            var tr = el('tr');
+            td(tr, el('strong', '', a.nr)); td(tr, a.vards); td(tr, a.programma);
+            td(tr, fmt(a.izsniegta_at, true)); td(tr, a.labota_at ? fmt(a.labota_at, true) : '—');
+            var d = el('div', 'ek-pogas');
+            var o = el('a', 'btn-link', 'Atvērt'); o.href = 'apliecibas.html?id=' + a.id; d.appendChild(o);
+            var x = el('button', 'btn-link', 'Dzēst'); x.type = 'button';
+            x.addEventListener('click', function() {
+                if (!confirm('Dzēst apliecības ierakstu Nr. ' + a.nr + ' (' + a.vards + ')? To nevar atsaukt. Jau saglabātais PDF paliek tev.')) return;
+                api('DELETE', '/api/admin/apliecibas/' + a.id).then(function() { L.toast('Ieraksts dzēsts.'); return load(); }).catch(err);
+            });
+            d.appendChild(x); td(tr, d); t.body.appendChild(tr);
         });
         wrap.appendChild(t.wrap);
         return wrap;
@@ -789,17 +816,16 @@
         root.appendChild(addForm());
 
         var tabs = el('div', 'admin-tabs');
-        [['enr', 'Pieteikumi (' + state.enr.filter(irPiet).length + ')'], ['dal', 'Kursu dalībnieki (' + state.enr.filter(irDal).length + ')'], ['pasn', 'Pasniedzēji (' + state.enr.filter(function(e) { return irPasn(e) && e.status !== 'atteicies'; }).length + ')'], ['users', 'Lietotāji (' + state.users.length + ')'], ['ek', 'E-kursi (' + state.ek.kursi.length + ')'], ['adv', 'Advente (' + ((state.adv && state.adv.dalibnieki) || []).length + ')'], ['rek', 'Rēķini (' + state.rek.rekini.length + ')'], ['dk', 'Dāvanu kartes (' + state.dk.kartes.length + ')'], ['apt', 'Aptauja (' + ((state.apt && state.apt.atbildes) || []).length + ')']].forEach(function(x) {
+        [['enr', 'Pieteikumi (' + state.enr.filter(irPiet).length + ')'], ['dal', 'Kursu dalībnieki (' + state.enr.filter(irDal).length + ')'], ['pasn', 'Pasniedzēji (' + state.enr.filter(function(e) { return irPasn(e) && e.status !== 'atteicies'; }).length + ')'], ['users', 'Lietotāji (' + state.users.length + ')'], ['ek', 'E-kursi (' + state.ek.kursi.length + ')'], ['adv', 'Advente (' + ((state.adv && state.adv.dalibnieki) || []).length + ')'], ['rek', 'Rēķini (' + state.rek.rekini.length + ')'], ['dk', 'Dāvanu kartes (' + state.dk.kartes.length + ')'], ['apl', 'Apliecības (' + state.apl.length + ')'], ['apt', 'Aptauja (' + ((state.apt && state.apt.atbildes) || []).length + ')']].forEach(function(x) {
             var b = el('button', 'admin-tab' + (state.tab === x[0] ? ' active' : ''), x[1]); b.type = 'button';
             b.addEventListener('click', function() {
                 if (state.tab !== x[0]) state.fs = '';
                 state.tab = x[0];
-                history.replaceState(null, '', x[0] === 'dk' ? '#davanas' : x[0] === 'rek' ? '#rekini' : x[0] === 'apt' ? '#aptauja' : x[0] === 'dal' ? '#dalibnieki' : x[0] === 'pasn' ? '#pasniedzeji' : location.pathname + location.search);
+                history.replaceState(null, '', x[0] === 'apl' ? '#apliecibas' : x[0] === 'dk' ? '#davanas' : x[0] === 'rek' ? '#rekini' : x[0] === 'apt' ? '#aptauja' : x[0] === 'dal' ? '#dalibnieki' : x[0] === 'pasn' ? '#pasniedzeji' : location.pathname + location.search);
                 render();
             });
             tabs.appendChild(b);
         });
-        var apl = el('a', 'admin-tab', 'Apliecības'); apl.href = 'apliecibas.html'; tabs.appendChild(apl);
         root.appendChild(tabs);
 
         var bar = el('div', 'admin-filters');
@@ -825,7 +851,7 @@
         if (state.tab === 'pasn') bar.appendChild(select([['', 'Visi kursi']].concat(state.courses.map(function(c) { return [c.id, c.name]; })), state.fc, function(v) { state.fc = v; render(); }));
         if (state.tab === 'ek') { root.appendChild(ekTab()); return; }
         root.appendChild(bar);
-        root.appendChild(state.tab === 'enr' ? enrTab(false) : state.tab === 'dal' ? enrTab(true) : state.tab === 'pasn' ? pasnTab() : state.tab === 'adv' ? advTab() : state.tab === 'apt' ? aptTab() : state.tab === 'rek' ? rekTab() : state.tab === 'dk' ? dkTab() : usersTab());
+        root.appendChild(state.tab === 'enr' ? enrTab(false) : state.tab === 'dal' ? enrTab(true) : state.tab === 'pasn' ? pasnTab() : state.tab === 'adv' ? advTab() : state.tab === 'apt' ? aptTab() : state.tab === 'rek' ? rekTab() : state.tab === 'dk' ? dkTab() : state.tab === 'apl' ? aplTab() : usersTab());
     }
 
     function start(me) {

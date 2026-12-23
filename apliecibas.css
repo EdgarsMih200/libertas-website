@@ -17,6 +17,10 @@ body { margin: 0; padding: 24px 16px; min-height: 100vh; background: #D9D4CA; co
 .ap-panelis input, .ap-panelis select, .ap-panelis textarea { width: 100%; padding: 7px 8px; border: 1px solid #A39A8C; border-radius: 6px; font: inherit; background: #fff; color: inherit; }
 .ap-panelis textarea { resize: vertical; }
 .ap-piez { margin: 10px 0 0; color: #6A6259; font-size: 13px; }
+.ap-statuss { margin: 10px 0 0; font-weight: 600; color: #2E6A47; }
+.ap-statuss:empty { display: none; }
+.ap-statuss--kluda { color: #A4282A; }
+.ap-poga:disabled { opacity: .55; cursor: default; }
 .ap-poga { width: 100%; margin-top: 14px; padding: 10px; border: 0; border-radius: 8px; background: #1E2E29; color: #E9E4D8; font: 600 15px "Source Sans 3", sans-serif; cursor: pointer; }
 .ap-poga:hover { background: #2B4038; }
 .ap-panelis :focus-visible { outline: 2px solid #24211E; outline-offset: 2px; }

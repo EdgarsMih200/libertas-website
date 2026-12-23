@@ -17,11 +17,16 @@
     function atmina(k, v) {
         try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
     }
-    // SVB1.1/0007 → SVB1.1/0008
+    var izsniegtas = [];
+    // nākamais brīvais numurs: lielākais no reģistra un šī pārlūka pēdējā (SVB1.1/0007 → SVB1.1/0008)
     function nakamais(v) {
-        var m = String(atmina('apliecibaNr_' + v) || '').match(/^(.*\/)(\d+)$/);
-        return m ? m[1] + String(Number(m[2]) + 1).padStart(m[2].length, '0') : VEIDNES[v].kods + '/0001';
+        var kods = VEIDNES[v].kods + '/', n = 0;
+        izsniegtas.map(function(a) { return a.nr; }).concat(atmina('apliecibaNr_' + v) || '').forEach(function(nr) {
+            if (nr.indexOf(kods) === 0 && /^\d+$/.test(nr.slice(kods.length))) n = Math.max(n, Number(nr.slice(kods.length)));
+        });
+        return kods + String(n + 1).padStart(4, '0');
     }
+    function zina(teksts, kluda) { var s = $('statuss'); s.textContent = teksts; s.className = 'ap-statuss' + (kluda ? ' ap-statuss--kluda' : ''); }
     function vieta(l) { return lapa.querySelector('[data-l="' + l + '"]'); }
     // samazina burtus, līdz teksts ietilpst: platumā (daļa no lapas) vai augstumā (px lapas mērogā)
     function ietilpinat(e, bloks, der) {
@@ -59,29 +64,57 @@
         $('stundas').value = 42;
         $('rezultati').value = REZ_B11.join('\n');
         $('zinojums').hidden = true; panelis.hidden = false; lapa.hidden = false;
-        mainitVeidni();
+        // ?id=N: atver jau izsniegtu apliecību
+        var id = Number(new URLSearchParams(location.search).get('id')), esosa = izsniegtas.filter(function(a) { return a.id === id; })[0];
+        if (esosa) {
+            ['veidne', 'vards', 'dzimte', 'nr'].forEach(function(l) { $(l).value = esosa[l]; });
+            if (esosa.veidne === 'b11') ['programma', 'stundas', 'rezultati'].forEach(function(l) { $(l).value = esosa[l]; });
+            zimet();
+        } else mainitVeidni();
         if (document.fonts) document.fonts.ready.then(zimet);
-        panelis.addEventListener('input', function(e) { if (e.target.id === 'ap-veidne') mainitVeidni(); else zimet(); });
+        panelis.addEventListener('input', function(e) { zina(''); if (e.target.id === 'ap-veidne') mainitVeidni(); else zimet(); });
         panelis.addEventListener('submit', function(e) {
             e.preventDefault();
             var truk = ['vards', 'nr', 'izdevejs'].filter(function(l) { return !$(l).value.trim(); })[0];
             if (truk) { $(truk).focus(); $(truk).setCustomValidity('Aizpildi šo lauku'); $(truk).reportValidity(); $(truk).setCustomValidity(''); return; }
-            var nr = $('nr').value.trim(), vecais = document.title;
-            atmina('apliecibaNr_' + $('veidne').value, nr);
-            document.title = 'Apliecība_' + nr.replace(/[\\/:*?"<>|]/g, '-') + '_' + $('vards').value.trim(); // PDF faila nosaukums
-            window.addEventListener('afterprint', function() { document.title = vecais; }, { once: true });
             // fona attēlam jābūt ielādētam, citādi PDF būtu bez tā
             var b = $('bilde');
-            if (!VEIDNES[$('veidne').value].bilde || (b.complete && b.naturalWidth)) window.print();
-            else { document.title = vecais; alert('Fona attēls vēl nav ielādējies. Pagaidi mirkli un mēģini vēlreiz.'); }
+            if (VEIDNES[$('veidne').value].bilde && !(b.complete && b.naturalWidth)) { zina('Fona attēls vēl nav ielādējies. Pagaidi mirkli un mēģini vēlreiz.', true); return; }
+            saglabat(false);
         });
     }
 
-    fetch('/api/admin/rekviziti', { credentials: 'same-origin' }).then(function(r) {
+    // vispirms reģistrs (administrācijas cilne «Apliecības»), tad drukas logs
+    function saglabat(aizvietot) {
+        var poga = panelis.querySelector('.ap-poga'), d = { veidne: $('veidne').value, aizvietot: aizvietot };
+        ['vards', 'dzimte', 'nr', 'programma', 'stundas', 'rezultati'].forEach(function(l) { d[l] = $(l).value; });
+        poga.disabled = true; zina('Saglabā…');
+        fetch('/api/admin/apliecibas', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).then(function(r) {
+            return r.json().catch(function() { return {}; }).then(function(x) { return { ok: r.ok, x: x }; });
+        }).then(function(o) {
+            poga.disabled = false;
+            if (!o.ok && o.x.aiznemts) {
+                zina(o.x.error + '.', true);
+                if (confirm(o.x.error + '. Aizstāt to ar «' + d.vards.trim() + '»?')) saglabat(true);
+                return;
+            }
+            if (!o.ok) { zina((o.x.error || 'Neizdevās saglabāt') + '. PDF netika izveidots.', true); return; }
+            var ap = o.x.aplieciba, vecais = document.title;
+            izsniegtas = izsniegtas.filter(function(a) { return a.id !== ap.id; }).concat(ap);
+            atmina('apliecibaNr_' + d.veidne, ap.nr);
+            zina('Nr. ' + ap.nr + ' reģistrēta kā izsniegta ✓');
+            document.title = 'Apliecība_' + ap.nr.replace(/[\\/:*?"<>|]/g, '-') + '_' + ap.vards; // PDF faila nosaukums
+            window.addEventListener('afterprint', function() { document.title = vecais; }, { once: true });
+            window.print();
+        }).catch(function() { poga.disabled = false; zina('Nav savienojuma. PDF netika izveidots, mēģini vēlreiz.', true); });
+    }
+
+    function ieladet(url) { return fetch(url, { credentials: 'same-origin' }).then(function(r) {
         if (r.status === 401 || r.status === 403) throw new Error('piekluve');
         if (!r.ok) throw new Error('kluda');
         return r.json();
-    }).then(function(d) { sakt(d.rekviziti || {}); }).catch(function(e) {
+    }); }
+    Promise.all([ieladet('/api/admin/rekviziti'), ieladet('/api/admin/apliecibas')]).then(function(d) { izsniegtas = d[1].apliecibas; sakt(d[0].rekviziti || {}); }).catch(function(e) {
         var z = $('zinojums');
         z.textContent = e.message === 'piekluve' ? 'Šī lapa ir tikai administratoram. ' : 'Neizdevās ielādēt. Pārlādē lapu vai atver ';
         var a = document.createElement('a'); a.href = 'admin.html'; a.textContent = e.message === 'piekluve' ? 'Ienākt administrācijā' : 'administrāciju'; z.appendChild(a);
