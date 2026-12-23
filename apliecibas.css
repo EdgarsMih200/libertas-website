@@ -46,15 +46,17 @@ body { margin: 0; padding: 24px 16px; min-height: 100vh; background: #D9D4CA; co
 .rez li::before { content: counter(n) ". "; }
 .ap-lapa .par { left: 94px; right: auto; width: 667px; top: 1922px; white-space: normal; font-style: italic; font-size: 23px; line-height: 31px; color: #fff; }
 
-/* A2: īpašnieka dizains kā fona attēls (mainīgie teksti izdzēsti), burti pēc iespējas tādi paši (Century Gothic) */
-.ap-lapa--b11 .ap-a2, .ap-lapa--a2 .ap-b11 { display: none; }
-.ap-lapa--a2 { background: #fdfaf3; color: #206845; font-family: "Century Gothic", "Urbanist", sans-serif; }
-.ap-lapa--a2 .ap-a2 { left: 0; top: 0; }
-.ap-lapa--a2 .izd { top: 79px; font-size: 38px; }
-.ap-lapa--a2 .nr { font-size: 55px; top: 423px; }
-.ap-lapa--a2 .nr span { border: 0; }
-.ap-lapa--a2 .vards { top: 688px; font: 700 118px/1.25 "Century Gothic", "Urbanist", sans-serif; }
-.ap-lapa--a2 .ir { top: 839px; font-size: 38px; }
+/* A1, A2: īpašnieka dizains kā fona attēls (mainīgie teksti izdzēsti), burti pēc iespējas tādi paši (Century Gothic) */
+.ap-lapa--b11 .ap-bilde, .ap-lapa--bilde .ap-b11 { display: none; }
+.ap-lapa--a1 { color: #ae0019; }
+.ap-lapa--a2 { color: #206845; }
+.ap-lapa--bilde { background: #fdf9f3; font-family: "Century Gothic", "Urbanist", sans-serif; }
+.ap-lapa--bilde .ap-bilde { left: 0; top: 0; }
+.ap-lapa--bilde .izd { top: 79px; font-size: 38px; }
+.ap-lapa--bilde .nr { font-size: 55px; top: 423px; }
+.ap-lapa--bilde .nr span { border: 0; }
+.ap-lapa--bilde .vards { top: 688px; font: 700 118px/1.25 "Century Gothic", "Urbanist", sans-serif; }
+.ap-lapa--bilde .ir { top: 839px; font-size: 38px; }
 
 @page { size: 210mm 297mm; margin: 0; }
 @media print { body { display: block; padding: 0; min-height: 0; background: none; } .ap-panelis, .ap-zinojums { display: none !important; } }

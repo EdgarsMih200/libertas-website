@@ -9,7 +9,7 @@
         "Izprot un lieto specifiskas gramatiskās struktūras, piemēram, nekatras dzimtes artikulu lo.",
         "Spēj apmainīties ar informāciju un paust viedokli par tādām personīgām un sabiedriskām tēmām kā izglītība, literatūra, kino, mūzika, televīzija un tehnoloģiju loma ikdienā."
     ];
-    var VEIDNES = { b11: { kods: 'SVB1.1' }, a2: { kods: 'SVA2' } };
+    var VEIDNES = { b11: { kods: 'SVB1.1' }, a1: { kods: 'SVA1', bilde: 'assets/apliecibas/a1-fons.webp' }, a2: { kods: 'SVA2', bilde: 'assets/apliecibas/a2-fons.webp' } };
     var $ = function(id) { return document.getElementById('ap-' + id); };
     var lapa = $('lapa'), panelis = $('panelis');
     var LAUKI = ['vards', 'nr', 'izdevejs', 'programma', 'stundas'];
@@ -33,8 +33,10 @@
 
     function zimet() {
         var v = $('veidne').value;
-        lapa.className = 'ap-lapa ap-lapa--' + v;
-        $('b11-lauki').hidden = v !== 'b11'; $('a2-piez').hidden = v !== 'a2';
+        var bilde = VEIDNES[v].bilde;
+        lapa.className = 'ap-lapa ap-lapa--' + v + (bilde ? ' ap-lapa--bilde' : '');
+        if (bilde && $('bilde').getAttribute('src') !== bilde) $('bilde').src = bilde;
+        $('b11-lauki').hidden = v !== 'b11'; $('bilde-piez').hidden = !bilde;
         LAUKI.forEach(function(l) { vieta(l).textContent = $(l).value.trim(); });
         if (!$('vards').value.trim()) vieta('vards').textContent = 'Vārds Uzvārds';
         vieta('ir').textContent = 'ir ' + $('dzimte').value + ' neformālās izglītības programmu';
@@ -68,7 +70,10 @@
             atmina('apliecibaNr_' + $('veidne').value, nr);
             document.title = 'Apliecība_' + nr.replace(/[\\/:*?"<>|]/g, '-') + '_' + $('vards').value.trim(); // PDF faila nosaukums
             window.addEventListener('afterprint', function() { document.title = vecais; }, { once: true });
-            window.print();
+            // fona attēlam jābūt ielādētam, citādi PDF būtu bez tā
+            var b = $('bilde');
+            if (!VEIDNES[$('veidne').value].bilde || (b.complete && b.naturalWidth)) window.print();
+            else { document.title = vecais; alert('Fona attēls vēl nav ielādējies. Pagaidi mirkli un mēģini vēlreiz.'); }
         });
     }
 
