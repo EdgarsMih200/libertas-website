@@ -1,0 +1,62 @@
+/* APLIECĪBAS (apliecibas.html): A4 lapa 1414×2000 vienībās, mērogota ar zoom; panelis tikai ekrānā. */
+@font-face { font-family: "Mali A"; src: url(assets/apliecibas/fonti/mali-400.woff) format("woff"); font-weight: 400; }
+@font-face { font-family: "Mali A"; src: url(assets/apliecibas/fonti/mali-700.woff) format("woff"); font-weight: 700; }
+@font-face { font-family: "Mali A"; src: url(assets/apliecibas/fonti/mali-400i.woff) format("woff"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Playfair A"; src: url(assets/apliecibas/fonti/playfair-400.woff) format("woff"); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 24px 16px; min-height: 100vh; background: #D9D4CA; color: #24211E; font: 15px/1.45 "Source Sans 3", system-ui, sans-serif; display: flex; gap: 24px; justify-content: center; align-items: flex-start; }
+.ap-zinojums { max-width: 480px; background: #fff; border-radius: 12px; padding: 24px; text-align: center; }
+.ap-zinojums a { color: #2B4038; }
+
+/* ---------- Panelis ---------- */
+.ap-panelis { position: sticky; top: 24px; width: 310px; flex-shrink: 0; max-height: calc(100vh - 48px); overflow: auto; background: #fff; border-radius: 12px; padding: 18px; font-size: 14px; }
+.ap-panelis h1 { font: 600 20px "Lora", serif; margin: 6px 0 8px; color: #1E2E29; }
+.ap-atpakal { color: #6A6259; font-size: 13px; }
+.ap-panelis label { display: block; margin: 10px 0 2px; font-weight: 600; font-size: 13px; }
+.ap-panelis input, .ap-panelis select, .ap-panelis textarea { width: 100%; padding: 7px 8px; border: 1px solid #A39A8C; border-radius: 6px; font: inherit; background: #fff; color: inherit; }
+.ap-panelis textarea { resize: vertical; }
+.ap-piez { margin: 10px 0 0; color: #6A6259; font-size: 13px; }
+.ap-poga { width: 100%; margin-top: 14px; padding: 10px; border: 0; border-radius: 8px; background: #1E2E29; color: #E9E4D8; font: 600 15px "Source Sans 3", sans-serif; cursor: pointer; }
+.ap-poga:hover { background: #2B4038; }
+.ap-panelis :focus-visible { outline: 2px solid #24211E; outline-offset: 2px; }
+
+/* ---------- Lapa ---------- */
+.ap-lapa { position: relative; flex-shrink: 0; width: 1414px; height: 2000px; zoom: .5612; overflow: hidden; background: #f9f4f1; color: #123da3; font-family: "Mali A", sans-serif; line-height: normal; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ap-lapa p, .ap-lapa h2, .ap-lapa h3, .ap-lapa ol { margin: 0; }
+.ap-lapa img, .ap-dekors { position: absolute; }
+.ap-dekors { left: 0; top: 0; }
+.ap-lapa .r { position: absolute; left: 0; right: 0; white-space: pre; }
+.izd { top: 72px; height: 48px; line-height: 48px; font-weight: 700; font-size: 37px; }
+.nr { top: 420px; font-weight: 700; font-size: 54px; line-height: 66px; }
+.nr span { display: inline-block; min-width: 412px; padding: 0 20px; border-bottom: 3px solid #123da3; }
+.vards { top: 680px; height: 150px; display: flex; align-items: center; justify-content: center; font: 400 124px/1.25 "Playfair A", serif; }
+.ir { top: 840px; font-size: 37px; }
+.virs { top: 122px; font: 400 168px/1.15 "Playfair A", serif; letter-spacing: 2px; }
+.apaks { top: 328px; font-weight: 700; font-size: 29px; }
+.nr-p { top: 492px; font-weight: 700; font-size: 27px; }
+.prog { top: 1010px; height: 130px; line-height: 130px; font-family: "Playfair A", serif; font-size: 104px; font-variant-numeric: lining-nums; }
+.st { top: 1140px; font-size: 38px; }
+.ap-kaste { position: absolute; left: 55px; top: 1330px; width: 745px; height: 730px; border-radius: 66px; background: rgba(18, 61, 163, .86); }
+.rez { position: absolute; left: 94px; top: 1366px; width: 680px; color: #fff; text-align: left; font-size: 23.5px; line-height: 1.34; }
+.rez::before { content: ""; float: right; width: 232px; height: 104px; }
+.rez h3 { font-size: 26px; line-height: 36px; }
+.rez ol { padding: 0; list-style: none; counter-reset: n; }
+.rez li { counter-increment: n; }
+.rez li::before { content: counter(n) ". "; }
+.ap-lapa .par { left: 94px; right: auto; width: 667px; top: 1922px; white-space: normal; font-style: italic; font-size: 23px; line-height: 31px; color: #fff; }
+
+/* A2: īpašnieka dizains kā fona attēls (mainīgie teksti izdzēsti), burti pēc iespējas tādi paši (Century Gothic) */
+.ap-lapa--b11 .ap-a2, .ap-lapa--a2 .ap-b11 { display: none; }
+.ap-lapa--a2 { background: #fdfaf3; color: #206845; font-family: "Century Gothic", "Urbanist", sans-serif; }
+.ap-lapa--a2 .ap-a2 { left: 0; top: 0; }
+.ap-lapa--a2 .izd { top: 79px; font-size: 38px; }
+.ap-lapa--a2 .nr { font-size: 55px; top: 423px; }
+.ap-lapa--a2 .nr span { border: 0; }
+.ap-lapa--a2 .vards { top: 688px; font: 700 118px/1.25 "Century Gothic", "Urbanist", sans-serif; }
+.ap-lapa--a2 .ir { top: 839px; font-size: 38px; }
+
+@page { size: 210mm 297mm; margin: 0; }
+@media print { body { display: block; padding: 0; min-height: 0; background: none; } .ap-panelis, .ap-zinojums { display: none !important; } }
+@media (max-width: 1150px) and (min-width: 0) { @media screen { body { flex-direction: column; align-items: center; } .ap-panelis { position: static; width: 100%; max-width: 480px; max-height: none; } } }
+@media screen and (max-width: 840px) { .ap-lapa { zoom: .245; } }

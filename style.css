@@ -6271,6 +6271,7 @@ body:has(.mani-kursi-tukss) .empanadillo { display: none; }
     cursor: pointer;
 }
 
+a.admin-tab { display: inline-flex; align-items: center; text-decoration: none; }
 .admin-tab:hover { color: var(--c-accent-strong); }
 
 .admin-tab.active {

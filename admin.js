@@ -799,6 +799,7 @@
             });
             tabs.appendChild(b);
         });
+        var apl = el('a', 'admin-tab', 'Apliecības'); apl.href = 'apliecibas.html'; tabs.appendChild(apl);
         root.appendChild(tabs);
 
         var bar = el('div', 'admin-filters');

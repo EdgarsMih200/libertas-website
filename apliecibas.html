@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <title>Apliecības — Libertas</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Source+Sans+3:wght@400;600;700&family=Urbanist:wght@400;700&display=swap">
+    <link rel="stylesheet" href="apliecibas.css">
+</head>
+<body>
+    <p class="ap-zinojums" id="ap-zinojums">Ielādē…</p>
+
+    <form class="ap-panelis" id="ap-panelis" hidden autocomplete="off">
+        <a class="ap-atpakal" href="admin.html">← Administrācija</a>
+        <h1>Apliecības</h1>
+        <label for="ap-veidne">Kurss</label>
+        <select id="ap-veidne"><option value="b11">Spāņu valoda (B1.1)</option><option value="a2">Spāņu valodas pamati (A2)</option></select>
+        <label for="ap-vards">Vārds, uzvārds</label>
+        <input type="text" id="ap-vards" placeholder="Vārds Uzvārds">
+        <label for="ap-dzimte">Teksts</label>
+        <select id="ap-dzimte"><option value="apguvis/usi">ir apguvis/usi</option><option value="apguvis">ir apguvis</option><option value="apguvusi">ir apguvusi</option></select>
+        <label for="ap-nr">Reģistrācijas Nr.</label>
+        <input type="text" id="ap-nr">
+        <label for="ap-izdevejs">Izsniedzējs</label>
+        <input type="text" id="ap-izdevejs">
+        <div id="ap-b11-lauki">
+            <label for="ap-programma">Programma</label>
+            <input type="text" id="ap-programma">
+            <label for="ap-stundas">Stundas</label>
+            <input type="number" id="ap-stundas" min="1">
+            <label for="ap-rezultati">Rezultāti (katrs savā rindā)</label>
+            <textarea id="ap-rezultati" rows="9"></textarea>
+        </div>
+        <p class="ap-piez" id="ap-a2-piez">A2 veidnē programma, stundas un rezultāti ir daļa no attēla, tāpēc šeit nav labojami.</p>
+        <button type="submit" class="ap-poga">Saglabāt PDF</button>
+        <p class="ap-piez">Drukas logā izvēlies «Saglabāt kā PDF». Šeit ievadītie dati netiek saglabāti; pārlūks atceras tikai pēdējo numuru.</p>
+    </form>
+
+    <main class="ap-lapa ap-lapa--b11" id="ap-lapa" hidden>
+        <div class="ap-b11">
+            <svg class="ap-dekors" aria-hidden="true" width="1414" height="2000" viewBox="0 0 1414 2000"><defs>
+<g id="pupa"><ellipse rx="36" ry="50" fill="#6b3a1f"/><path d="M-25-36A36 50 0 0 0-10 48C-26 30-30-8-25-36Z" fill="#4f2813"/><path d="M17-37C29-22 31 4 25 22" fill="none" stroke="#9a5f38" stroke-width="6" stroke-linecap="round"/><path d="M5-49C-15-22 17-4 0 18-8 30-6 40-3 49" fill="none" stroke="#2f150a" stroke-width="7" stroke-linecap="round"/></g>
+<g id="pupa2"><ellipse rx="36" ry="50" fill="#8a5130"/><path d="M-25-36A36 50 0 0 0-10 48C-26 30-30-8-25-36Z" fill="#6b3a1f"/><path d="M17-37C29-22 31 4 25 22" fill="none" stroke="#b97d52" stroke-width="6" stroke-linecap="round"/><path d="M5-49C-15-22 17-4 0 18-8 30-6 40-3 49" fill="none" stroke="#45210f" stroke-width="7" stroke-linecap="round"/></g>
+<g id="ogas"><path d="M0-30C-50-78-88-50-98-22-62-8-28-8 0-30Z" fill="#1f8a4c"/><path d="M-6-31C-36-42-64-38-88-25" fill="none" stroke="#12623a" stroke-width="4"/><path d="M0-30C26-84 72-76 92-52 64-24 30-16 0-30Z" fill="#2fa35f"/><path d="M6-32C32-52 56-58 80-52" fill="none" stroke="#12623a" stroke-width="4"/><path d="M0-34-20 12M0-34 26 8" stroke="#6b3a1f" stroke-width="6"/><circle cx="-24" cy="24" r="29" fill="#d71b20"/><circle cx="30" cy="20" r="29" fill="#f03a2a"/><path d="M-42 16A20 20 0 0 1-30 4M12 12A20 20 0 0 1 24 0" fill="none" stroke="#ff9d8c" stroke-width="6" stroke-linecap="round"/><circle cx="-22" cy="47" r="4" fill="#7c0d12"/><circle cx="34" cy="43" r="4" fill="#7c0d12"/></g>
+</defs>
+<g fill="none" stroke-linecap="butt" stroke-width="22"><path d="M-25 6Q0-8 25 6" transform="translate(98 42)rotate(0)" stroke="#123da3"/><path d="M-25 6Q0-8 25 6" transform="translate(234 50)rotate(25)" stroke="#ffbd17"/><path d="M-25 6Q0-8 25 6" transform="translate(27 126)rotate(-5)" stroke="#d71b20"/><path d="M-25 6Q0-8 25 6" transform="translate(160 143)rotate(-30)" stroke="#0b71d7"/><path d="M-25 6Q0-8 25 6" transform="translate(20 205)rotate(-25)" stroke="#ffbd17"/><path d="M-25 6Q0-8 25 6" transform="translate(228 300)rotate(-15)" stroke="#d71b20"/><path d="M-25 6Q0-8 25 6" transform="translate(97 326)rotate(70)" stroke="#123da3"/><path d="M-25 6Q0-8 25 6" transform="translate(122 480)rotate(8)" stroke="#ffbd17"/><path d="M-25 6Q0-8 25 6" transform="translate(5 566)rotate(30)" stroke="#d71b20"/><path d="M-25 6Q0-8 25 6" transform="translate(107 568)rotate(-55)" stroke="#0b71d7"/><path d="M-25 6Q0-8 25 6" transform="translate(14 692)rotate(40)" stroke="#123da3"/><path d="M-25 6Q0-8 25 6" transform="translate(1165 130)rotate(-70)" stroke="#ffbd17"/><path d="M-25 6Q0-8 25 6" transform="translate(1195 214)rotate(-30)" stroke="#d71b20"/><path d="M-25 6Q0-8 25 6" transform="translate(1300 418)rotate(30)" stroke="#123da3"/><path d="M-25 6Q0-8 25 6" transform="translate(1210 452)rotate(-55)" stroke="#ffbd17"/><path d="M-25 6Q0-8 25 6" transform="translate(1340 522)rotate(-65)" stroke="#d71b20"/><path d="M-25 6Q0-8 25 6" transform="translate(1330 636)rotate(-12)" stroke="#0b71d7"/><path d="M-25 6Q0-8 25 6" transform="translate(1380 724)rotate(-30)" stroke="#ffbd17"/><path d="M-25 6Q0-8 25 6" transform="translate(1400 1190)rotate(55)" stroke="#123da3"/><path d="M-25 6Q0-8 25 6" transform="translate(1235 1130)rotate(28)" stroke="#ffbd17"/><path d="M-25 6Q0-8 25 6" transform="translate(1316 1290)rotate(-70)" stroke="#d71b20"/><path d="M-25 6Q0-8 25 6" transform="translate(1395 1335)rotate(-65)" stroke="#0b71d7"/><path d="M-25 6Q0-8 25 6" transform="translate(880 1235)rotate(60)" stroke="#d71b20"/><path d="M-25 6Q0-8 25 6" transform="translate(1215 1345)rotate(40)" stroke="#ffbd17"/><path d="M-25 6Q0-8 25 6" transform="translate(1385 1500)rotate(35)" stroke="#123da3"/></g><circle cx="300" cy="120" r="15" fill="#d71b20"/><circle cx="1096" cy="84" r="15" fill="#123da3"/><circle cx="141" cy="644" r="15" fill="#ffbd17"/><circle cx="1188" cy="590" r="15" fill="#123da3"/><circle cx="985" cy="1330" r="15" fill="#123da3"/><circle cx="1290" cy="1010" r="15" fill="#d71b20"/>
+<g fill="none"><path d="M1338-10C1350 60 1420 100 1392 140 1370 172 1300 140 1298 184 1297 214 1330 238 1356 262" transform="translate(-10 -3.5)" stroke="#ffbd17" stroke-width="11"/><path d="M1338-10C1350 60 1420 100 1392 140 1370 172 1300 140 1298 184 1297 214 1330 238 1356 262" transform="translate(0 0.0)" stroke="#123da3" stroke-width="11"/><path d="M1338-10C1350 60 1420 100 1392 140 1370 172 1300 140 1298 184 1297 214 1330 238 1356 262" transform="translate(10 3.5)" stroke="#d71b20" stroke-width="11"/><path d="M12 358C34 410 40 470 -14 474" transform="translate(-10 -3.5)" stroke="#ffbd17" stroke-width="11"/><path d="M12 358C34 410 40 470 -14 474" transform="translate(0 0.0)" stroke="#123da3" stroke-width="11"/><path d="M12 358C34 410 40 470 -14 474" transform="translate(10 3.5)" stroke="#d71b20" stroke-width="11"/></g>
+<use href="#pupa" transform="translate(118 196)rotate(-35)scale(1.05)"/><use href="#pupa2" transform="translate(158 246)rotate(40)scale(0.95)"/><use href="#ogas" transform="translate(122 412)rotate(-18)scale(0.72)"/><use href="#pupa" transform="translate(352 600)rotate(68)scale(0.8)"/><use href="#pupa2" transform="translate(1040 572)rotate(-20)scale(1.0)"/><use href="#pupa2" transform="translate(1232 72)rotate(-18)scale(1.0)"/><use href="#pupa" transform="translate(1262 132)rotate(38)scale(1.05)"/><use href="#ogas" transform="translate(1352 322)rotate(20)scale(0.7)"/><use href="#pupa" transform="translate(1212 312)rotate(25)scale(0.72)"/><use href="#ogas" transform="translate(170 962)rotate(14)scale(0.95)"/><use href="#pupa2" transform="translate(1160 950)rotate(42)scale(1.0)"/><use href="#pupa" transform="translate(1216 902)rotate(-12)scale(1.05)"/><use href="#pupa" transform="translate(126 1200)rotate(28)scale(0.8)"/><use href="#pupa2" transform="translate(1040 1218)rotate(-52)scale(0.72)"/></svg>
+            <img src="assets/apliecibas/puki-kreisa.webp" style="left:-120px;top:1440px;width:560px" alt="">
+            <img src="assets/apliecibas/dejotaja.webp" style="left:775px;top:1300px;width:690px" alt="">
+            <div class="ap-kaste"></div>
+            <img src="assets/apliecibas/cietoksnis.webp" style="left:548px;top:1208px;width:262px" alt="">
+            <h2 class="r virs">APLIECĪBA</h2>
+            <p class="r apaks">PAR NEFORMĀLĀS IZGLĪTĪBAS PROGRAMMAS APGUVI</p>
+            <p class="r nr-p">apliecības reģistrācijas Nr.</p>
+            <p class="r prog"><span data-l="programma"></span></p>
+            <p class="r st"><span data-l="stundas"></span> stundu apjomā</p>
+            <div class="rez"><h3>Sasniegtie mācību rezultāti:</h3><ol data-l="rezultati"></ol></div>
+            <p class="r par">Šis dokuments ir elektroniski parakstīts ar drošu elektronisko parakstu un satur laika zīmogu</p>
+        </div>
+        <img class="ap-a2" src="assets/apliecibas/a2-fons.webp" width="1414" height="2000" alt="">
+        <p class="r izd"><span data-l="izdevejs"></span></p>
+        <p class="r nr"><span data-l="nr"></span></p>
+        <p class="r vards"><span data-l="vards"></span></p>
+        <p class="r ir"><span data-l="ir"></span></p>
+    </main>
+    <script src="apliecibas.js"></script>
+</body>
+</html>
