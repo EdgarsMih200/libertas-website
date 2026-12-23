@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Empanadillo un pazudušās krāsas — Libertas</title>
+    <link rel="icon" href="../../favicon.ico" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..600&family=Source+Sans+3:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="spele.css">
+    <script src="../../sezona.js"></script>
+</head>
+<body class="spele-lapa">
+    <h1 class="sp-slepts">Empanadillo un pazudušās krāsas: spāņu vārdu spēle</h1>
+    <canvas id="sp-pasaule" tabindex="0" role="application" aria-label="Spēles pasaule. Ej ar bultiņām, skenē ar atstarpi. Visi vārdi ir arī vārdu burtnīcā."></canvas>
+
+    <div class="sp-josla">
+        <a class="sp-poga sp-atpakal" href="../../index.html" aria-label="Uz Libertas sākumlapu"><img src="../../assets/libertas.png" alt="" width="500" height="216"></a>
+        <p class="sp-zona" id="sp-zona"></p>
+        <div class="sp-labi">
+            <button class="sp-poga" type="button" id="sp-skana" aria-pressed="true" aria-label="Skaņa">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="sp-ar" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="sp-bez" d="M17 9l5 6M22 9l-5 6"/></svg>
+            </button>
+            <button class="sp-poga sp-burtnica-poga" type="button" id="sp-atvert">Vārdi <b id="sp-skaits"></b></button>
+        </div>
+    </div>
+
+    <section class="sp-karte" id="sp-karte" aria-live="polite" hidden>
+        <canvas id="sp-karte-bilde" aria-hidden="true"></canvas>
+        <div class="sp-karte-teksts">
+            <p class="sp-es" lang="es" id="sp-es"></p>
+            <p class="sp-lv" id="sp-lv"></p>
+        </div>
+        <button class="sp-klausities" type="button" id="sp-klausities" aria-label="Klausīties vēlreiz">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+        </button>
+        <button class="sp-aizvert" type="button" id="sp-karte-aizvert" aria-label="Aizvērt">&times;</button>
+    </section>
+
+    <dialog class="sp-logs" id="sp-sakums" aria-labelledby="sp-sakums-v">
+        <div class="sp-logs-empa" id="sp-sakums-empa"></div>
+        <h2 id="sp-sakums-v">Empanadillo un pazudušās krāsas</h2>
+        <p>Dažas lietas šajā pasaulē ir kļuvušas pelēkas, jo neviens neatceras, kā tās sauc. Noskenē tās, uzzini to vārdus spāniski, un krāsas atgriezīsies.</p>
+        <p class="sp-vadiba sp-pele">Klikšķini, lai ietu un skenētu. Vari arī iet ar bultiņām un skenēt ar atstarpi.</p>
+        <p class="sp-vadiba sp-pirksts">Pieskaries zemei, lai ietu. Pieskaries pelēkai lietai, lai to noskenētu.</p>
+        <button class="btn-cta" type="button" id="sp-sakt">Doties ceļā</button>
+    </dialog>
+
+    <dialog class="sp-logs sp-burtnica" id="sp-burtnica" aria-labelledby="sp-burtnica-v">
+        <button class="sp-aizvert" type="button" data-aizvert aria-label="Aizvērt">&times;</button>
+        <h2 id="sp-burtnica-v">Vārdu burtnīca</h2>
+        <div id="sp-saraksts"></div>
+        <button class="sp-saite" type="button" id="sp-no-jauna">Sākt spēli no jauna</button>
+    </dialog>
+
+    <dialog class="sp-logs" id="sp-beigas" aria-labelledby="sp-beigas-v">
+        <div class="sp-logs-empa" id="sp-beigas-empa"></div>
+        <h2 id="sp-beigas-v"><span lang="es">¡Muy bien!</span> Pasaule atkal ir krāsaina</h2>
+        <p>Tu atradi visus 20 vārdus. Atkārto tos burtnīcā vai mācies tālāk kopā ar mums.</p>
+        <div class="sp-pogas">
+            <a class="btn-cta" href="../../kursi.html#spanu">Spāņu valodas kursi</a>
+            <button class="btn-secondary" type="button" data-aizvert>Pastaigāties vēl</button>
+        </div>
+    </dialog>
+
+    <script src="../../empanadillo.js"></script>
+    <script src="vardi.js"></script>
+    <script src="zimejumi.js"></script>
+    <script src="spele.js"></script>
+</body>
+</html>

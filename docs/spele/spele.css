@@ -1,0 +1,70 @@
+/* Spēle: pasaule ir pikseļi (canvas), saskarne ir parastais Libertas stils (papīrs, Lora, Source Sans). */
+body.spele-lapa { display: block; min-height: 0; height: 100dvh; overflow: hidden; background: #2B8197; overscroll-behavior: none; }
+.spele-lapa .empanadillo { display: none; } /* stūra palīgs: šeit viņš ir pasaulē */
+.sp-slepts { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#sp-pasaule { position: fixed; left: 0; top: 0; image-rendering: pixelated; touch-action: none; outline: none; cursor: default; -webkit-tap-highlight-color: transparent; }
+#sp-pasaule.uz-lietas { cursor: pointer; }
+
+.sp-josla { position: fixed; inset: 0 0 auto; padding: 12px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: start; pointer-events: none; }
+.sp-josla > *, .sp-labi > * { pointer-events: auto; }
+.sp-poga { min-width: 44px; height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--c-surface); color: var(--c-ink); border: 1px solid var(--c-line); border-radius: var(--r-sm); font: 600 1rem var(--ff-body); text-decoration: none; cursor: pointer; box-shadow: var(--shadow-2); white-space: nowrap; }
+.sp-poga:hover { background: var(--c-sunk); }
+.sp-poga svg, .sp-klausities svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sp-atpakal { justify-self: start; }
+.sp-atpakal img { height: 26px; width: auto; display: block; }
+.sp-labi { display: flex; gap: 8px; justify-self: end; }
+.sp-burtnica-poga b { color: var(--c-brand); font-variant-numeric: tabular-nums; }
+#sp-skana .sp-bez, #sp-skana[aria-pressed="false"] .sp-ar { display: none; }
+#sp-skana[aria-pressed="false"] .sp-bez { display: inline; }
+.sp-zona { margin: 0; min-height: 44px; padding: 6px 16px; display: flex; flex-direction: column; justify-content: center; text-align: center; line-height: 1.2; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-sm); box-shadow: var(--shadow-2); font-size: var(--fs-xs); color: var(--c-muted); white-space: nowrap; pointer-events: none; }
+.sp-zona b { font: 600 1.0625rem var(--ff-display); color: var(--c-ink); }
+
+.sp-karte { position: fixed; left: 50%; bottom: 24px; width: min(480px, 100vw - 24px); translate: -50% 0; display: flex; align-items: center; gap: 16px; padding: 16px 52px 16px 16px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-md); box-shadow: var(--shadow-3); }
+.sp-karte[hidden] { display: none; }
+.sp-karte canvas { flex: none; width: 96px; height: 96px; image-rendering: pixelated; background: var(--c-sage); border-radius: var(--r-sm); }
+.sp-karte-teksts { flex: 1; min-width: 0; }
+.sp-es { margin: 0; font: 600 clamp(1.5rem, 1.1rem + 1.8vw, 2.125rem)/1.15 var(--ff-display); color: var(--c-ink); }
+.sp-es i { font-style: normal; color: var(--c-accent); }
+.sp-lv { margin: 4px 0 0; font-size: 1.125rem; color: var(--c-muted); }
+.sp-klausities { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--c-accent); color: #fff; cursor: pointer; }
+.sp-klausities:hover { background: var(--c-accent-strong); }
+.sp-aizvert { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; background: none; font-size: 1.5rem; line-height: 1; color: var(--c-muted); cursor: pointer; border-radius: var(--r-sm); }
+.sp-aizvert:hover { background: var(--c-sunk); }
+
+.sp-logs { margin: auto; width: min(480px, 100vw - 24px); max-height: calc(100dvh - 24px); padding: 28px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-ink); box-shadow: var(--shadow-3); text-align: center; overflow-y: auto; }
+.sp-logs::backdrop { background: rgb(30 46 41 / .5); }
+.sp-logs h2 { font: 600 var(--fs-h3)/1.25 var(--ff-display); margin: 0 0 12px; text-wrap: balance; }
+.sp-logs p { margin: 0 0 16px; text-wrap: pretty; }
+.sp-logs .sp-vadiba { font-size: var(--fs-sm); color: var(--c-muted); }
+.sp-logs-empa svg { display: block; margin: 0 auto 8px; }
+.sp-pirksts { display: none; }
+@media (hover: none) and (pointer: coarse) { .sp-pirksts { display: block; } .sp-pele { display: none; } }
+.sp-pogas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+.sp-burtnica { width: min(680px, 100vw - 24px); text-align: left; }
+.sp-burtnica h3 { margin: 20px 0 8px; font: 600 1.0625rem var(--ff-body); display: flex; justify-content: space-between; }
+.sp-burtnica h3 span { color: var(--c-muted); font-weight: 400; }
+.sp-rezgis { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.sp-vards { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; text-align: left; font: inherit; line-height: 1.25; color: var(--c-ink); background: var(--c-bg); border: 1px solid var(--c-line); border-radius: var(--r-sm); }
+button.sp-vards { cursor: pointer; }
+button.sp-vards:hover { background: var(--c-accent-soft); }
+.sp-vards canvas { flex: none; width: 48px; height: 48px; image-rendering: pixelated; }
+.sp-vards b, .sp-vards small { display: block; }
+.sp-vards small { font-size: var(--fs-sm); color: var(--c-muted); }
+.sp-saite { margin-top: 20px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: var(--c-muted); text-decoration: underline; cursor: pointer; }
+
+@media (max-width: 560px) {
+    .sp-josla { padding: 8px; grid-template-columns: auto 1fr; }
+    .sp-zona { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
+    .sp-karte { bottom: 12px; gap: 12px; padding: 12px 44px 12px 12px; }
+    .sp-karte canvas { width: 72px; height: 72px; }
+    .sp-logs { padding: 20px; }
+    .sp-rezgis { grid-template-columns: 1fr 1fr; }
+    .sp-vards { gap: 6px; padding: 4px; }
+    .sp-vards canvas { width: 40px; height: 40px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .sp-karte:not([hidden]) { animation: sp-uzlec .25s var(--ease); }
+    @keyframes sp-uzlec { from { opacity: 0; transform: translateY(16px); } }
+}
+.sp-pogas .btn-secondary { width: auto; min-height: 48px; font-size: 1rem; }
