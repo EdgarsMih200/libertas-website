@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="600" height="320">
+<!-- Kāds ir mans līmenis? — kartītes vāks: ceļrādis ar līmeņiem kalnu takā (motīvs labajā pusē) -->
+<defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F1E8"/><stop offset="1" stop-color="#F2D3B8"/></linearGradient></defs>
+<rect width="600" height="320" fill="url(#d)"/>
+<circle cx="120" cy="86" r="34" fill="#F7C9A3"/>
+<path d="M0 210L90 130l60 48 90-96 110 104 90-70 160 100v94H0z" fill="#C9C5D6"/><path d="M240 82l-26 28 16-4 12 10 12-12 16 6z" fill="#FFFDF8"/>
+<path d="M0 230c120-40 220-30 320-10s200 0 280-20v120H0z" fill="#8FA3A6"/>
+<path d="M0 262c140-34 300-22 600-8v66H0z" fill="#5F7C6D"/>
+<path d="M250 320c20-24 90-26 130-38s10-22 50-30l16 1c-30 12 0 22-26 36s-60 18-66 31z" fill="#E9D9C2"/>
+<g stroke="#3B2F2F" stroke-width="3" stroke-linejoin="round"><path d="M452 64h14v232h-14z" fill="#8B5E3C"/><path d="M447 64l12-16 12 16z" fill="#8B5E3C"/>
+<path d="M466 78h86l20 21-20 21h-86z" fill="#6B1D1D"/><path d="M452 132h-92l-20 21 20 21h92z" fill="#B4502A"/><path d="M466 186h86l20 21-20 21h-86z" fill="#DDE5DA"/></g>
+<text x="512" y="108" font-family="Georgia,serif" font-size="26" font-weight="700" text-anchor="middle" fill="#FFFDF8">B1</text><text x="402" y="162" font-family="Georgia,serif" font-size="26" font-weight="700" text-anchor="middle" fill="#FFFDF8">A2</text><text x="512" y="216" font-family="Georgia,serif" font-size="26" font-weight="700" text-anchor="middle" fill="#34503F">A1</text>
+<path d="M430 300c4-14 10-14 12-2 4-16 12-14 12 0 4-12 12-12 14 2z" fill="#2F4A40"/>
+</svg>

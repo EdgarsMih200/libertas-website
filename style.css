@@ -831,6 +831,14 @@ html .lapas-josla.sc-kafija {
     --sc-snow-o: 0; --sc-bunting-o: 0; --sc-bird: #6B1D1D;
 }
 
+/* De tapas: silts Andalūzijas vakars (iedegti logi, bez sniega) */
+.sc-tapas,
+html .lapas-josla.sc-tapas {
+    --sc-sky1: #F6EBDD; --sc-sky2: #F2C9A6; --sc-sky3: #DE8F6C; --sc-sun: #E9805A; --sc-sun-o: 1; --sc-cloud: #FFF0E2;
+    --sc-lake: #D9B7A6; --sc-glint: #FFF3E2; --sc-window: #F2C46A; --sc-lights-o: 1;
+    --sc-snow-o: 0; --sc-bunting-o: 1; --sc-bird: #6B1D1D;
+}
+
 /* PRIEKŠROCĪBAS (josla zem hero) */
 .hero-prieksrocibas {
     background: var(--c-bg);
@@ -4915,6 +4923,8 @@ body.mat-norvegu .empanadillo { bottom: 84px; }
     text-align: left;
 }
 
+.kaf-slani--rinda { flex-direction: column; }   /* tapas: sastāvdaļas parastā secībā */
+
 .kaf-slani li { display: flex; align-items: center; gap: 8px; }
 
 .kaf-slani li::before {
@@ -4979,6 +4989,100 @@ body.mat-norvegu .empanadillo { bottom: 84px; }
     .kaf-slani { margin-top: 6px; }
     .kaf-barraquito { grid-template-columns: 1fr; justify-items: center; padding: 20px; }
     .kaf-barraquito > svg { width: 140px; height: 140px; }
+}
+
+/* LĪMEŅA TESTS (materiali-limena-tests.html + materiali-limena-tests.js; lt-* prefikss)
+   .lt-kaste = viena kartīte, kurā mainās skati: valodas izvēle, jautājums, rezultāts (.lt-kapnes = līmeņu kāpnes) */
+.lt-lapa { max-width: 800px; padding-top: var(--sp-7); padding-bottom: var(--sp-section); }
+
+.lt-kaste {
+    padding: clamp(20px, 4vw, 40px);
+    border-radius: var(--r-md);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    box-shadow: var(--shadow-2);
+}
+
+.lt-kaste h2:focus { outline: none; }   /* fokusu saņem no skripta, tā nav vadīkla */
+
+.lt-virsraksts { color: var(--c-brand); }
+
+.lt-valodas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin-top: var(--sp-5); }
+
+.lt-valoda,
+.lt-atbilde {
+    border: 1.5px solid var(--c-line-strong);
+    border-radius: var(--r-sm);
+    background: var(--c-bg);
+    color: var(--c-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--dur-1), background-color var(--dur-1);
+}
+
+.lt-valoda { display: grid; gap: 4px; padding: 20px 22px; }
+.lt-valoda strong { font-family: var(--ff-display); font-size: var(--fs-h3); color: var(--c-brand); }
+.lt-valoda span { font-size: var(--fs-sm); color: var(--c-muted); }
+
+.lt-valoda:hover,
+.lt-atbilde:hover,
+.lt-atbilde.izveleta { border-color: var(--c-accent); background: var(--c-accent-soft); }
+
+.lt-galva { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.lt-skaits { font-size: var(--fs-sm); color: var(--c-muted); }
+
+.lt-josla { display: flex; gap: 6px; margin: var(--sp-4) 0 var(--sp-5); }
+.lt-josla i { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--c-sunk); }
+.lt-josla i.ir { background: var(--c-success); }
+.lt-josla i.sis { background: var(--c-accent); }
+
+.lt-jautajums { font-size: var(--fs-h3); font-weight: 600; line-height: 1.5; }
+.lt-tukss { display: inline-block; width: 3.5em; border-bottom: 2px solid var(--c-accent); }
+
+.lt-atbildes { display: grid; gap: 10px; margin-top: var(--sp-5); }
+.lt-atbilde { min-height: 52px; padding: 12px 18px; font-weight: 600; }
+.lt-atbilde--nezinu { border-style: dashed; background: none; color: var(--c-muted); font-weight: 400; }
+
+.lt-apaksa { margin-top: var(--sp-5); }
+.lt-teksts { margin-top: var(--sp-3); font-size: var(--fs-lead); }
+
+.lt-kapnes { display: flex; align-items: flex-end; gap: 8px; margin: var(--sp-5) 0; list-style: none; }
+
+.lt-kapnes li {
+    flex: 1;
+    display: grid;
+    align-content: center;
+    min-height: 64px;
+    padding: 8px;
+    border-radius: var(--r-xs);
+    background: var(--c-sunk);
+    color: var(--c-muted);
+    text-align: center;
+    font-size: var(--fs-xs);
+    line-height: 1.3;
+}
+
+.lt-kapnes li:nth-child(2) { min-height: 84px; }
+.lt-kapnes li:nth-child(3) { min-height: 104px; }
+.lt-kapnes li:nth-child(4) { min-height: 124px; }
+.lt-kapnes b { font-size: 1.125rem; }
+.lt-kapnes li.ir { background: var(--c-success-bg); color: var(--c-success); }
+.lt-kapnes li.sis { background: var(--c-accent-strong); color: var(--c-on-accent); }
+
+.lt-pogas { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+
+.lt-kludas { margin-top: var(--sp-5); }
+.lt-kludas ul { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); list-style: none; }
+.lt-kludas li { padding-top: var(--sp-3); border-top: 1px solid var(--c-line); }
+.lt-kludas li span { display: block; color: var(--c-muted); font-size: var(--fs-sm); }
+
+.lt-piezime { margin-top: var(--sp-5); font-size: var(--fs-sm); color: var(--c-muted); }
+.lt-blogs { margin-top: var(--sp-5); text-align: center; color: var(--c-muted); }
+
+@media (max-width: 560px) {
+    .lt-valodas { grid-template-columns: 1fr; }
+    .lt-pogas > * { width: 100%; }
 }
 
 /* CEĻOJUMA KOMPLEKTS (materiali-celojums.html + materiali-celojums.js; ck-* prefikss)

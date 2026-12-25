@@ -2,7 +2,7 @@
    Katra lapa = viena A4 loksne (.dr-lapa, 210 × 297 mm). Uz ekrāna loksnes stāv viena zem otras uz papīra fona,
    drukājot katra ir savā lappusē. Lai lapās nepaliek tukši caurumi, katras loksnes pēdējais bloks izplešas
    (.dr-aug: līniju laukums, kartītes, rakstīšanas rāmis) un aizpilda atlikušo vietu.
-   Tēmas: body.dr--ziema (spāņu Ziemassvētki), .dr--anglu, .dr--muertos, .dr--norvegu, .dr--zviedru, .dr--kafija, .dr--celojums */
+   Tēmas: body.dr--ziema (spāņu Ziemassvētki), .dr--anglu, .dr--muertos, .dr--norvegu, .dr--zviedru, .dr--kafija, .dr--tapas, .dr--celojums */
 
 :root {
     --c-bg: #F6F1E8; --c-surface: #FFFDF8; --c-sunk: #EDE5D8; --c-line: #D9CFC0; --c-line-strong: #8C8273;
@@ -30,6 +30,7 @@
 .dr--norvegu { --t-1: #4A3550; --t-2: #5FA37A; --t-soft: #ECE4F0; --t-soft-2: #E0F0E6; --t-ink: #4A3550; }
 .dr--zviedru { --t-1: #9E2B25; --t-2: #2F5878; --t-soft: #F5E0DD; --t-soft-2: #E2EBF2; --t-ink: #6B1D1D; }
 .dr--kafija { --t-1: #8B4A22; --t-2: #2F7A8C; --t-soft: #F3E4D6; --t-soft-2: #DCEBEE; --t-ink: #4A2C1D; }
+.dr--tapas { --t-1: #A33B2A; --t-2: #5F7A34; --t-soft: #F8E3D6; --t-soft-2: #E8EED9; --t-ink: #4A1F24; }
 .dr--celojums { --t-1: #2F6B7A; --t-2: #B4502A; --t-soft: #DCEBEE; --t-soft-2: #F6E1D5; --t-ink: #1F4A5C; }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -173,6 +174,8 @@ svg { display: block; }
 .dr--muertos .dr-vaks::after { background: linear-gradient(90deg, rgb(64 26 54 / .86) 0%, rgb(64 26 54 / .6) 46%, rgb(64 26 54 / 0) 74%); }
 .dr--kafija .dr-vaks { color: #fff; }
 .dr--kafija .dr-vaks::after { background: linear-gradient(90deg, rgb(58 34 22 / .86) 0%, rgb(58 34 22 / .6) 46%, rgb(58 34 22 / 0) 74%); }
+.dr--tapas .dr-vaks { color: #fff; }
+.dr--tapas .dr-vaks::after { background: linear-gradient(90deg, rgb(54 24 38 / .88) 0%, rgb(54 24 38 / .6) 46%, rgb(54 24 38 / 0) 72%); }
 .dr--celojums .dr-vaks { color: #fff; }
 .dr--celojums .dr-vaks::after { background: linear-gradient(90deg, rgb(20 52 64 / .88) 0%, rgb(20 52 64 / .6) 46%, rgb(20 52 64 / 0) 72%); }
 .dr-vaks:has(.dr-vaks-attels--pilns) .dr-vaks-zime { display: none; }   /* ilustrētajos vākos zīmogs aizsegtu zīmējumu */

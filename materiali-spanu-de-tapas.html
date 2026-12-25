@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>De tapas: spāņu uzkodas un pasūtīšana (A1) — Noderīgi materiāli — Libertas</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..600&family=Source+Sans+3:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+    <script src="sezona.js"></script>
+</head>
+<body class="mat-lapa mat-nodarbiba mat-tapas">
+
+    <!-- Galvene / Navigācija -->
+    <header class="site-header">
+        <div class="container nav-wrapper">
+            <a href="index.html" class="logo" aria-label="Libertas – uz sākumlapu">
+                <img src="assets/libertas.png" alt="LIBERTAS Logo" width="500" height="216">
+            </a>
+            <button class="izvelnes-poga" type="button" aria-expanded="false" aria-controls="galvena-izvelne" aria-label="Atvērt izvēlni">
+                <svg class="izvelnes-ikona" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+                    <path class="ikona-atvert" d="M4 7h16M4 12h16M4 17h16"/>
+                    <path class="ikona-aizvert" d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
+            <nav class="main-nav" id="galvena-izvelne" aria-label="Galvenā izvēlne">
+                <a href="kursi.html">Kursi</a>
+<a href="tirdzins.html">Tirdziņš</a>
+                <a href="materiali.html" aria-current="page">Noderīgi materiāli</a>
+                <a href="blogs.html">Blogs</a>
+                <a href="par-mums.html">Par mums</a>
+            </nav>
+        </div>
+    </header>
+
+
+    <!-- Materiāla virsraksts (.sc-tapas = silts Andalūzijas vakars, bez sniega) -->
+    <section class="mat-hero lapas-josla lapas-josla--augsta sc-tapas">
+        <div class="lapas-josla-ainava" aria-hidden="true">
+            <svg viewBox="0 200 1440 430" preserveAspectRatio="xMidYMax slice" focusable="false"><use href="assets/scene/ainava.svg#sc-sun"/><use href="assets/scene/ainava.svg#sc-clouds"/><use href="assets/scene/ainava.svg#sc-birds" transform="translate(-150 60)"/><use href="assets/scene/ainava.svg#sc-far"/><use href="assets/scene/ainava.svg#sc-lake"/><use href="assets/scene/ainava.svg#sc-mid"/><use href="assets/scene/ainava.svg#sc-near"/></svg>
+        </div>
+        <div class="container mat-hero-iekssa lapas-josla-saturs">
+            <a href="materiali.html" class="mat-atpakal"><svg class="mat-atpakal-ikona" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Visi materiāli</a>
+            <div class="mat-birkas">
+                <span class="mat-limenis">A1</span>
+                <span class="mat-valoda">Spāņu valoda</span>
+            </div>
+            <h1><span lang="es" class="mat-hero-es">De tapas</span> Tapu bārā spāņu valodā</h1>
+            <p class="mat-hero-teksts">
+                Kā atrast galdiņu, izlasīt ēdienkarti un pasūtīt uzkodas visiem: ēdienu nosaukumi, pieklājīgas frāzes,
+                <span lang="es">me gusta</span> un <span lang="es">quiero</span>, kā arī atšķirība starp <span lang="es">tapa</span> un <span lang="es">ración</span>. Spied <svg class="ikona-skana" viewBox="0 0 24 24" role="img" aria-label="skaļruņa pogu" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none"/></svg>, lai dzirdētu izrunu.
+            </p>
+            <ul class="mat-statistika">
+                <li><strong>20</strong> vārdi</li>
+                <li><strong>10</strong> frāzes</li>
+                <li><strong>4</strong> uzdevumi</li>
+                <li><strong>~35</strong> min</li>
+            </ul>
+            <div class="mat-hero-pogas">
+                <a href="#vardi" class="btn-cta">Sākt nodarbību</a>
+                <a href="materiali-spanu-de-tapas-druka.html" class="btn-secondary mat-poga-druka"><svg class="btn-ikona" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></svg>Drukāt / PDF</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="container mat-izkartojums">
+        <!-- Satura rādītājs (sānos) -->
+        <nav class="mat-saturs" aria-label="Saturs">
+            <span class="mat-saturs-virsraksts">Saturs</span>
+            <a href="#vardi"><span>1</span> Vārdi</a>
+            <a href="#frazes"><span>2</span> Frāzes</a>
+            <a href="#gramatika"><span>3</span> Gramatika</a>
+            <a href="#dialogs"><span>4</span> Dialogs</a>
+            <a href="#tapas"><span>5</span> Tapu ceļvedis</a>
+            <a href="#kultura"><span>6</span> Tapu kultūra</a>
+            <a href="#uzdevumi"><span>7</span> Uzdevumi</a>
+        </nav>
+
+        <main class="mat-galvenais">
+
+            <!-- 1. TAPU BĀRA VĀRDI (ilustrācijas: assets/materiali/de-tapas/ikonas.svg) -->
+            <section class="mat-sadala" id="vardi">
+                <h2><span class="mat-nr">1</span> Tapu bāra vārdi</h2>
+                <p class="mat-ievads">Uzklikšķini uz kartītes, lai redzētu tulkojumu. Mācies vārdu kopā ar artikulu:
+                    <span class="art-el">el / los</span> — vīriešu dzimte, <span class="art-la">la / las</span> — sieviešu dzimte.</p>
+                <ul class="vardu-rezgis">
+                    <li class="vards" data-es="la tapa">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-tapa"/></svg><span class="vards-es" lang="es"><span class="art-la">la</span> tapa</span></span>
+                            <span class="vards-puse vards-aizmugure">neliela uzkoda pie dzēriena</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="la ración">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-racion"/></svg><span class="vards-es" lang="es"><span class="art-la">la</span> ración</span></span>
+                            <span class="vards-puse vards-aizmugure">liela porcija, ko dala vairāki</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="el pincho">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-pincho"/></svg><span class="vards-es" lang="es"><span class="art-el">el</span> pincho</span></span>
+                            <span class="vards-puse vards-aizmugure">uzkoda uz maizes ar iesmiņu</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="la carta">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-carta"/></svg><span class="vards-es" lang="es"><span class="art-la">la</span> carta</span></span>
+                            <span class="vards-puse vards-aizmugure">ēdienkarte</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="la tortilla">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-tortilla"/></svg><span class="vards-es" lang="es"><span class="art-la">la</span> tortilla</span></span>
+                            <span class="vards-puse vards-aizmugure">spāņu omlete ar kartupeļiem</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="las croquetas">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-croquetas"/></svg><span class="vards-es" lang="es"><span class="art-la">las</span> croquetas</span></span>
+                            <span class="vards-puse vards-aizmugure">kroketes — ceptas, krēmīgas uzkodas</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="el jamón">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-jamon"/></svg><span class="vards-es" lang="es"><span class="art-el">el</span> jamón</span></span>
+                            <span class="vards-puse vards-aizmugure">vītināts šķiņķis</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="el queso">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-queso"/></svg><span class="vards-es" lang="es"><span class="art-el">el</span> queso</span></span>
+                            <span class="vards-puse vards-aizmugure">siers</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="las aceitunas">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-aceitunas"/></svg><span class="vards-es" lang="es"><span class="art-la">las</span> aceitunas</span></span>
+                            <span class="vards-puse vards-aizmugure">olīvas</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="las gambas">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-gambas"/></svg><span class="vards-es" lang="es"><span class="art-la">las</span> gambas</span></span>
+                            <span class="vards-puse vards-aizmugure">garneles</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="los calamares">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-calamares"/></svg><span class="vards-es" lang="es"><span class="art-el">los</span> calamares</span></span>
+                            <span class="vards-puse vards-aizmugure">kalmāri (bieži cepti gredzeni)</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="las patatas bravas">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-bravas"/></svg><span class="vards-es" lang="es"><span class="art-la">las</span> patatas bravas</span></span>
+                            <span class="vards-puse vards-aizmugure">cepti kartupeļi ar pikantu mērci</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="el pulpo">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-pulpo"/></svg><span class="vards-es" lang="es"><span class="art-el">el</span> pulpo</span></span>
+                            <span class="vards-puse vards-aizmugure">astoņkājis</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="el chorizo">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-chorizo"/></svg><span class="vards-es" lang="es"><span class="art-el">el</span> chorizo</span></span>
+                            <span class="vards-puse vards-aizmugure">desa ar papriku</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="los pimientos de Padrón">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-pimientos"/></svg><span class="vards-es" lang="es"><span class="art-el">los</span> pimientos de Padrón</span></span>
+                            <span class="vards-puse vards-aizmugure">mazi, cepti zaļie pipari</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="el pan">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-pan"/></svg><span class="vards-es" lang="es"><span class="art-el">el</span> pan</span></span>
+                            <span class="vards-puse vards-aizmugure">maize</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="la ensalada">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-ensalada"/></svg><span class="vards-es" lang="es"><span class="art-la">la</span> ensalada</span></span>
+                            <span class="vards-puse vards-aizmugure">salāti</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="la caña">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-cana"/></svg><span class="vards-es" lang="es"><span class="art-la">la</span> caña</span></span>
+                            <span class="vards-puse vards-aizmugure">neliela glāze izlejamā alus</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="el vino tinto">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-vino"/></svg><span class="vards-es" lang="es"><span class="art-el">el</span> vino tinto</span></span>
+                            <span class="vards-puse vards-aizmugure">sarkanvīns</span>
+                        </button>
+                    </li>
+                    <li class="vards" data-es="el agua con gas">
+                        <button type="button" class="vards-karte" aria-pressed="false">
+                            <span class="vards-puse vards-prieksa"><svg class="vards-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-agua"/></svg><span class="vards-es" lang="es"><span class="art-el">el</span> agua con gas</span></span>
+                            <span class="vards-puse vards-aizmugure">gāzēts ūdens</span>
+                        </button>
+                    </li>
+                </ul>
+                <p class="mat-padoms"><span aria-hidden="true">💡</span> Spānijā <strong lang="es">tortilla</strong> ir omlete ar kartupeļiem, bet Meksikā — plāna kukurūzas vai kviešu plātsmaize. Viens vārds, divi pavisam citi ēdieni!</p>
+            </section>
+
+            <!-- 2. FRĀZES -->
+            <section class="mat-sadala" id="frazes">
+                <h2><span class="mat-nr">2</span> Frāzes</h2>
+                <ul class="frazu-saraksts">
+                    <li data-es="¿Tienen mesa para dos?"><span class="fraze-teksts"><span class="es" lang="es">¿Tienen mesa para dos?</span><span class="lv">Vai jums ir galdiņš diviem?</span></span></li>
+                    <li data-es="¿Nos trae la carta, por favor?"><span class="fraze-teksts"><span class="es" lang="es">¿Nos trae la carta, por favor?</span><span class="lv">Vai atnesīsiet mums ēdienkarti, lūdzu?</span></span></li>
+                    <li data-es="¿Qué nos recomienda?"><span class="fraze-teksts"><span class="es" lang="es">¿Qué nos recomienda?</span><span class="lv">Ko jūs mums ieteiktu?</span></span></li>
+                    <li data-es="Queremos compartir unas tapas."><span class="fraze-teksts"><span class="es" lang="es">Queremos compartir unas tapas.</span><span class="lv">Mēs gribam ņemt dažas uzkodas kopīgi.</span></span></li>
+                    <li data-es="Una ración de calamares, por favor."><span class="fraze-teksts"><span class="es" lang="es">Una ración de calamares, por favor.</span><span class="lv">Vienu lielo porciju kalmāru, lūdzu.</span></span></li>
+                    <li data-es="¿Qué lleva la ensalada?"><span class="fraze-teksts"><span class="es" lang="es">¿Qué lleva la ensalada?</span><span class="lv">Kas ir salātos?</span></span></li>
+                    <li data-es="No como carne."><span class="fraze-teksts"><span class="es" lang="es">No como carne.</span><span class="lv">Es neēdu gaļu.</span></span></li>
+                    <li data-es="Soy alérgica al marisco."><span class="fraze-teksts"><span class="es" lang="es">Soy alérgica al marisco.</span><span class="lv">Man ir alerģija pret jūras veltēm. (saka sieviete)</span></span></li>
+                    <li data-es="¡Está muy rico!"><span class="fraze-teksts"><span class="es" lang="es">¡Está muy rico!</span><span class="lv">Ļoti garšīgi!</span></span></li>
+                    <li data-es="La cuenta, por favor."><span class="fraze-teksts"><span class="es" lang="es">La cuenta, por favor.</span><span class="lv">Rēķinu, lūdzu.</span></span></li>
+                </ul>
+                <p class="mat-padoms"><span aria-hidden="true">💡</span> Vīrietis saka <em lang="es">Soy alérgic<b>o</b></em>, sieviete — <em lang="es">Soy alérgic<b>a</b></em>. Citas noderīgas alerģijas: <em lang="es">a los frutos secos</em> (riekstiem), <em lang="es">al gluten</em> (glutēnam), <em lang="es">a la leche</em> (pienam).</p>
+            </section>
+
+            <!-- 3. GRAMATIKA -->
+            <section class="mat-sadala" id="gramatika">
+                <h2><span class="mat-nr">3</span> Gramatika</h2>
+                <h3>Man garšo: <em lang="es">me gusta</em> vai <em lang="es">me gustan</em></h3>
+                <div class="likumu-rezgis">
+                    <div class="likums"><span class="likums-galotne" lang="es">gusta</span><p>Ja garšo viena lieta (vienskaitlis).</p><span lang="es">Me <b>gusta</b> el queso.</span></div>
+                    <div class="likums"><span class="likums-galotne" lang="es">gustan</span><p>Ja garšo vairākas lietas (daudzskaitlis).</p><span lang="es">Me <b>gustan</b> las aceitunas.</span></div>
+                    <div class="likums"><span class="likums-galotne" lang="es">no me…</span><p>Ja negaršo — <em lang="es">no</em> liek pašā sākumā.</p><span lang="es"><b>No me gusta</b> el pulpo.</span></div>
+                </div>
+                <p class="mat-padoms"><span aria-hidden="true">💡</span> Teikums veidots tāpat kā latviski: <em lang="es">me gusta el queso</em> — <em>man garšo siers</em>. Pārējām personām: <strong lang="es">te</strong> (tev), <strong lang="es">le</strong> (viņam, viņai, jums pieklājīgi), <strong lang="es">nos</strong> (mums), <strong lang="es">os</strong> (jums), <strong lang="es">les</strong> (viņiem). Un artikuls paliek: <em lang="es">me gusta <b>el</b> queso</em>.</p>
+
+                <h3>Darbības vārds <em lang="es">querer</em> — gribēt</h3>
+                <div class="locijumi">
+                    <div data-es="yo quiero"><span lang="es">yo <b>quiero</b></span><small>es gribu</small></div>
+                    <div data-es="nosotros queremos"><span lang="es">nosotros <b>queremos</b></span><small>mēs gribam</small></div>
+                    <div data-es="tú quieres"><span lang="es">tú <b>quieres</b></span><small>tu gribi</small></div>
+                    <div data-es="vosotros queréis"><span lang="es">vosotros <b>queréis</b></span><small>jūs gribat</small></div>
+                    <div data-es="él quiere"><span lang="es">él / ella <b>quiere</b></span><small>viņš / viņa grib</small></div>
+                    <div data-es="ellos quieren"><span lang="es">ellos / ellas <b>quieren</b></span><small>viņi / viņas grib</small></div>
+                </div>
+                <p class="mat-padoms"><span aria-hidden="true">💡</span> Saknē <strong>e</strong> pārvēršas par <strong>ie</strong> visur, izņemot <em lang="es">nosotros</em> un <em lang="es">vosotros</em>. Aiz <em lang="es">querer</em> var likt lietu vai darbību: <em lang="es">Quiero una caña.</em> · <em lang="es">Queremos compartir.</em> Vienam pašam pieklājīgāk skan <em lang="es">Quería…</em> — es vēlētos.</p>
+            </section>
+
+            <!-- 4. DIALOGS: VAKARS SEVILJĀ -->
+            <section class="mat-sadala" id="dialogs">
+                <h2><span class="mat-nr">4</span> Dialogs: vakars Seviljā</h2>
+                <div class="dialoga-riki">
+                    <button type="button" class="mat-poga-maza" id="klausities-dialogu" hidden><svg class="btn-ikona" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg>Klausīties visu dialogu</button>
+                    <label class="mat-sledzis"><input type="checkbox" id="radit-tulkojumu"> Rādīt tulkojumu</label>
+                </div>
+                <div class="cats">
+                    <div class="replika replika--p" data-es="¡Buenas noches! ¿Cuántos son?">
+                        <span class="replika-avatars" aria-hidden="true">C</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Camarero</strong>
+                            <span class="es" lang="es">¡Buenas noches! ¿Cuántos son?</span>
+                            <span class="lv">Labvakar! Cik jūs esat?</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--a" data-es="Somos dos. ¿Tienen mesa en la terraza?">
+                        <span class="replika-avatars" aria-hidden="true">M</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Marta</strong>
+                            <span class="es" lang="es">Somos dos. ¿Tienen mesa en la terraza?</span>
+                            <span class="lv">Mēs esam divi. Vai jums ir galdiņš terasē?</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--p" data-es="Sí, claro. ¿Qué quieren beber?">
+                        <span class="replika-avatars" aria-hidden="true">C</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Camarero</strong>
+                            <span class="es" lang="es">Sí, claro. ¿Qué quieren beber?</span>
+                            <span class="lv">Jā, protams. Ko vēlaties dzert?</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--a" data-es="Una caña y un agua con gas, por favor.">
+                        <span class="replika-avatars" aria-hidden="true">M</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Marta</strong>
+                            <span class="es" lang="es">Una caña y un agua con gas, por favor.</span>
+                            <span class="lv">Vienu nelielu alu un gāzētu ūdeni, lūdzu.</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--p" data-es="Muy bien. ¿Y para comer?">
+                        <span class="replika-avatars" aria-hidden="true">C</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Camarero</strong>
+                            <span class="es" lang="es">Muy bien. ¿Y para comer?</span>
+                            <span class="lv">Labi. Un ko ēdīsiet?</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--a" data-es="Queremos compartir unas tapas. ¿Qué nos recomienda?">
+                        <span class="replika-avatars" aria-hidden="true">M</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Marta</strong>
+                            <span class="es" lang="es">Queremos compartir unas tapas. ¿Qué nos recomienda?</span>
+                            <span class="lv">Mēs gribam ņemt dažas uzkodas kopīgi. Ko jūs mums ieteiktu?</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--p" data-es="Las gambas al ajillo y las croquetas de jamón.">
+                        <span class="replika-avatars" aria-hidden="true">C</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Camarero</strong>
+                            <span class="es" lang="es">Las gambas al ajillo y las croquetas de jamón.</span>
+                            <span class="lv">Garneles ķiploku eļļā un kroketes ar šķiņķi.</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--a" data-es="No me gustan las gambas. ¿Las patatas bravas pican mucho?">
+                        <span class="replika-avatars" aria-hidden="true">M</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Marta</strong>
+                            <span class="es" lang="es">No me gustan las gambas. ¿Las patatas bravas pican mucho?</span>
+                            <span class="lv">Man negaršo garneles. Vai kartupeļi ar mērci ir ļoti asi?</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--p" data-es="No, pican solo un poco.">
+                        <span class="replika-avatars" aria-hidden="true">C</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Camarero</strong>
+                            <span class="es" lang="es">No, pican solo un poco.</span>
+                            <span class="lv">Nē, tie ir tikai mazliet asi.</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--a" data-es="Perfecto. Entonces, unas croquetas y una ración de patatas bravas.">
+                        <span class="replika-avatars" aria-hidden="true">M</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Marta</strong>
+                            <span class="es" lang="es">Perfecto. Entonces, unas croquetas y una ración de patatas bravas.</span>
+                            <span class="lv">Lieliski. Tad kroketes un lielo porciju kartupeļu ar mērci.</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--p" data-es="Aquí tienen. ¡Que aproveche!">
+                        <span class="replika-avatars" aria-hidden="true">C</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Camarero</strong>
+                            <span class="es" lang="es">Aquí tienen. ¡Que aproveche!</span>
+                            <span class="lv">Lūdzu! Labu apetīti!</span>
+                        </div>
+                    </div>
+                    <div class="replika replika--a" data-es="¡Qué rico! Y la cuenta, por favor.">
+                        <span class="replika-avatars" aria-hidden="true">M</span>
+                        <div class="replika-burbulis" data-runa-vieta>
+                            <strong>Marta</strong>
+                            <span class="es" lang="es">¡Qué rico! Y la cuenta, por favor.</span>
+                            <span class="lv">Cik garšīgi! Un rēķinu, lūdzu.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. TAPU CEĻVEDIS: KAS IR ŠĶĪVĪ? -->
+            <section class="mat-sadala" id="tapas">
+                <h2><span class="mat-nr">5</span> Tapu ceļvedis: kas ir šķīvī?</h2>
+                <p class="mat-ievads">Seši ēdieni, ko atradīsi gandrīz katrā tapu bārā, un no kā tie sastāv.</p>
+                <ul class="kaf-celvedis">
+                    <li class="kaf-karte">
+                        <svg class="kaf-karte-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-tortilla"/></svg>
+                        <span class="kaf-karte-kur">Visa Spānija</span>
+                        <h3 lang="es">Tortilla española</h3>
+                        <ul class="kaf-slani kaf-slani--rinda"><li style="--k: #FFF3C9">olas</li><li style="--k: #EFC05A">kartupeļi</li><li style="--k: #E8D6BC">sīpoli (ne vienmēr)</li></ul>
+                        <p>Bieza omlete, ko ēd siltu vai aukstu. Ar sīpoliem vai bez? Par to spāņi strīdas gadiem.</p>
+                    </li>
+                    <li class="kaf-karte">
+                        <svg class="kaf-karte-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-croquetas"/></svg>
+                        <span class="kaf-karte-kur">Visa Spānija</span>
+                        <h3 lang="es">Croquetas</h3>
+                        <ul class="kaf-slani kaf-slani--rinda"><li style="--k: #FBF4E6">bieza baltā mērce</li><li style="--k: #B23A3A">šķiņķis, sēnes vai zivs</li><li style="--k: #D08A3C">rīvmaize</li></ul>
+                        <p>Ārpusē kraukšķīgas, iekšā krēmīgas. Mājas gatavotās kartē sauc <em lang="es">croquetas caseras</em>.</p>
+                    </li>
+                    <li class="kaf-karte">
+                        <svg class="kaf-karte-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-bravas"/></svg>
+                        <span class="kaf-karte-kur">Madride</span>
+                        <h3 lang="es">Patatas bravas</h3>
+                        <ul class="kaf-slani kaf-slani--rinda"><li style="--k: #EFC05A">cepti kartupeļi</li><li style="--k: #C8432F">pikanta sarkanā mērce</li></ul>
+                        <p><em lang="es">Bravo</em> nozīmē “drosmīgs, nikns”. Bet nebaidies: parasti tās ir tikai mazliet asas.</p>
+                    </li>
+                    <li class="kaf-karte">
+                        <svg class="kaf-karte-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-gambas"/></svg>
+                        <span class="kaf-karte-kur">Madride un dienvidi</span>
+                        <h3 lang="es">Gambas al ajillo</h3>
+                        <ul class="kaf-slani kaf-slani--rinda"><li style="--k: #F08A63">garneles</li><li style="--k: #FFF7DF">ķiploki</li><li style="--k: #E9B949">karsta olīveļļa</li></ul>
+                        <p>Atnes čurkstošas māla bļodiņā. Eļļu, kas paliek pāri, uzsūc ar maizi.</p>
+                    </li>
+                    <li class="kaf-karte">
+                        <svg class="kaf-karte-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-pulpo"/></svg>
+                        <span class="kaf-karte-kur">Galisija</span>
+                        <h3 lang="es">Pulpo a la gallega</h3>
+                        <ul class="kaf-slani kaf-slani--rinda"><li style="--k: #B4566B">vārīts astoņkājis</li><li style="--k: #D9532C">paprika</li><li style="--k: #E9B949">olīveļļa un sāls</li></ul>
+                        <p>Tradicionāli to pasniedz uz koka šķīvja, bieži kopā ar vārītiem kartupeļiem.</p>
+                    </li>
+                    <li class="kaf-karte">
+                        <svg class="kaf-karte-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-pimientos"/></svg>
+                        <span class="kaf-karte-kur">Galisija</span>
+                        <h3 lang="es">Pimientos de Padrón</h3>
+                        <ul class="kaf-slani kaf-slani--rinda"><li style="--k: #5C8A45">mazi zaļie pipari</li><li style="--k: #FBF7EF">rupjā sāls</li></ul>
+                        <p>Loterija uz šķīvja: lielākā daļa ir maigi, bet pa kādam gadās ļoti ass!</p>
+                    </li>
+                </ul>
+
+                <div class="kaf-barraquito">
+                    <svg class="kaf-barraquito-attels" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="assets/materiali/de-tapas/ikonas.svg#t-racion"/></svg>
+                    <div>
+                        <span class="kaf-karte-kur">Cik daudz pasūtīt?</span>
+                        <h3><span lang="es">Tapa</span>, <span lang="es">media ración</span> vai <span lang="es">ración</span>?</h3>
+                        <p>Vienu un to pašu ēdienu bieži var pasūtīt trijos izmēros:</p>
+                        <ol class="kaf-slani"><li style="--k: #FBF4E6"><span><b lang="es">una tapa</b> — daži kumosi vienam</span></li><li style="--k: #F2C14E"><span><b lang="es">media ración</b> — puse porcijas, pietiek diviem</span></li><li style="--k: #E0A43A"><span><b lang="es">una ración</b> — pilns šķīvis visam galdam</span></li></ol>
+                        <p>Četriem draugiem parasti pietiek ar trim vai četrām <span lang="es">raciones</span> un maizi. Ja nepietiek, pasūtiet vēl: tapu bārā neviens nesteidzas.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. TAPU KULTŪRA -->
+            <section class="mat-sadala" id="kultura">
+                <h2><span class="mat-nr">6</span> Tapu kultūra</h2>
+                <ol class="laika-josla laika-josla--ikonas">
+                    <li><span class="laika-emoji" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 10h14M6 10l1 10h10l1-10M9 6c-1-1.500 1-2 0-3.500M15 6c-1-1.500 1-2 0-3.500"/></svg></span><div><span class="laika-datums">Stāsts</span><strong><span lang="es">La tapa</span> = vāciņš</strong><p><span lang="es">Tapar</span> nozīmē “aizsegt”. Stāsta, ka kādreiz uz glāzes lika maizes vai šķiņķa šķēli, lai vīnā nekristu mušas, — un tā radās tapa. Vai tā tiešām bija, neviens droši nezina.</p></div></li>
+                    <li><span class="laika-emoji" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></span><div><span class="laika-datums">ap 13.00</span><strong lang="es">El aperitivo</strong><p>Pirms pusdienām, īpaši nedēļas nogalē, iedzer <span lang="es">una caña</span> un apēd dažas olīvas. Pusdienas Spānijā sākas tikai ap 14.00.</p></div></li>
+                    <li><span class="laika-emoji" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20c3 0 3-5 6-5s3 3 6 3 4-3 4-6"/><circle cx="5" cy="7" r="2.500"/><circle cx="19" cy="7" r="2.500"/></svg></span><div><span class="laika-datums">vakarā</span><strong lang="es">Ir de tapas</strong><p>Visu vakaru nesēž vienā vietā: vienā bārā apēd vienu uzkodu, tad iet uz nākamo. Vakariņas parasti sākas ap 21.00.</p></div></li>
+                    <li><span class="laika-emoji" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.500-7-11.500a7 7 0 0 1 14 0C19 14.500 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><span class="laika-datums">Granada</span><strong lang="es">Tapa gratis</strong><p>Granadā daudzos bāros pie dzēriena tapu atnes bez maksas. Citur Spānijā tā parasti jāpasūta un jāmaksā atsevišķi.</p></div></li>
+                    <li><span class="laika-emoji" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 8h8M7 13h10"/></svg></span><div><span class="laika-datums">Basku zeme</span><strong lang="es">Los pintxos</strong><p>Sansebastjanā un Bilbao uzkodas sauc par <span lang="eu">pintxos</span> un liek uz letes. Dažos bāros rēķinu saskaita pēc iesmiņiem uz šķīvja, tāpēc nemet tos prom!</p></div></li>
+                    <li><span class="laika-emoji" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><span class="laika-datums">Rēķins</span><strong lang="es">¿Pagamos a medias?</strong><p>Draugi rēķinu bieži sadala uz pusēm (<span lang="es">a medias</span>), vai arī katrs izmaksā savu kārtu. Dzeramnauda nav obligāta.</p></div></li>
+                </ol>
+            </section>
+
+            <!-- 7. UZDEVUMI -->
+            <section class="mat-sadala" id="uzdevumi">
+                <h2><span class="mat-nr">7</span> Uzdevumi</h2>
+                <p class="mat-ievads">Ieraksti atbildes un spied “Pārbaudīt”. Garumzīmes un pieturzīmes var nerakstīt.</p>
+
+                <div class="uzdevums-bloks">
+                    <h3><span class="uzd-nr">1</span> Ieraksti <em>gusta</em> vai <em>gustan</em></h3>
+                    <ol class="uzdevums" lang="es">
+                        <li>Me <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="gusta" aria-label="Atbilde" autocomplete="off" spellcheck="false"> el queso.</li>
+                        <li>Me <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="gustan" aria-label="Atbilde" autocomplete="off" spellcheck="false"> las aceitunas.</li>
+                        <li>¿Te <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="gusta" aria-label="Atbilde" autocomplete="off" spellcheck="false"> la tortilla?</li>
+                        <li>No me <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="gustan" aria-label="Atbilde" autocomplete="off" spellcheck="false"> los calamares.</li>
+                        <li>Nos <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="gusta" aria-label="Atbilde" autocomplete="off" spellcheck="false"> el jamón.</li>
+                        <li>¿Te <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="gustan" aria-label="Atbilde" autocomplete="off" spellcheck="false"> las croquetas?</li>
+                    </ol>
+                    <div class="uzd-darbibas">
+                        <button type="button" class="btn-cta uzd-parbaudit">Pārbaudīt</button>
+                        <span class="uzd-rezultats" aria-live="polite"></span>
+                    </div>
+                    <details class="atbildes">
+                        <summary>Rādīt atbildes</summary>
+                        <p lang="es">1. gusta · 2. gustan · 3. gusta · 4. gustan · 5. gusta · 6. gustan</p>
+                    </details>
+                </div>
+
+                <div class="uzdevums-bloks">
+                    <h3><span class="uzd-nr">2</span> Ieraksti pareizo <em>querer</em> formu</h3>
+                    <ol class="uzdevums" lang="es">
+                        <li>Yo <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="quiero" aria-label="Atbilde" autocomplete="off" spellcheck="false"> una caña.</li>
+                        <li>¿Tú <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="quieres" aria-label="Atbilde" autocomplete="off" spellcheck="false"> más pan?</li>
+                        <li>Marta <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="quiere" aria-label="Atbilde" autocomplete="off" spellcheck="false"> un agua con gas.</li>
+                        <li>Nosotros <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="queremos" aria-label="Atbilde" autocomplete="off" spellcheck="false"> compartir unas tapas.</li>
+                    </ol>
+                    <div class="uzd-darbibas">
+                        <button type="button" class="btn-cta uzd-parbaudit">Pārbaudīt</button>
+                        <span class="uzd-rezultats" aria-live="polite"></span>
+                    </div>
+                    <details class="atbildes">
+                        <summary>Rādīt atbildes</summary>
+                        <p lang="es">1. quiero · 2. quieres · 3. quiere · 4. queremos</p>
+                    </details>
+                </div>
+
+                <div class="uzdevums-bloks">
+                    <h3><span class="uzd-nr">3</span> Kas tas par ēdienu? Ieraksti nosaukumu</h3>
+                    <ol class="uzdevums" lang="es">
+                        <li><span lang="lv">Omlete ar kartupeļiem.</span> <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="tortilla|la tortilla|una tortilla|tortilla espanola|la tortilla espanola|tortilla de patatas|la tortilla de patatas" aria-label="Atbilde" autocomplete="off" spellcheck="false"></li>
+                        <li><span lang="lv">Kartupeļi ar pikantu mērci.</span> <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="patatas bravas|las patatas bravas|bravas|las bravas|unas patatas bravas|unas bravas" aria-label="Atbilde" autocomplete="off" spellcheck="false"></li>
+                        <li><span lang="lv">Mazi zaļie pipari no Galisijas.</span> <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="pimientos de padron|los pimientos de padron|unos pimientos de padron" aria-label="Atbilde" autocomplete="off" spellcheck="false"></li>
+                        <li><span lang="lv">Krēmīgas uzkodas rīvmaizē.</span> <input type="text" class="uzd-lauks uzd-lauks--m" data-atbilde="croquetas|las croquetas|unas croquetas|croqueta|la croqueta" aria-label="Atbilde" autocomplete="off" spellcheck="false"></li>
+                    </ol>
+                    <div class="uzd-darbibas">
+                        <button type="button" class="btn-cta uzd-parbaudit">Pārbaudīt</button>
+                        <span class="uzd-rezultats" aria-live="polite"></span>
+                    </div>
+                    <details class="atbildes">
+                        <summary>Rādīt atbildes</summary>
+                        <p lang="es">1. la tortilla · 2. las patatas bravas · 3. los pimientos de Padrón · 4. las croquetas</p>
+                    </details>
+                </div>
+
+                <div class="uzdevums-bloks">
+                    <h3><span class="uzd-nr">4</span> Pārtulko spāniski</h3>
+                    <ol class="uzdevums" lang="es">
+                        <li><span lang="lv">Vai jums ir galdiņš diviem?</span> <input type="text" class="uzd-lauks uzd-lauks--l" data-atbilde="tienen mesa para dos|tienen una mesa para dos|tienes mesa para dos|hay mesa para dos|teneis mesa para dos" aria-label="Atbilde" autocomplete="off" spellcheck="false"></li>
+                        <li><span lang="lv">Es neēdu gaļu.</span> <input type="text" class="uzd-lauks uzd-lauks--l" data-atbilde="no como carne|yo no como carne" aria-label="Atbilde" autocomplete="off" spellcheck="false"></li>
+                        <li><span lang="lv">Man garšo olīvas.</span> <input type="text" class="uzd-lauks uzd-lauks--l" data-atbilde="me gustan las aceitunas|a mi me gustan las aceitunas|me gustan las olivas" aria-label="Atbilde" autocomplete="off" spellcheck="false"></li>
+                        <li><span lang="lv">Rēķinu, lūdzu.</span> <input type="text" class="uzd-lauks uzd-lauks--l" data-atbilde="la cuenta por favor|la cuenta|me trae la cuenta por favor|nos trae la cuenta por favor" aria-label="Atbilde" autocomplete="off" spellcheck="false"></li>
+                    </ol>
+                    <div class="uzd-darbibas">
+                        <button type="button" class="btn-cta uzd-parbaudit">Pārbaudīt</button>
+                        <span class="uzd-rezultats" aria-live="polite"></span>
+                    </div>
+                    <details class="atbildes">
+                        <summary>Rādīt atbildes</summary>
+                        <p lang="es">1. ¿Tienen mesa para dos? · 2. No como carne. · 3. Me gustan las aceitunas. · 4. La cuenta, por favor.</p>
+                    </details>
+                </div>
+            </section>
+
+            <!-- Aicinājums -->
+            <aside class="mat-cta">
+                <div>
+                    <h2>Gribi vakariņas Seviljā pasūtīt spāniski?</h2>
+                    <p>7 nedēļu kurss “Spāņu valodas pamati (A1)” — ar dzīvu sarunu praksi.</p>
+                </div>
+                <a href="kursi.html#spanu" class="btn-cta">Apskatīt kursu</a>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Kājene -->
+    <footer class="site-footer">
+        <img class="kajene-ainava" src="assets/ilustracijas/kajene-mezs.svg" alt="" width="1440" height="240" loading="lazy" decoding="async">
+        <div class="kajene-saturs">
+            <div class="container kajene-kolonnas">
+                <div class="kajene-zimols">
+                    <a href="index.html" class="kajene-logo" aria-label="Libertas – uz sākumlapu">
+                        <img src="assets/libertas-light.svg" alt="LIBERTAS Logo" width="431" height="172">
+                    </a>
+                    <p class="kajene-sauklis">Runā, saproti, ceļo, audz!</p>
+                    <p class="kajene-apraksts">Spāņu un angļu valodas kursi</p>
+                </div>
+                <nav class="kajene-kolonna" aria-labelledby="kajene-kursi">
+                    <h2 class="kajene-virsraksts" id="kajene-kursi">Kursi</h2>
+                    <ul>
+                        <li><a href="kursi.html">Kursu piedāvājums</a></li>
+                        <li><a href="kursi.html#spanu">Spāņu valoda A1–B1.2</a></li>
+                        <li><a href="kursi.html#anglu">Angļu valoda A1–A2</a></li>
+                        <li><a href="tirdzins.html">Tirdziņš un dāvanu kartes</a></li>
+                        <li><a href="konts.html">Mani kursi</a></li>
+                    </ul>
+                </nav>
+                <nav class="kajene-kolonna" aria-labelledby="kajene-materiali">
+                    <h2 class="kajene-virsraksts" id="kajene-materiali">Materiāli</h2>
+                    <ul>
+                        <li><a href="materiali.html">Noderīgi materiāli</a></li>
+                        <li><a href="materiali-spanu-ziemassvetki.html">Spāņu A1 — Ziemassvētki</a></li>
+                        <li><a href="materiali-anglu-ziemassvetki.html">Angļu A1 — Ziemassvētki</a></li>
+                        <li><a href="materiali-spanu-dia-de-muertos.html">Spāņu A1 — Día de Muertos</a></li>
+                        <li><a href="materiali-norvegu-ziemassvetki.html">Norvēģu A1 — Ziemassvētki</a></li>
+                        <li><a href="materiali-zviedru-ziemassvetki.html">Zviedru A1 — Ziemassvētki</a></li>
+                        <li><a href="materiali-norvegu-nyttarsmat.html">Norvēģu A1 — Jaungada ēdieni</a></li>
+                        <li><a href="materiali-spanu-en-la-cafeteria.html">Spāņu A1 — En la cafetería</a></li>
+                        <li><a href="materiali-celojums.html">Ceļojuma komplekts — 4 valodas</a></li>
+                        <li><a href="materiali-spanu-de-tapas.html">Spāņu A1 — De tapas</a></li>
+                        <li><a href="materiali-limena-tests.html">Kāds ir mans līmenis? — tests</a></li>
+                    </ul>
+                </nav>
+                <nav class="kajene-kolonna" aria-labelledby="kajene-libertas">
+                    <h2 class="kajene-virsraksts" id="kajene-libertas">Libertas</h2>
+                    <ul>
+                        <!-- "Kontakti" parādīsies, kad būs kontaktinformācija -->
+                        <li><a href="par-mums.html">Par mums</a></li>
+                        <li><a href="blogs.html">Blogs</a></li>
+                        <li><a href="noteikumi.html">Noteikumi un privātuma politika</a></li>
+                        <li><a href="noteikumi.html#sikdatnes">Sīkdatnes</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="kajene-josla">
+                <div class="container">
+                    <p>&copy; 2026 Libertas. Visas tiesības aizsargātas.</p>
+                    <a href="noteikumi.html">Noteikumi un privātuma politika</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="materiali.js"></script>
+    <script src="empanadillo.js"></script>
+</body>
+</html>
