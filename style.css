@@ -1306,8 +1306,6 @@ html .lapas-josla.sc-kafija {
     .courses-grid { grid-template-columns: minmax(0, 1fr); }
     .pieteiksanas-soli { grid-column: auto; padding: var(--sp-5) var(--sp-4); }
     .kursu-grupa { padding-top: var(--sp-6); }
-    /* vāki zemāki telefonā (12:5) = īsāka ritināšana */
-    .course-card img { aspect-ratio: 12 / 5; }
 }
 
 /* KURSA VEIDS uz vāka: grupa (papīrs) vs tiešsaiste (mežs) + tiešsaistes kartītes akcents.
