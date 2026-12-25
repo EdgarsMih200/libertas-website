@@ -7860,6 +7860,14 @@ html.blogs-gaiss .blogs-tema-poga[aria-pressed="true"] { background: var(--c-sur
 .blogs-vaks-zimes .bvz-b1 { fill: #B4502A; }
 .blogs-vaks-zimes text { fill: #6B1D1D; font: 700 26px "Source Sans 3", sans-serif; text-anchor: middle; }
 .blogs-vaks-zimes .bvz-b1-t { fill: #FFFDF8; }
+.blogs-vaks-kalendars { filter: drop-shadow(0 8px 14px rgb(30 46 41 / .25)); }
+.blogs-vaks-kalendars .bvk-lapa { fill: #FFFDF8; }
+.blogs-vaks-kalendars .bvk-galva { fill: #6B1D1D; }
+.blogs-vaks-kalendars .bvk-gredzens { fill: none; stroke: #D9CFC0; stroke-width: 7; stroke-linecap: round; }
+.blogs-vaks-kalendars text { fill: #FFFDF8; font: 700 24px "Source Sans 3", sans-serif; letter-spacing: 2px; text-anchor: middle; }
+.blogs-vaks-kalendars .bvk-diena { fill: #EDE5D8; }
+.blogs-vaks-kalendars .bvk-brivs { fill: #F2C46A; }
+.blogs-vaks-kalendars .bvk-kekss { fill: none; stroke: #B4502A; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 
 .blogs-meta { color: var(--b-zime); margin: 0 0 var(--sp-3); letter-spacing: .12em; font-variant-numeric: lining-nums; }
 .blogs-karte h2 { font-size: var(--fs-h2); font-weight: 500; line-height: 1.15; margin: 0 0 var(--sp-3); }
