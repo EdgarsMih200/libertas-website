@@ -5025,6 +5025,8 @@ body.mat-norvegu .empanadillo { bottom: 84px; }
 .lt-valoda strong { font-family: var(--ff-display); font-size: var(--fs-h3); color: var(--c-brand); }
 .lt-valoda span { font-size: var(--fs-sm); color: var(--c-muted); }
 
+.lt-valoda--nezinu { grid-column: 1 / -1; border-style: dashed; background: none; }
+
 .lt-valoda:hover,
 .lt-atbilde:hover,
 .lt-atbilde.izveleta { border-color: var(--c-accent); background: var(--c-accent-soft); }
@@ -5032,12 +5034,13 @@ body.mat-norvegu .empanadillo { bottom: 84px; }
 .lt-galva { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .lt-skaits { font-size: var(--fs-sm); color: var(--c-muted); }
 
-.lt-josla { display: flex; gap: 6px; margin: var(--sp-4) 0 var(--sp-5); }
+.lt-josla { display: flex; gap: clamp(2px, .6vw, 6px); margin: var(--sp-4) 0 var(--sp-5); }
 .lt-josla i { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--c-sunk); }
 .lt-josla i.ir { background: var(--c-success); }
 .lt-josla i.sis { background: var(--c-accent); }
 
 .lt-jautajums { font-size: var(--fs-h3); font-weight: 600; line-height: 1.5; }
+.lt-kopa { white-space: nowrap; }
 .lt-tukss { display: inline-block; width: 3.5em; border-bottom: 2px solid var(--c-accent); }
 
 .lt-atbildes { display: grid; gap: 10px; margin-top: var(--sp-5); }
@@ -5069,6 +5072,10 @@ body.mat-norvegu .empanadillo { bottom: 84px; }
 .lt-kapnes b { font-size: 1.125rem; }
 .lt-kapnes li.ir { background: var(--c-success-bg); color: var(--c-success); }
 .lt-kapnes li.sis { background: var(--c-accent-strong); color: var(--c-on-accent); }
+
+.lt-merogs { display: flex; align-items: center; gap: var(--sp-4); margin: var(--sp-5) 0; }
+.lt-merogs strong { font-family: var(--ff-display); font-size: var(--fs-h2); color: var(--c-brand); white-space: nowrap; }
+.lt-merogs-josla { flex: 1; height: 12px; border-radius: var(--r-pill); background: linear-gradient(var(--c-success), var(--c-success)) 0 / var(--n) 100% no-repeat var(--c-sunk); }
 
 .lt-pogas { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 
