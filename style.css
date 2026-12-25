@@ -3003,7 +3003,7 @@ html .lapas-josla.sc-kafija {
 .mat-rezgis {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-5);
+    gap: var(--sp-6);
 }
 
 /* Kartīte: papīra virsma; vāks = ainavas vinjete ar sveicienu apakšā */
@@ -3060,7 +3060,7 @@ html .lapas-josla.sc-kafija {
 .mat-vaks-sveiciens,
 .mat-vaks-valoda {
     position: absolute;
-    left: 18px;
+    left: 20px;
     z-index: 1;
     color: var(--c-surface);
 }
@@ -3088,8 +3088,8 @@ html .lapas-josla.sc-kafija {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
-    gap: var(--sp-2);
-    padding: var(--sp-4) 18px 18px;
+    gap: var(--sp-3);
+    padding: 20px;
 }
 
 .mat-karte-virs {
@@ -3149,46 +3149,35 @@ html .lapas-josla.sc-kafija {
     line-height: 1.55;
 }
 
-.mat-karte .mat-karte-ieklauts {
-    font-size: .875rem;
-}
-
-.mat-karte-ieklauts b {
-    font-weight: 600;
-    color: var(--c-ink);
-}
-
-/* Dati: trīs kolonnas */
+/* Dati vienā rindā: 20 vārdi  4 uzdevumi  30 min */
 .mat-karte-dati {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin: var(--sp-1) 0;
-    padding: 10px 0;
-    border-top: 1px solid var(--c-line);
-    border-bottom: 1px solid var(--c-line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-4);
+    margin-top: auto;
 }
 
 .mat-karte-dati div {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: row-reverse;
+    align-items: baseline;
+    gap: 5px;
 }
 
 .mat-karte-dati dd {
-    font-size: 1.25rem;
     font-weight: 700;
-    line-height: 1.1;
     font-variant-numeric: tabular-nums;
     color: var(--c-ink);
 }
 
 .mat-karte-dati dt {
-    font-size: var(--fs-xs);
+    font-size: .875rem;
     color: var(--c-muted);
 }
 
 .mat-karte-apaksa {
-    margin-top: auto;
-    padding-top: var(--sp-1);
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--c-line);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3257,7 +3246,6 @@ html .lapas-josla.sc-kafija {
 .mat-slegts-caurums-k { stroke: var(--c-forest); stroke-width: 3; stroke-linecap: round; }
 
 .mat-karte--slegta h2,
-.mat-karte--slegta .mat-karte-ieklauts b,
 .mat-karte--slegta .mat-karte-dati dd { color: var(--c-on-forest); }
 
 .mat-karte--slegta p,
@@ -3265,9 +3253,8 @@ html .lapas-josla.sc-kafija {
 .mat-karte--slegta .mat-karte-dati dt { color: var(--c-on-forest-muted); }
 
 .mat-karte--slegta .mat-karte-limenis { background: var(--c-forest-2); color: var(--c-on-forest); }
-.mat-karte--slegta .mat-karte-dati { border-color: var(--c-forest-2); }
 
-.mat-karte--slegta .mat-karte-apaksa { color: var(--c-on-forest); }
+.mat-karte--slegta .mat-karte-apaksa { color: var(--c-on-forest); border-color: var(--c-forest-2); }
 .mat-karte--slegta .mat-apaksa-atverts { display: none; }
 .mat-karte--slegta .mat-apaksa-slegts { display: inline; }
 .mat-karte--slegta .mat-karte-bulta,
@@ -3313,13 +3300,14 @@ html .lapas-josla.sc-kafija {
 }
 
 @media (max-width: 1023px) {
-    .mat-rezgis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mat-rezgis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
 }
 
 @media (max-width: 639px) {
     .mat-rikjosla { flex-direction: column; align-items: stretch; padding-top: var(--sp-5); }
     .mat-filtri { align-self: flex-start; }
     .mat-filtrs { padding: 0 12px; }
+    .mat-saraksta-lapa .mat-filtrs { padding: 0 9px; }
     .mat-filtrs-sk { display: none; }
     .mat-rezgis { grid-template-columns: minmax(0, 1fr); }
     .mat-vaks { aspect-ratio: 12 / 5; }

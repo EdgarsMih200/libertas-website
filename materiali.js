@@ -293,7 +293,7 @@
                 });
                 filtri.appendChild(b);
             }
-            izveidot('', 'Visas valodas', kartes.length);
+            izveidot('', 'Visas', kartes.length);
             atslegas.forEach(function (a) { izveidot(a, valodas[a], skaiti[a]); });
             filtri.hidden = false;
 
