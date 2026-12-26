@@ -21,7 +21,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 const fail = (error, status = 400) => json({ error }, status);
 
-async function parsniegtsLimits(request, veids = 'iesniegt', limits = LIMITS) {
+export async function parsniegtsLimits(request, veids = 'iesniegt', limits = LIMITS) {
   try {
     const ip = request.headers.get('CF-Connecting-IP') || 'nezinama';
     const atslega = new Request(`https://aptauja-limits.libertas.invalid/${veids}/${encodeURIComponent(ip)}`);

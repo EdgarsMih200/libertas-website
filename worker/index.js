@@ -7,6 +7,7 @@ import { apliecibasMarsruts } from './apliecibas.js';
 import { blogsMarsruts } from './blogs.js';
 import { bjuMarsruts } from './bju.js';
 import { aptaujaMarsruts } from './aptauja.js';
+import { kursaAnketaMarsruts } from './kursa-anketa.js';
 import { gkMarsruts, irPasniedzejs } from './grupu-kursi.js';
 import { davanasMarsruts, sinhronizetDavanu, parbauditDavanu, norakstitDavanu, atgrieztDavanu, davanuCron, KODA_RE } from './davanas.js';
 import { AR_GRAFIKU, atrastPeriodu, periodaTeksts } from '../grafiks.js';
@@ -552,6 +553,10 @@ export default {
       if (path === '/api/aptauja' || path.startsWith('/api/aptauja/') || path.startsWith('/api/admin/aptauja')) {
         const atb = await aptaujaMarsruts(request, env, { path, method, user });
         if (atb) return atb;
+      }
+
+      if (path === '/api/kursa-anketa' || path === '/api/admin/kursa-anketa' || path.startsWith('/api/admin/kursa-anketa/')) {
+        return await kursaAnketaMarsruts(request, env, { path, method, user });
       }
 
       if (path === '/api/gk' || path.startsWith('/api/gk/') || /^\/api\/admin\/lietotaji\/\d+\/loma$/.test(path)) {

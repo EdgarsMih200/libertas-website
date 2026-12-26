@@ -6348,10 +6348,11 @@ body:has(.mani-kursi-tukss) .empanadillo { display: none; }
 
 .admin-tabs {
     display: inline-flex;
+    flex-wrap: wrap;
     gap: 2px;
     margin-bottom: var(--sp-3);
     padding: 4px;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-lg);
     background: var(--c-sunk);
 }
 
@@ -9125,6 +9126,34 @@ html.bju-atverts .empanadillo { visibility: hidden !important; transition: none 
     .apt-progress-aizpildijums { transition: none; }
 }
 
+/* KURSA NOVĒRTĒŠANAS ANKETA (kursa-anketa.html + kursa-anketa.js): apt-* izskats, vairāki jautājumi ekrānā; ka-matrica = tēmu tabula */
+.ka-lapa .aptaujas-ietvars { max-width: 860px; }
+.ka-jaut { border: 0; margin: 0; padding: var(--sp-5) 0; min-width: 0; border-top: 1px solid rgb(233 228 216 / .12); }
+.ka-jaut[hidden] { display: none; }
+.ka-jaut-teksts { float: left; width: 100%; padding: 0; margin: 0 0 var(--sp-3); font-weight: 600; line-height: 1.4; }
+.ka-jaut-teksts + * { clear: both; }
+.ka-neoblig { font-weight: 400; font-size: var(--fs-sm); color: var(--c-on-forest-muted); }
+.ka-apaksa { margin: 0 0 var(--sp-3); font-size: var(--fs-sm); color: var(--c-on-forest-muted); }
+.ka-matrica-galva, .ka-matrica-rinda { display: grid; grid-template-columns: minmax(0, 2.1fr) repeat(5, minmax(0, 1fr)); align-items: center; }
+.ka-matrica-galva { font-size: var(--fs-xs); line-height: 1.25; color: var(--c-on-forest-muted); text-align: center; padding-bottom: var(--sp-2); }
+.ka-matrica-galva span { padding: 0 6px; }
+.ka-matrica-rinda { border-top: 1px solid rgb(233 228 216 / .1); border-radius: var(--r-sm); }
+.ka-matrica-rinda.ir-kluda { box-shadow: inset 3px 0 0 var(--c-focus-dark); }
+.ka-matrica-tema { font-size: var(--fs-body); line-height: 1.35; padding: 10px; }
+.ka-matrica-opc { position: relative; display: grid; place-items: center; min-height: 48px; cursor: pointer; border-radius: var(--r-sm); }
+.ka-matrica-opc:hover { background: rgb(233 228 216 / .07); }
+.ka-matrica-opc input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ka-matrica-opc .apt-opc-teksts { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ka-matrica-opc.ir-izvelets .apt-opc-zime { border-color: var(--c-sage-bright); background: var(--c-sage-bright); box-shadow: inset 0 0 0 4px var(--c-forest-2); }
+.ka-matrica-opc:has(input:focus-visible) { outline: 3px solid var(--c-focus-dark); outline-offset: -2px; }
+@media (max-width: 700px) {
+    .ka-matrica-galva { display: none; }
+    .ka-matrica-rinda { display: block; padding: 12px 0 12px 8px; }
+    .ka-matrica-tema { display: block; padding: 0 0 6px; font-weight: 600; }
+    .ka-matrica-opc { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 8px; }
+    .ka-matrica-opc .apt-opc-teksts { position: static; width: auto; height: auto; clip-path: none; font-size: var(--fs-body); }
+}
+
 /* APTAUJAS JOSLA (script.js, visās publiskajās lapās līdz APTAUJAS_BEIGAS) + saite izvēlnē */
 .aptaujas-josla { background: var(--c-forest); color: var(--c-on-forest); font-size: var(--fs-sm); }
 .aptaujas-josla-iekss {
@@ -9178,6 +9207,10 @@ html.bju-atverts .empanadillo { visibility: hidden !important; transition: none 
 .apt-adm-teksti ul { margin: 8px 0 0; padding-left: 18px; max-height: 320px; overflow: auto; }
 .apt-adm-teksti li { margin-bottom: 6px; white-space: pre-wrap; }
 @media (max-width: 560px) { .apt-adm-rinda { grid-template-columns: 1fr 70px; } .apt-adm-josla { grid-column: 1 / -1; grid-row: 2; } }
+
+.ka-adm-saite { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; border-top: 1px solid var(--c-line); }
+.ka-adm-saite a { flex: 1 1 260px; overflow-wrap: anywhere; }
+.ek-karte .ka-adm-saite .btn-secondary { flex: none; width: auto; }
 
 /* GRUPU KURSU TELPA (kursa-telpa.html + kursa-telpa.js; izkārtojums no E-KURSI ek-* klasēm) */
 .gk-meta{color:var(--c-muted);font-size:var(--fs-sm);margin:0}
