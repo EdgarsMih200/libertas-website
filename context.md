@@ -203,7 +203,8 @@ Location (outside this repo, not published): `C:\Users\Admin\Desktop\Libertas so
 The HTML is generated: edit posts in `avoti/ieraksti/YYYY-MM.js` and `YYYY-MM-papildu.js` (fields explained in `avoti/LASI-MANI.md`), then run
 `node avoti/build.js && sh avoti/render.sh` from that folder (renders only new/changed images). Never change or reuse a post `id`, never
 delete published posts (the archive ticks live in the browser's localStorage by `id`). A `Draft / Review` item = `statuss: 'parskatit'` + `piezime`. First plan: 02.01.–31.03.2027, 159 posts
-(owner's limit: up to 3 posts a day, at least 2.5 h apart; `build.js` checks this). 30 image templates: `bildes-dzinejs.js` (10) + `jaunie-dizaini.js` (20, all approved by the owner); samples waiting for approval: `paraugi-dizaini.js`, drawings in `zimejumi.js`.
+(owner's limit: up to 3 posts a day, at least 2.5 h apart; `build.js` checks this). 30 image templates: `bildes-dzinejs.js` (10) + `jaunie-dizaini.js` (20, all approved by the owner); samples waiting for approval: `paraugi-dizaini.js` and `paraugi-dizaini-2.js`, drawings in `zimejumi.js`.
+Owner's rules (2026-12-27): approving a sample design means adding it to the template library, not writing posts; write posts only when asked. For new posts avoid emojis and draw own SVG illustrations instead. Keep texts in images and captions plain and natural, no "cringe" (forced jokes, mock drama).
 Older reference plans, do not modify: `…\Libertas sociālie tīkli\plāns.html` and `…\info-plans\info-plans.html`.
 
 - **Single target file:** Whenever the user asks to generate or update a marketing plan or add posts, write exclusively to `Libertas-marketing` (never modify the older master or additional HTML reference plans).
