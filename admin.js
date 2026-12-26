@@ -451,7 +451,7 @@
         var lt = el('label', '', 'Veids'); lt.appendChild(tips); f.appendChild(lt);
         var ls = el('label', '', 'Summa (EUR)'); var summa = el('input', 'lauks'); summa.type = 'number'; summa.min = 1; summa.value = 50; ls.appendChild(summa); f.appendChild(ls);
         var lk = el('label', '', 'Kurss'); var kurss = select(state.courses.map(function(c) { return [c.id, c.name]; }), (state.courses[0] || {}).id || '', function() {}); lk.appendChild(kurss); lk.hidden = true; f.appendChild(lk);
-        var ld = el('label', '', 'Noformējums'); var diz = select([['mezs', 'Mežs'], ['bordo', 'Jaungada'], ['papirs', 'Papīrs']], 'mezs', function() {}); ld.appendChild(diz); f.appendChild(ld);
+        var ld = el('label', '', 'Noformējums'); var diz = select([['mezs', 'Mežs'], ['bordo', 'Jaungada'], ['papirs', 'Papīrs'], ['saulriets', 'Saulriets'], ['raksts', 'Raksts'], ['blazma', 'Ziemeļblāzma'], ['piekraste', 'Piekraste'], ['plava', 'Pļava'], ['fjords', 'Fjords']], 'mezs', function() {}); ld.appendChild(diz); f.appendChild(ld);
         var lkam = el('label', '', 'Kam'); var kam = el('input', 'lauks'); kam.maxLength = 24; lkam.appendChild(kam); f.appendChild(lkam);
         var lno = el('label', '', 'No kā'); var no = el('input', 'lauks'); no.maxLength = 24; no.value = 'Libertas'; lno.appendChild(no); f.appendChild(lno);
         var lz = el('label', '', 'Ziņa aizmugurē'); var zina = el('input', 'lauks'); zina.maxLength = 140; lz.appendChild(zina); f.appendChild(lz);

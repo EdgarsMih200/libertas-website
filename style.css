@@ -10028,12 +10028,45 @@ html.tirgus-svetki .ir-slegtas .budina-zvaigzne { width: 22px; height: 22px; }
 /* aizmugure */
 .dk-bilete--aizmugure { display: block; }
 .dk-aizm { display: grid; grid-template-columns: 1.25fr 1fr; gap: 4cqw; height: 100%; padding: 4.6cqw 5cqw; }
-.dk-zina { overflow: hidden; font: 500 4.2cqw/1.15 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; overflow-wrap: anywhere; }
+.dk-zina { overflow: hidden; font: italic 500 2.95cqw/1.34 'Shantell Sans', 'Segoe Print', 'Bradley Hand', cursive; overflow-wrap: anywhere; }
 .dk-paraksts { display: block; margin-top: 1.8cqw; color: var(--b-akc); }
 .dk-ka { display: flex; flex-direction: column; gap: 1.4cqw; padding-left: 3.4cqw; border-left: .3cqw solid color-mix(in srgb, var(--b-blavs) 40%, transparent); }
 .dk-ka h4 { margin: 0; font: 600 1.45cqw/1 'Source Sans 3', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--b-blavs); }
 .dk-ka ol { margin: 0; padding-left: 3cqw; font-size: 1.95cqw; line-height: 1.35; }
 .dk-url { margin-top: auto; font: 600 2.1cqw/1 'IBM Plex Mono', ui-monospace, Consolas, monospace; color: var(--b-akc); }
+/* Zīmējumu dizaini (davanu-makslas.js): .dk-jauna + .dk-bilete--saulriets/raksts/blazma/piekraste/plava/fjords; --b-l/--b-lb = lauku teksts uz tumšās apakšas */
+.dk-makslas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dk-jauna .dk-norauj { background: color-mix(in srgb, var(--b-fons2) 86%, transparent); }
+/* lidojuma līnija ar atstarpi vidū (lidmašīnai nav vajadzīgs fona laukums) */
+.dk-jauna .dk-cels::before { height: .35cqw; border: 0; opacity: .85; background: repeating-linear-gradient(90deg, var(--b-teksts) 0 1cqw, transparent 1cqw 1.8cqw); -webkit-mask: linear-gradient(90deg, #000 42%, transparent 42% 58%, #000 58%); mask: linear-gradient(90deg, #000 42%, transparent 42% 58%, #000 58%); }
+.dk-jauna .dk-cels svg { background: none; }
+.dk-jauna .dk-marsruts small, .dk-jauna .dk-veids { color: var(--b-teksts); }
+.dk-jauna .dk-lauki { color: var(--b-l, var(--b-teksts)); }
+.dk-jauna .dk-lauki dt { color: var(--b-lb, var(--b-blavs)); }
+.dk-jauna .dk-lauki dt, .dk-jauna .dk-vertiba small { font-size: 1.6cqw; letter-spacing: .08em; }
+
+.dk-bilete--saulriets { --b-fons: #3B1730; --b-fons2: #3B1730; --b-teksts: #FFF1DC; --b-blavs: #F0C3A8; --b-akc: #FFC877; }
+.dk-bilete--blazma { --b-fons: #10243C; --b-fons2: #0D1D33; --b-teksts: #F1F7F4; --b-blavs: #B3CAD6; --b-akc: #8FE8BE; }
+.dk-bilete--piekraste { --b-fons: #F6ECD8; --b-fons2: #0D4F60; --b-teksts: #0E3A48; --b-blavs: #3D6470; --b-akc: #A63F1E; --b-l: #F5FBF8; --b-lb: #C0E2E2; }
+.dk-bilete--piekraste .dk-norauj { --b-teksts: #F5FBF8; --b-blavs: #C0E2E2; --b-akc: #FFC98A; color: #F5FBF8; }
+.dk-bilete--plava { --b-fons: #FBF0CF; --b-fons2: #234A33; --b-teksts: #1F3D2B; --b-blavs: #47614F; --b-akc: #A8332A; --b-l: #FBF7E6; --b-lb: #CFE2C2; }
+.dk-bilete--plava .dk-norauj { --b-blavs: #CFE2C2; --b-akc: #FFD66B; color: #FBF7E6; }
+.dk-bilete--raksts { --b-fons: #9E1F28; --b-fons2: #7F1620; --b-teksts: #FFF6E6; --b-blavs: #F6CFC2; --b-akc: #FFD98F; }
+.dk-bilete--fjords { --b-fons: #EAF0F0; --b-fons2: #842A25; --b-teksts: #17364A; --b-blavs: #46616F; --b-akc: #A3301F; --b-l: #F6FAFA; --b-lb: #C3DAE4; }
+.dk-bilete--fjords .dk-norauj { --b-blavs: #F3CDC0; --b-akc: #FFD9A0; color: #FFF6EC; }
+/* raksts aizpilda norauj daļu; vērtība un kods uz uzšūtām etiķetēm */
+.dk-raksta .dk-norauj { justify-content: space-between; align-items: flex-start; padding: 3.4cqw 3cqw; background: none; }
+.dk-raksta .dk-zimogs { display: none; }
+.dk-raksta .dk-vertiba, .dk-raksta .dk-kods { width: 100%; padding: 1.5cqw 1.8cqw; border-radius: .7cqw; background: #FAF3E3; color: #2A1A18; box-shadow: 0 .3cqw .9cqw rgb(40 0 5 / .4); outline: .22cqw dashed #B9474B; outline-offset: -.7cqw; }
+.dk-raksta .dk-vertiba small { color: #75594F; }
+.dk-raksta .dk-vertiba b { color: #9E1F28; margin-top: .5cqw; font-size: 4.3cqw; white-space: nowrap; }
+.dk-raksta .dk-kods { text-align: center; padding-block: 1.7cqw; }
+
+/* aizmugure: apakšā josla no tā paša zīmējuma */
+.dk-jauna.dk-bilete--aizmugure { background: var(--b-fons); }
+.dk-jauna .dk-aizm { height: calc(100% - 8cqw); padding: 4cqw 5cqw 2.4cqw; }
+.dk-josla { position: absolute; left: 0; right: 0; bottom: 0; height: 8cqw; overflow: hidden; }
+.dk-josla svg { display: block; width: 100%; height: 100%; }
 /* apgriešana */
 .dk-flip { perspective: 1600px; cursor: pointer; border-radius: 3.2cqw; }
 .dk-flip:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 4px; }
@@ -10058,8 +10091,8 @@ html.tirgus-svetki .ir-slegtas .budina-zvaigzne { width: 22px; height: 22px; }
 /* ---------- Pasūtīšanas logs (pārmanto .pieteikuma-logs): 4 soļi pa kreisi, priekšskatījums pa labi ---------- */
 .pieteikuma-logs.dk-logs { width: min(1080px, calc(100vw - 32px)); }
 .dk-izkartojums { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--sp-6); align-items: start; margin-top: var(--sp-5); }
-.dk-forma { display: grid; gap: var(--sp-6); align-content: start; }
-.dk-solis { display: grid; gap: var(--sp-3); }
+.dk-forma { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); align-content: start; }
+.dk-solis { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .dk-solis-galva { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .dk-solis-galva i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c-brand); color: var(--c-surface); font: 600 .85rem/1 'Lora', Georgia, serif; font-style: normal; }
 .dk-izveles { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
@@ -10071,7 +10104,7 @@ html.tirgus-svetki .ir-slegtas .budina-zvaigzne { width: 22px; height: 22px; }
 .dk-izvele input:focus-visible + span { outline: 3px solid var(--c-focus); outline-offset: 2px; }
 .dk-krasas .dk-izvele span { display: flex; align-items: center; gap: var(--sp-2); padding: 6px 14px 6px 6px; border-radius: var(--r-pill); }
 .dk-krasas .dk-izvele span::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
-.dk-lauks { display: grid; gap: 4px; min-width: 0; font-size: var(--fs-sm); }
+.dk-lauks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; font-size: var(--fs-sm); }
 .dk-lauks[hidden], .dk-summas-vieta[hidden] { display: none; }
 .dk-lauks--pilns { grid-column: 1 / -1; }
 .dk-etikete { font-weight: 600; color: var(--c-muted); }
@@ -10125,7 +10158,7 @@ html.tirgus-svetki .ir-slegtas .budina-zvaigzne { width: 22px; height: 22px; }
 .dk-apl-kabata { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; overflow: visible; transition: transform .55s ease-in, opacity .45s ease-in; }
 .dk-apl-sani { fill: var(--apl-papirs); stroke: var(--apl-liste); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .dk-apl-apaksa { fill: var(--c-bg); stroke: var(--apl-liste); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.dk-apl-adrese { position: absolute; left: 8%; bottom: 9%; z-index: 3; font: 600 clamp(1.1rem, 3.4vw, 1.75rem)/1 'Caveat', 'Segoe Print', cursive; color: var(--c-brand); transform: rotate(-3deg); transition: transform .55s ease-in, opacity .45s ease-in; }
+.dk-apl-adrese { position: absolute; left: 8%; bottom: 9%; z-index: 3; font: italic 500 clamp(.9rem, 2.6vw, 1.3rem)/1.2 'Shantell Sans', 'Segoe Print', 'Bradley Hand', cursive; color: var(--c-brand); transform: rotate(-3deg); transition: transform .55s ease-in, opacity .45s ease-in; }
 .dk-apl-varsts {
     position: absolute; left: 0; top: 0; z-index: 4;
     width: 100%; height: 58%;
@@ -10169,7 +10202,7 @@ html.tirgus-svetki .ir-slegtas .budina-zvaigzne { width: 22px; height: 22px; }
 
 /* Dāvanu kartes lapa (davanu-karte.html) */
 .dk-lapa { padding-block: var(--sp-6) var(--sp-9); }
-.dk-cels { margin-bottom: var(--sp-6); }
+.lapas-cels.dk-cels { margin-bottom: var(--sp-6); }   /* tikai lapas ceļš: kartē .dk-cels ir lidojuma līnija */
 .dk-skats-rezgis { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--sp-7); align-items: start; }
 .dk-skats-karte { --robs: var(--c-bg); }
 .dk-skats-padoms { margin: var(--sp-3) 0 0; font-size: var(--fs-xs); color: var(--c-muted); text-align: center; }
@@ -10192,7 +10225,7 @@ html.tirgus-svetki .ir-slegtas .budina-zvaigzne { width: 22px; height: 22px; }
 .dk-skats-pogas { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-2); }
 @media (max-width: 1023px) { .dk-skats-rezgis { grid-template-columns: minmax(0, 1fr); } }
 @media print {
-    .site-header, .site-footer, .dk-cels, .dk-skats-pogas, .dk-skats-padoms, .dk-aploksne-skatuve, .empanadillo, .bju-poga, .aptaujas-josla, .dk-skats-vieta { display: none !important; }
+    .site-header, .site-footer, .lapas-cels, .dk-skats-pogas, .dk-skats-padoms, .dk-aploksne-skatuve, .empanadillo, .bju-poga, .aptaujas-josla, .dk-skats-vieta { display: none !important; }
     .dk-lapa { padding: 0; }
     .dk-skats-rezgis { grid-template-columns: minmax(0, 1fr); gap: 8mm; }
     .dk-skats-karte { --robs: #fff; }

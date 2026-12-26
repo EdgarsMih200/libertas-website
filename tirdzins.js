@@ -6,7 +6,12 @@
 (function () {
     var L = window.LIB || {};
     var GADALAIKI = { svetki: 'Ziemassvētku tirdziņš', ziema: 'Ziemas tirdziņš', pavasaris: 'Pavasara tirdziņš', vasara: 'Vasaras tirdziņš', rudens: 'Rudens tirdziņš' };
-    var DIZAINI = [['mezs', 'Mežs'], ['bordo', 'Jaungada'], ['papirs', 'Papīrs']];
+    // [id, nosaukums, '', krāsas aplītis] — tie paši id: worker/davanas.js DIZAINI + BIL, admin.js, davanu-makslas.js
+    var DIZAINI = [['bordo', 'Jaungada', '', '#6B1D1D'], ['mezs', 'Mežs', '', '#1E2E29'], ['papirs', 'Papīrs', '', '#FFFDF8'],
+        ['saulriets', 'Saulriets', '', 'linear-gradient(#8E2C3F, #F9A85A)'], ['raksts', 'Raksts', '', 'repeating-linear-gradient(45deg, #A02029 0 4px, #FBF0DB 4px 6px)'],
+        ['blazma', 'Ziemeļblāzma', '', 'linear-gradient(#10243C 25%, #4FC79A 60%, #D7E8EC 85%)'], ['piekraste', 'Piekraste', '', 'linear-gradient(#FBE6C4 45%, #C85F35 45% 58%, #2A8C9A 58%)'],
+        ['plava', 'Pļava', '', 'linear-gradient(#FCE7A6 50%, #6C9E5C 50%)'], ['fjords', 'Fjords', '', 'linear-gradient(#C9DDE6 45%, #B5382C 45% 62%, #2F6178 62%)']];
+    var MAKSLAS = window.DK_MAKSLAS || {};
     var PIEGADES = [['epasts', 'E-pastā tagad', 'saņēmējam pēc apmaksas'], ['velak', 'E-pastā vēlāk', 'tavā izvēlētā brīdī'], ['pdf', 'PDF man', 'izdrukā pats'], ['pasts', 'Aploksnē', '+5 € · 3–5 d. d.']];
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -22,12 +27,20 @@
     // Zīmogs norauj daļā (dekoratīvs; nav QR, ko kāds mēģinātu skenēt)
     var ZIMOGS = '<svg class="dk-zimogs" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><path id="dk-zl" d="M50 50 m-34 0 a34 34 0 1 1 68 0 a34 34 0 1 1 -68 0"/></defs><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="25"/><text><textPath href="#dk-zl" startOffset="2%">LIBERTAS · RUNĀ · SAPROTI · CEĻO ·</textPath></text><path class="dk-zimogs-l" d="M38 62 L50 40 L62 62 Z"/></svg>';
 
+    // SVG id (gradienti, zīmoga aplis) katrai zīmētai kartei savi: paslēptas kartes (drukā, aploksnē) citādi atņemtu krāsas redzamajai
+    var reize = 0;
+    function savsId(html) { var n = '-' + (++reize); return html.replace(/ id="([\w-]+)"/g, ' id="$1' + n + '"').replace(/url\(#([\w-]+)\)/g, 'url(#$1' + n + ')').replace(/href="#([\w-]+)"/g, 'href="#$1' + n + '"'); }
+    function biletesKlase(o) {
+        var m = MAKSLAS[o.dizains];
+        return 'dk-bilete dk-bilete--' + esc(o.dizains || 'mezs') + (m ? ' dk-jauna' + (m.raksta ? ' dk-raksta' : '') : '');
+    }
     // o: {dizains, tips, summa, kurss:{nosaukums, valoda, valodas_nos, izlidosana}, kam, no, apsveikums, kods, derigs_lidz}
     function priekspuse(o) {
         var summa = o.tips !== 'kurss', k = o.kurss || {};
         var virsraksts = summa ? 'Ceļojums pēc <em>izvēles</em>' : esc(k.nosaukums || 'Kurss').replace(/ (A1|A2|B1\.1|B1\.2)(\b.*)?$/, ' <em>$1</em>$2');
-        return '<div class="dk-bilete dk-bilete--' + esc(o.dizains || 'mezs') + '">' +
-            '<div class="dk-galvena">' + (o.dizains === 'bordo' ? ZVAIGZNES : '') + AINAVA +
+        var m = MAKSLAS[o.dizains];
+        return savsId('<div class="' + biletesKlase(o) + '">' + (m ? m.svg : '') +
+            '<div class="dk-galvena">' + (o.dizains === 'bordo' ? ZVAIGZNES : '') + (m ? '' : AINAVA) +
             '<div class="dk-augsa"><span class="dk-logo">Libertas<i>.</i></span><span class="dk-veids">Dāvanu karte</span></div>' +
             '<div class="dk-marsruts"><div><b>LV</b><small>Latviešu</small></div><div class="dk-cels">' + LIDMASINA + '</div>' +
             '<div><b>' + (summa ? '?' : esc(k.valoda || '?')) + '</b><small>' + (summa ? 'Tava izvēle' : esc(k.valodas_nos || '')) + '</small></div></div>' +
@@ -36,13 +49,14 @@
             '<dd>' + esc(o.kam || '—') + '</dd><dd>' + esc(o.no || '—') + '</dd><dd>' + esc(summa ? 'Kad vēlies' : (k.izlidosana || 'Kad vēlies')) + '</dd><dd>' + esc(o.derigs_lidz ? lvD(o.derigs_lidz).slice(0, -1) : plus12().slice(0, -1)) + '</dd></dl>' +
             '</div>' +
             '<div class="dk-norauj"><div class="dk-vertiba"><small>Vērtība</small><b>' + eur(o.summa) + '</b></div>' + ZIMOGS +
-            '<div class="dk-kods">' + esc(o.kods || 'LIB-XXXX-XXXX') + '</div></div></div>';
+            '<div class="dk-kods">' + esc(o.kods || 'LIB-XXXX-XXXX') + '</div></div></div>');
     }
     function aizmugure(o) {
-        return '<div class="dk-bilete dk-bilete--' + esc(o.dizains || 'mezs') + ' dk-bilete--aizmugure"><div class="dk-aizm">' +
+        var m = MAKSLAS[o.dizains];
+        return savsId('<div class="' + biletesKlase(o) + ' dk-bilete--aizmugure"><div class="dk-aizm">' +
             '<div class="dk-zina">' + esc(o.apsveikums || 'Lai šis gads ir tas, kad tu beidzot runā!') + '<span class="dk-paraksts">— ' + esc(o.no || '') + '</span></div>' +
-            '<div class="dk-ka"><h4>Kā izmantot</h4><ol><li>Izvēlies kursu libertas.study</li><li>Spied «Pieteikties» un ievadi kodu ' + esc(o.kods || '') + '</li><li>Izvēlies grupu un sāc</li></ol><div class="dk-url">libertas.study</div></div>' +
-            '</div></div>';
+            '<div class="dk-ka"><h4>Kā izmantot</h4><ol><li>Izvēlies kursu libertas.study</li><li>Spied «Pieteikties» un ievadi kodu <span style="white-space:nowrap">' + esc(o.kods || '') + '</span></li><li>Izvēlies grupu un sāc</li></ol><div class="dk-url">libertas.study</div></div>' +
+            '</div>' + (m ? '<div class="dk-josla">' + m.svg.replace('0 0 1000 488', m.josla) + '</div>' : '') + '</div>');
     }
     function dkKarte(o, opc) {
         opc = opc || {};
@@ -77,9 +91,9 @@
 
     // Paraugi būdiņā (vēdeklis)
     var PARAUGI = [
-        { dizains: 'papirs', tips: 'summa', summa: 100, kam: 'Kristaps', no: 'Kolēģi' },
-        { dizains: 'mezs', tips: 'kurss', summa: 280, kurss: { nosaukums: 'Spāņu valodas pamati A1', valoda: 'ES', valodas_nos: 'Spāņu', izlidosana: '11.01.2027' }, kam: 'Laura', no: 'Mamma' },
-        { dizains: 'bordo', tips: 'kurss', summa: 280, kurss: { nosaukums: 'Angļu valodas pamati A1', valoda: 'EN', valodas_nos: 'Angļu', izlidosana: 'Precizēs' }, kam: 'Anna', no: 'Jānis' }
+        { dizains: 'fjords', tips: 'summa', summa: 100, kam: 'Kristaps', no: 'Kolēģi' },
+        { dizains: 'saulriets', tips: 'kurss', summa: 280, kurss: { nosaukums: 'Spāņu valodas pamati A1', valoda: 'ES', valodas_nos: 'Spāņu', izlidosana: '11.01.2027' }, kam: 'Laura', no: 'Mamma' },
+        { dizains: 'raksts', tips: 'kurss', summa: 280, kurss: { nosaukums: 'Angļu valodas pamati A1', valoda: 'EN', valodas_nos: 'Angļu', izlidosana: 'Precizēs' }, kam: 'Anna', no: 'Jānis' }
     ];
     document.querySelectorAll('[data-dk-paraugs]').forEach(function (n, i) {
         n.innerHTML = dkKarte(PARAUGI[i % PARAUGI.length], { tikaiPrieksa: true });
@@ -521,7 +535,7 @@
 
         // 2. Noformējums
         var s2 = solis(2, 'Noformējums');
-        izvele(s2, 'dk-dizains', [['bordo', 'Jaungada', '', '#6B1D1D'], ['mezs', 'Mežs', '', '#1E2E29'], ['papirs', 'Papīrs', '', '#FFFDF8']], st.dizains, function (v) { st.dizains = v; }, 'dk-krasas');
+        izvele(s2, 'dk-dizains', DIZAINI, st.dizains, function (v) { st.dizains = v; }, 'dk-krasas');
 
         // 3. Kam un no kā
         var s3 = solis(3, 'Kam un no kā');

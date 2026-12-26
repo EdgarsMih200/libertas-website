@@ -24,7 +24,7 @@ const VIETNE = 'https://libertas.study';
 export const SUMMAS = [30, 50, 100, 150];
 export const SUMMA_MIN = 30;
 export const SUMMA_MAX = 500;
-export const DIZAINI = ['mezs', 'bordo', 'papirs'];
+export const DIZAINI = ['mezs', 'bordo', 'papirs', 'saulriets', 'raksts', 'blazma', 'piekraste', 'plava', 'fjords'];
 export const PIEGADES = ['epasts', 'velak', 'pdf', 'pasts'];
 export const PASTA_MAKSA = 5;
 const DERIGUMS_MENESI = 12;
@@ -336,13 +336,21 @@ const BIL = {
   mezs: { fons: '#1E2E29', fons2: '#2B4038', teksts: '#F3EEE3', blavs: '#AFB9B0', akc: '#B5CCAE', liste: '#3A5249' },
   bordo: { fons: '#6B1D1D', fons2: '#521515', teksts: '#FBF1E6', blavs: '#E4B9A8', akc: '#F2C46A', liste: '#8A3A33' },
   papirs: { fons: '#FFFDF8', fons2: '#F2EADC', teksts: '#24211E', blavs: '#6E665C', akc: '#B4502A', liste: '#D9CFC0' },
+  // zīmējumu dizaini (davanu-makslas.js): e-pastā tikai krāsas; norauj = teksta krāsas norauj daļā, ja tā ir pretēja pamatam
+  saulriets: { fons: '#7A2A40', fons2: '#3B1730', teksts: '#FFF1DC', blavs: '#F0C3A8', akc: '#FFC877', liste: '#A5495A' },
+  raksts: { fons: '#9E1F28', fons2: '#FAF3E3', teksts: '#FFF6E6', blavs: '#F6CFC2', akc: '#FFD98F', liste: '#C9595C', norauj: { teksts: '#9E1F28', blavs: '#75594F', akc: '#2A1A18' } },
+  blazma: { fons: '#14385A', fons2: '#0D1D33', teksts: '#F1F7F4', blavs: '#B3CAD6', akc: '#8FE8BE', liste: '#3C6480' },
+  piekraste: { fons: '#F6ECD8', fons2: '#0D4F60', teksts: '#0E3A48', blavs: '#3D6470', akc: '#A63F1E', liste: '#C9BB9C', norauj: { teksts: '#F5FBF8', blavs: '#C0E2E2', akc: '#FFC98A' } },
+  plava: { fons: '#FBF0CF', fons2: '#234A33', teksts: '#1F3D2B', blavs: '#47614F', akc: '#A8332A', liste: '#CDBF8E', norauj: { teksts: '#FBF7E6', blavs: '#CFE2C2', akc: '#FFD66B' } },
+  fjords: { fons: '#EAF0F0', fons2: '#842A25', teksts: '#17364A', blavs: '#46616F', akc: '#A3301F', liste: '#B9C9CE', norauj: { teksts: '#FFF6EC', blavs: '#F3CDC0', akc: '#FFD9A0' } },
 };
 function biletesTabula(k, kurss) {
   const b = BIL[k.dizains] || BIL.mezs;
+  const n = b.norauj || b;
   const v = kurss ? valoda(kurss.id) : { kods: '?' };
   const ir = k.tips === 'kurss' && kurss;
   const rinda = (a, t) => `<td style="padding:0 16px 0 0;vertical-align:top;"><div style="font-family:${SANS};font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${b.blavs};">${a}</div><div style="font-family:${MONO};font-size:14px;font-weight:600;color:${b.teksts};padding-top:3px;white-space:nowrap;">${esc(t)}</div></td>`;
-  const etik = (t) => `<div style="font-family:${SANS};font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${b.blavs};">${t}</div>`;
+  const etik = (t, krasa) => `<div style="font-family:${SANS};font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:${krasa};">${t}</div>`;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EDE5D8;border-radius:16px;"><tr><td style="padding:22px 18px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:14px;background:${b.fons};border:1px solid ${b.liste};box-shadow:0 10px 24px rgba(36,33,30,.22);"><tr>
     <td style="padding:20px 22px;vertical-align:top;">
@@ -352,10 +360,10 @@ function biletesTabula(k, kurss) {
       <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${rinda('Kam', k.kam)}${rinda('No', k.no_ka)}${ir ? rinda('Izlidošana', kurss.veids === 'ekurss' ? 'Kad vēlies' : izlidosana(kurss)) : ''}${rinda('Derīga līdz', lv(k.derigs_lidz))}</tr></table>
     </td>
     <td width="150" style="padding:20px 18px;background:${b.fons2};border-left:2px dashed ${b.liste};border-radius:0 14px 14px 0;vertical-align:top;">
-      ${etik('Vērtība')}
-      <div style="font-family:${SERIF};font-size:22px;font-weight:600;color:${b.teksts};padding:4px 0 16px;white-space:nowrap;">${esc(eur(k.summa))}</div>
-      ${etik('Kods')}
-      <div style="font-family:${MONO};font-size:14px;font-weight:600;color:${b.akc};padding-top:4px;letter-spacing:.04em;white-space:nowrap;">${esc(k.kods)}</div>
+      ${etik('Vērtība', n.blavs)}
+      <div style="font-family:${SERIF};font-size:22px;font-weight:600;color:${n.teksts};padding:4px 0 16px;white-space:nowrap;">${esc(eur(k.summa))}</div>
+      ${etik('Kods', n.blavs)}
+      <div style="font-family:${MONO};font-size:14px;font-weight:600;color:${n.akc};padding-top:4px;letter-spacing:.04em;white-space:nowrap;">${esc(k.kods)}</div>
     </td></tr></table>
   </td></tr></table>`;
 }
@@ -378,7 +386,7 @@ const h1 = (t) => `<h1 style="margin:0 0 12px;font-family:${SERIF};font-size:26p
 
 function sanemejaVestule(k, kurss, saite) {
   const ko = vertibaTeksts(k, kurss);
-  const zina = k.apsveikums ? `<p style="margin:18px 0 0;font-family:'Caveat','Segoe Print',cursive;font-size:22px;line-height:1.3;color:${C.paper};">“${esc(k.apsveikums)}”<br><span style="color:${C.sage};">— ${esc(k.no_ka)}</span></p>` : '';
+  const zina = k.apsveikums ? `<p style="margin:18px 0 0;font-family:'Segoe Print','Bradley Hand',cursive;font-size:22px;line-height:1.3;color:${C.paper};">“${esc(k.apsveikums)}”<br><span style="color:${C.sage};">— ${esc(k.no_ka)}</span></p>` : '';
   const html = ramis(
     h1(`${esc(k.kam)}, tev ir dāvana!`) +
     p(`<strong style="color:${C.paper};">${esc(k.no_ka)}</strong> tev uzdāvināja Libertas ${esc(ko)}${kurss && kurss.veids !== 'ekurss' && k.tips === 'kurss' ? ` — tuvākā grupa sākas ${esc(izlidosana(kurss))}` : ''}.`) +
