@@ -4,6 +4,7 @@
 // Faili un nodarbību saturs: KV GK_FAILI (fails/<id>, saturs/<kurss>/<nr>); metadati D1 (migrations/0011_grupu_kursi.sql).
 
 import { sutit } from './epasts.js';
+import { KURSI as ANKETAS, irKurss as irAnketa } from '../kursa-anketa-jautajumi.js';
 import { eksamens } from './gk-eksamens.js';
 
 const json = (data, status = 200) =>
@@ -241,8 +242,24 @@ function pazinot(env, ctx, darbs) {
   const p = darbs().catch((e) => console.error('Mājasdarba e-pasts', e));
   if (ctx && ctx.waitUntil) ctx.waitUntil(p);
 }
-// Students nokārtojis eksāmenu → pasniedzējiem jāizsniedz sertifikāts (studentam solīts 3–5 darba dienās)
-async function eksamenaVestule(env, user, kurss, v, origin) {
+// Students nokārtojis eksāmenu → studentam kursa novērtēšanas anketa (ja kursam tāda ir). Atgriež: true/false = nosūtīta/neizdevās, null = anketas nav.
+async function anketasVestule(env, user, kurss, origin) {
+  if (!irAnketa(kurss)) return null;
+  try {
+    return await sutit(env, user.email, vestule(`Apsveicam! Kursa “${ANKETAS[kurss].nosaukums}” novērtēšanas anketa`, [
+      'Labdien!',
+      `Apsveicam ar kursa <b>“${escH(ANKETAS[kurss].nosaukums)}”</b> noslēguma eksāmena nokārtošanu!`,
+      'Lūdzu, aizpildiet kursa novērtēšanas anketu. Tā ir anonīma un aizņems aptuveni 10–15 minūtes. Jūsu atbildes palīdzēs uzlabot kursu.',
+      'Paldies, un lai veiksmīga turpmāka valodas apguve!', 'Edgars, Libertas',
+    ], 'Aizpildīt anketu', `${origin}/kursa-anketa?k=${kurss}`), ATBILDES_UZ);
+  } catch (e) {
+    console.error('Anketas e-pasts', e);
+    return false;
+  }
+}
+// … un pasniedzējiem: jāizsniedz sertifikāts (studentam solīts 3–5 darba dienās)
+export async function eksamenaVestule(env, user, kurss, v, origin) {
+  const anketa = await anketasVestule(env, user, kurss, origin);
   const kam = await pasniedzejuEpasti(env, kurss);
   if (!kam.length) return;
   const c = await env.DB.prepare('SELECT name FROM courses WHERE id = ?').bind(kurss).first();
@@ -250,6 +267,8 @@ async function eksamenaVestule(env, user, kurss, v, origin) {
   await sutit(env, kam, vestule(`Eksāmens nokārtots: ${user.name || user.email}`, [
     `<b>${escH(user.name || user.email)}</b> (${escH(user.email)}) nokārtoja noslēguma eksāmenu kursā <b>${escH((c && c.name) || kurss)}</b>: ${sk(v.punkti)} no ${v.max} punktiem (${sk(v.punkti / v.max * 100)} %).`,
     'Studentam paziņots, ka sertifikātu saņems e-pastā 3–5 darba dienu laikā.',
+    ...(anketa === null ? [] : [anketa ? 'Kursa novērtēšanas anketa studentam nosūtīta automātiski.'
+      : `<b>Anketu studentam neizdevās nosūtīt.</b> Nosūti saiti pats: ${escH(origin)}/kursa-anketa?k=${kurss}`]),
   ], 'Atvērt eksāmena rezultātus', `${origin}/kursa-telpa.html?k=${kurss}#eksamens`), user.email);
 }
 async function pasniedzejuEpasti(env, kurss) {
@@ -258,6 +277,8 @@ async function pasniedzejuEpasti(env, kurss) {
   ).bind(kurss).all();
   return [...new Set([...(env.ADMIN_EMAILS || '').split(','), ...results.map((r) => r.email)].map((x) => x.trim()).filter(Boolean))];
 }
+// pieteikumi@libertas.study nav pastkastes, tāpēc atbildes uz anketas vēstuli iet šurp
+const ATBILDES_UZ = 'edgars.libertas@gmail.com';
 const MD_STATUSI = ['iesniegts', 'novertets', 'jalabo'];
 
 // Students saglabā melnrakstu vai iesniedz. Novērtētu vairs nevar mainīt; «jalabo» = var iesniegt vēlreiz.
